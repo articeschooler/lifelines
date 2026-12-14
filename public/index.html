@@ -3220,7 +3220,8 @@ var L = { v: 2, A: {}, hooks: {} };
     return '<main class="create"><div class="c-shell"><header class="c-top"><button class="ibtn" data-ui="menu" aria-label="Back">' + icon('back') + '</button><div class="c-title"><small>Move your progress</small><h1>Transfer save</h1></div></header>' +
       '<section class="c-card"><div class="c-q"><span class="c-num">01</span><h2>Copy from here</h2></div><p class="mute small">Makes a code holding your current life, saved life, challenges and Hall of lives.</p>' +
       (has || Object.keys(L.save.meta()).length ? '<div class="btns"><button class="btn primary" data-ui="xport">Create save code</button><button class="btn" data-ui="xcopy"' + (UI.xcode ? '' : ' disabled') + '>Copy code</button></div>' + (UI.xcode ? '<textarea class="inp xcode" readonly id="xout" aria-label="Your save code">' + h(UI.xcode) + '</textarea><p class="note">' + Math.round(UI.xcode.length / 1024) + ' KB code. If Copy does not work, tap the box, select all and copy.</p>' : '') : '<p class="empty">There is no save on this device yet.</p>') + '</section>' +
-      '<section class="c-card"><div class="c-q"><span class="c-num">02</span><h2>Paste on the new site</h2></div><p class="mute small">This replaces any save already here.</p><textarea class="inp xcode" id="xin" placeholder="Paste your save code" aria-label="Paste save code"></textarea><div class="btns"><button class="btn primary" data-ui="ximport" data-confirm="1">Load this save</button></div>' + (UI.xmsg ? '<p class="note ' + UI.xmsg[1] + '">' + h(UI.xmsg[0]) + '</p>' : '') + '</section></div></main>';
+      '<section class="c-card first"><div class="c-q"><h2>Send to my site</h2></div><p class="mute small">One tap: opens lifelines.articeschooler.workers.dev with this save already loaded.</p>' + (UI.xlink ? '<div class="btns"><a class="btn primary" href="' + h(UI.xlink) + '" target="_blank" rel="noopener">Open my site with this save</a></div>' : '<div class="btns"><button class="btn primary" data-ui="xsend">Get my send link</button></div>') + '</section>' +
+      'section class="c-card"><div class="c-q"><span class="c-num">02</span><h2>Paste on the new site</h2></div><p class="mute small">This replaces any save already here.</p><textarea class="inp xcode" id="xin" placeholder="Paste your save code" aria-label="Paste save code"></textarea><div class="btns"><button class="btn primary" data-ui="ximport" data-confirm="1">Load this save</button></div>' + (UI.xmsg ? '<p class="note ' + UI.xmsg[1] + '">' + h(UI.xmsg[0]) + '</p>' : '') + '</section></div></main>';
   }
   function hallHTML() {
     const m = L.save.meta(), hall = m.hall || [], rb = m.ribbons || {};
@@ -3319,6 +3320,7 @@ var L = { v: 2, A: {}, hooks: {} };
     screen(d) { UI.screen = d.a; UI.sheet = null; UI.modal = null; render(); window.scrollTo(0, 0); },
     challenge(d) { ACT.new(); UI.challenge = d.a; main(); },
     async xport() { UI.xmsg = null; try { UI.xcode = await L.save.exportCode(); } catch (e) { UI.xmsg = ['Could not make a code: ' + e.message, 'bad']; } main(); },
+    async xsend() { try { UI.xlink = 'https://lifelines.articeschooler.workers.dev/#save=' + encodeURIComponent(await L.save.exportCode()); } catch (e) { UI.xmsg = ['Could not make a link: ' + e.message, 'bad']; } main(); },
     async xcopy() { try { await navigator.clipboard.writeText(UI.xcode); UI.toast('Save code copied.', 'good'); } catch (e) { const t = $('#xout'); if (t) { t.focus(); t.select(); } UI.toast('Select the code and copy it.'); } },
     async ximport() { const t = $('#xin'), v = t ? t.value : ''; if (!v.trim()) { UI.xmsg = ['Paste a save code first.', 'bad']; return main(); } try { const ok = await L.save.importCode(v); UI.xmsg = null; UI.xcode = null; UI.toast(ok ? 'Save loaded. Welcome back.' : 'Progress loaded.', 'good'); if (ok) return ACT.continue(); UI.screen = 'menu'; render(); } catch (e) { UI.xmsg = [e.message || 'That code did not work.', 'bad']; main(); } },
     trait(d) { const t = UI.cfg.traits = UI.cfg.traits || [], i = t.indexOf(d.a); if (i >= 0) t.splice(i, 1); else { if (t.length >= 2) t.shift(); t.push(d.a); } keepScroll(main); },
@@ -3730,6 +3732,14 @@ var L = { v: 2, A: {}, hooks: {} };
 (function () {
   var hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(function () { return { S: L.ui.S && L.ui.screen !== 'menu' && L.ui.screen !== 'create' ? L.ui.S : null }; }); } catch (e) {}
+  // a save sent from another copy of the game arrives in the link: #save=CODE
+  var h = ''; try { h = location.hash || ''; } catch (e) {}
+  if (h.indexOf('#save=') === 0) {
+    var code = decodeURIComponent(h.slice(6));
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    L.save.importCode(code).then(function (ok) { L.ui.start({}); if (ok) { L.ui.toast('Your save is here. Welcome back.', 'good'); L.ui.acts.continue(); } }, function (e) { L.ui.start({}); L.ui.toast('That save link did not work: ' + e.message, 'bad'); });
+    return;
+  }
   if (hot && hot.ready) hot.ready(L.ui.start); else L.ui.start((hot && hot.data) || {});
 })();
 </script>
