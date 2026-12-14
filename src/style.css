@@ -218,3 +218,4 @@ body[data-screen=game] #app{height:100%;overflow:hidden}
 .goals li.done i{background:var(--good);border-color:var(--good);color:#06210f}.goals li.done i svg{width:15px;height:15px;stroke-width:3}.goals li.done span{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
 .card.goalcard{background:linear-gradient(160deg,#1c1830,var(--panel) 65%);border-color:#3b3366}
 .bg:disabled{opacity:.45}
+.xcode{min-height:120px;font:12px/1.4 ui-monospace,monospace;resize:vertical;word-break:break-all}.btn.ghost{width:100%;margin-top:6px}

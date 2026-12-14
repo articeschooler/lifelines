@@ -149,6 +149,23 @@
   SV.write = (S, slot) => { try { set('lifelines2-' + (slot || 'auto'), JSON.stringify(S)); } catch (e) { SV.ok = false; } };
   SV.clear = slot => { delete mem['lifelines2-' + (slot || 'auto')]; try { localStorage.removeItem('lifelines2-' + (slot || 'auto')); } catch (e) { SV.ok = false; } };
   SV.meta = () => { try { return JSON.parse(get('lifelines2-meta') || '{}') || {}; } catch (e) { return {}; } };
+  /* transfer: pack every slot into one code that can be pasted into another copy of the game */
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+  const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const pipe = async (u8, Stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new Stream('gzip'))).arrayBuffer());
+  SV.exportCode = async () => {
+    const pack = { auto: get('lifelines2-auto'), manual: get('lifelines2-manual'), meta: get('lifelines2-meta') }, raw = new TextEncoder().encode(JSON.stringify(pack));
+    if (typeof CompressionStream === 'function') { try { return 'LL2Z.' + b64(await pipe(raw, CompressionStream)); } catch (e) {} }
+    return 'LL2.' + b64(raw);
+  };
+  SV.importCode = async code => {
+    code = String(code || '').replace(/\s+/g, ''); let raw;
+    if (code.startsWith('LL2Z.')) { if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot open compressed codes.'); raw = await pipe(unb64(code.slice(5)), DecompressionStream); }
+    else if (code.startsWith('LL2.')) raw = unb64(code.slice(4)); else throw new Error('That is not a Lifelines save code.');
+    const pack = JSON.parse(new TextDecoder().decode(raw)); if (!pack || (!pack.auto && !pack.manual && !pack.meta)) throw new Error('That code has no save in it.');
+    ['auto', 'manual', 'meta'].forEach(k => { if (pack[k]) set('lifelines2-' + k, pack[k]); });
+    return !!SV.read();
+  };
   SV.setMeta = m => { try { set('lifelines2-meta', JSON.stringify(m)); } catch (e) { SV.ok = false; } };
 })();
 

@@ -41,7 +41,7 @@
   UI.commit = () => { if (UI.S) L.save.write(UI.S); render(); };
   function main() {
     const root = $('#app'); document.body.dataset.screen = UI.screen;
-    root.innerHTML = UI.screen === 'challenges' ? challengesHTML() : UI.screen === 'hall' ? hallHTML() : UI.screen === 'menu' ? menuHTML() : UI.screen === 'create' ? createHTML() : UI.screen === 'game' ? gameHTML() : deathHTML();
+    root.innerHTML = UI.screen === 'transfer' ? transferHTML() : UI.screen === 'challenges' ? challengesHTML() : UI.screen === 'hall' ? hallHTML() : UI.screen === 'menu' ? menuHTML() : UI.screen === 'create' ? createHTML() : UI.screen === 'game' ? gameHTML() : deathHTML();
     if (UI.screen === 'game') { const lg = $('#log'); if (lg) lg.scrollTop = lg.scrollHeight; }
   }
   function sheet() {
@@ -70,7 +70,7 @@
   function menuHTML() {
     const sv = L.save.read(), m = L.save.meta(), got = Object.keys(m.ach || {}).length;
     const cont = sv ? '<button class="btn big ' + (sv.alive ? 'primary' : '') + '" data-ui="continue"><b>' + (sv.alive ? 'Continue life' : 'View last life') + '</b><small>' + h(sv.id.first + ' ' + sv.id.last) + (sv.alive ? ', age ' + sv.age + ' · ' + h(sv.id.city) : ', died at ' + sv.age) + '</small></button>' : '';
-    return '<main class="menu"><div class="menu-in"><div class="menu-art">' + A.render(sv ? sv.look : { skin: 3, hair: 4, hairColor: 1, mouth: 0, eyes: 1 }, sv ? sv.age : 26, { view: '22 8 156 184' }) + '</div><h1>Lifelines <em>II</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p><div class="menu-btns">' + cont + '<button class="btn big ' + (sv ? '' : 'primary') + '" data-ui="new"><b>New life</b><small>Create a character and start from birth</small></button><div class="menu-two"><button class="btn big" data-ui="screen" data-a="challenges"><b>Challenges</b><small>' + Object.keys(m.challenges || {}).length + ' of ' + L.legend.CHALLENGES.length + ' beaten</small></button><button class="btn big" data-ui="screen" data-a="hall"><b>Hall of lives</b><small>' + Object.keys(m.ribbons || {}).length + ' of ' + L.legend.RIBBONS.length + ' ribbons</small></button></div>' + (sv ? '<button class="btn ghost" data-ui="wipe" data-confirm="1">Delete saved life</button>' : '') + '</div>' + (m.lives ? '<p class="menu-meta">' + U.plural(m.lives, 'life', 'lives') + ' lived · oldest ' + m.oldest + ' · richest ' + U.short(m.richest || 0) + ' · ' + got + ' of ' + G.ACH.length + ' achievements</p>' : '') + (L.save.ok ? '' : '<p class="menu-meta warn">This browser is blocking saves. Your life will not survive a refresh.</p>') + '</div></main>';
+    return '<main class="menu"><div class="menu-in"><div class="menu-art">' + A.render(sv ? sv.look : { skin: 3, hair: 4, hairColor: 1, mouth: 0, eyes: 1 }, sv ? sv.age : 26, { view: '22 8 156 184' }) + '</div><h1>Lifelines <em>II</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p><div class="menu-btns">' + cont + '<button class="btn big ' + (sv ? '' : 'primary') + '" data-ui="new"><b>New life</b><small>Create a character and start from birth</small></button><div class="menu-two"><button class="btn big" data-ui="screen" data-a="challenges"><b>Challenges</b><small>' + Object.keys(m.challenges || {}).length + ' of ' + L.legend.CHALLENGES.length + ' beaten</small></button><button class="btn big" data-ui="screen" data-a="hall"><b>Hall of lives</b><small>' + Object.keys(m.ribbons || {}).length + ' of ' + L.legend.RIBBONS.length + ' ribbons</small></button></div><button class="btn ghost" data-ui="screen" data-a="transfer">Transfer save to another device or site</button>' + (sv ? '<button class="btn ghost" data-ui="wipe" data-confirm="1">Delete saved life</button>' : '') + '</div>' + (m.lives ? '<p class="menu-meta">' + U.plural(m.lives, 'life', 'lives') + ' lived · oldest ' + m.oldest + ' · richest ' + U.short(m.richest || 0) + ' · ' + got + ' of ' + G.ACH.length + ' achievements</p>' : '') + (L.save.ok ? '' : '<p class="menu-meta warn">This browser is blocking saves. Your life will not survive a refresh.</p>') + '</div></main>';
   }
 
   /* ---------- challenges and the hall of lives ---------- */
@@ -79,6 +79,13 @@
     return '<main class="create"><div class="c-shell"><header class="c-top"><button class="ibtn" data-ui="menu" aria-label="Back">' + icon('back') + '</button><div class="c-title"><small>Play a different way</small><h1>Challenges</h1></div></header>' +
       '<p class="mute" style="margin:-4px 2px 14px">Pick a goal, then build your character. Beat it in any life and it stays checked forever.</p><div class="chal">' +
       L.legend.CHALLENGES.map(c => '<button class="chal-c' + (done[c.id] ? ' won' : '') + '" data-ui="challenge" data-a="' + c.id + '"><span class="chal-i">' + (done[c.id] ? icon('check') : icon('trophy')) + '</span><span><b>' + h(c.name) + '</b><small>' + h(c.desc) + '</small>' + (done[c.id] ? '<em>Beaten ' + (done[c.id] > 1 ? done[c.id] + ' times' : '') + '</em>' : '') + '</span>' + icon('arrow') + '</button>').join('') + '</div></div></main>';
+  }
+  function transferHTML() {
+    const has = !!L.save.read();
+    return '<main class="create"><div class="c-shell"><header class="c-top"><button class="ibtn" data-ui="menu" aria-label="Back">' + icon('back') + '</button><div class="c-title"><small>Move your progress</small><h1>Transfer save</h1></div></header>' +
+      '<section class="c-card"><div class="c-q"><span class="c-num">01</span><h2>Copy from here</h2></div><p class="mute small">Makes a code holding your current life, saved life, challenges and Hall of lives.</p>' +
+      (has || Object.keys(L.save.meta()).length ? '<div class="btns"><button class="btn primary" data-ui="xport">Create save code</button><button class="btn" data-ui="xcopy"' + (UI.xcode ? '' : ' disabled') + '>Copy code</button></div>' + (UI.xcode ? '<textarea class="inp xcode" readonly id="xout" aria-label="Your save code">' + h(UI.xcode) + '</textarea><p class="note">' + Math.round(UI.xcode.length / 1024) + ' KB code. If Copy does not work, tap the box, select all and copy.</p>' : '') : '<p class="empty">There is no save on this device yet.</p>') + '</section>' +
+      '<section class="c-card"><div class="c-q"><span class="c-num">02</span><h2>Paste on the new site</h2></div><p class="mute small">This replaces any save already here.</p><textarea class="inp xcode" id="xin" placeholder="Paste your save code" aria-label="Paste save code"></textarea><div class="btns"><button class="btn primary" data-ui="ximport" data-confirm="1">Load this save</button></div>' + (UI.xmsg ? '<p class="note ' + UI.xmsg[1] + '">' + h(UI.xmsg[0]) + '</p>' : '') + '</section></div></main>';
   }
   function hallHTML() {
     const m = L.save.meta(), hall = m.hall || [], rb = m.ribbons || {};
@@ -176,6 +183,9 @@
   const ACT = UI.acts = {
     screen(d) { UI.screen = d.a; UI.sheet = null; UI.modal = null; render(); window.scrollTo(0, 0); },
     challenge(d) { ACT.new(); UI.challenge = d.a; main(); },
+    async xport() { UI.xmsg = null; try { UI.xcode = await L.save.exportCode(); } catch (e) { UI.xmsg = ['Could not make a code: ' + e.message, 'bad']; } main(); },
+    async xcopy() { try { await navigator.clipboard.writeText(UI.xcode); UI.toast('Save code copied.', 'good'); } catch (e) { const t = $('#xout'); if (t) { t.focus(); t.select(); } UI.toast('Select the code and copy it.'); } },
+    async ximport() { const t = $('#xin'), v = t ? t.value : ''; if (!v.trim()) { UI.xmsg = ['Paste a save code first.', 'bad']; return main(); } try { const ok = await L.save.importCode(v); UI.xmsg = null; UI.xcode = null; UI.toast(ok ? 'Save loaded. Welcome back.' : 'Progress loaded.', 'good'); if (ok) return ACT.continue(); UI.screen = 'menu'; render(); } catch (e) { UI.xmsg = [e.message || 'That code did not work.', 'bad']; main(); } },
     trait(d) { const t = UI.cfg.traits = UI.cfg.traits || [], i = t.indexOf(d.a); if (i >= 0) t.splice(i, 1); else { if (t.length >= 2) t.shift(); t.push(d.a); } keepScroll(main); },
     menu() { UI.challenge = null; UI.screen = 'menu'; UI.sheet = null; UI.modal = null; render(); },
     continue() { const s = L.save.read(); if (!s) return; UI.S = L.legend.upgrade(s); UI.screen = s.alive ? 'game' : 'death'; UI.sheet = null; UI.modal = null; UI.delta = null; ev(s); render(); },
