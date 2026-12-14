@@ -1,0 +1,4 @@
+src/host.html
+src/z-*.png
+node_modules/
+.wrangler/

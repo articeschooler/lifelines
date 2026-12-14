@@ -1,0 +1,52 @@
+// headless life simulator: node t-bot.js [lives] — plays random lives through the engine and reports errors and outcomes
+const fs = require('fs');
+global.localStorage = { _d: {}, getItem(k) { return this._d[k] == null ? null : this._d[k]; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } };
+global.window = {};
+(0, eval)(fs.readdirSync(__dirname).filter(f => /^(0\d|0\db)-.*\.js$/.test(f)).sort().map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n') + ';globalThis.L=L');
+const L = globalThis.L, U = L.U, D = L.D;
+const N = +process.argv[2] || 200;
+const errs = {}, bad = {}, stats = { ages: [], net: [], ribbons: {}, goals: 0, goalsAll: 0, chall: 0, events: {} };
+const err = (k, e) => { const m = k + ': ' + (e && e.message || e); errs[m] = (errs[m] || 0) + 1; if (errs[m] === 1 && process.env.V) console.log(e && e.stack); };
+const run = (S, a, args) => { try { return L.run(S, a, args || []) || {}; } catch (e) { err(a, e); return {}; } };
+const scan = S => S.log.forEach(x => { if (/undefined|NaN|\[object|null\b/.test(x.t)) { const k = x.t.replace(/\d+/g, '#').slice(0, 100); bad[k] = (bad[k] || 0) + 1; } });
+const traits = Object.keys(L.legend.TRAITS), chs = L.legend.CHALLENGES.map(c => c.id);
+for (let i = 0; i < N; i++) {
+  let S; const id = L.game.identity(); id.bg = U.pick(D.backgrounds).id;
+  const ch = U.chance(.5) ? U.pick(chs) : null, c = ch && L.legend.challenge(ch); if (c && c.setup) c.setup(id);
+  try { S = L.game.newLife({ id, look: L.avatar.random(id.gender), traits: [U.pick(traits), U.pick(traits)], challenge: ch }); } catch (e) { err('newLife', e); continue; }
+  let gen = 0;
+  for (let y = 0; y < 130; y++) {
+    if (!S.alive) {
+      if (gen < 1 && L.game.heirs(S).length) { try { S = L.game.continueAs(S, L.game.heirs(S)[0].id, { living: false }); gen++; continue; } catch (e) { err('continueAs', e); } }
+      break;
+    }
+    let g = 0; while (S.pending.length && g++ < 30) { let ev; try { ev = L.events.current(S); } catch (e) { err('current ' + (S.pending[0] && S.pending[0].id), e); S.pending.shift(); continue; } if (!ev) break; stats.events[ev.id] = (stats.events[ev.id] || 0) + 1; const ok = ev.choices.filter(x => x.ok !== false); try { L.events.choose(S, U.pick(ok.length ? ok : ev.choices).i); } catch (e) { err('choose ' + ev.id, e); S.pending.shift(); } }
+    if (!S.alive) continue;
+    const a = S.age;
+    if (a >= 18 && U.chance(.7)) { run(S, 'health.doctor'); S.cond.filter(x => x.dx).forEach(x => run(S, 'health.treat', [x.id])); if (U.chance(.4)) run(S, 'health.gym'); }
+    if (U.chance(.5)) run(S, 'act.do', [U.pick(D.activities.concat(D.thrills)).id]);
+    if (U.chance(.35)) run(S, 'travel.go', [U.pick(L.legend.TRIPS).id]);
+    if (a >= 18 && U.chance(.2)) run(S, 'act.lottery');
+    if (!S.pet && U.chance(.04)) run(S, 'pet.adopt', [U.pick(Object.keys(L.game.PETS))]);
+    if (a >= 18 && !S.job && !S.edu.stage && U.chance(.6)) { const k = U.pick(Object.keys(D.career)); run(S, 'job.apply', [k]); }
+    if (a >= 17 && !S.edu.stage && U.chance(.15)) run(S, 'edu.apply', [U.pick(Object.keys(D.programs)), U.pick(D.majors)]);
+    if (S.job && U.chance(.5)) run(S, 'job.effort', [2]);
+    if (a >= 18 && U.chance(.1)) run(S, 'rel.askOut', []);
+    if (a >= 16 && U.chance(.1)) run(S, 'crime.do', [U.pick(Object.keys(D.crimes || {}))]);
+    if (a >= 18 && U.chance(.05)) run(S, 'fin.invest', ['index', Math.round(Math.max(0, S.cash) * .3)]);
+    if (a >= 25 && U.chance(.03)) { const po = L.pol.get(S); if (!po.camp) [3, 2, 1].some(o => !L.pol.check(S, o).length && run(S, 'pol.run', [o]).ok !== false); }
+    try { L.game.ageUp(S); } catch (e) { err('ageUp', e); S.pending = []; try { L.game.ageUp(S); } catch (e2) { break; } }
+  }
+  try { if (S.alive) L.health.die(S, 'old age'); L.game.finish(S); } catch (e) { err('die', e); }
+  scan(S); stats.ages.push(S.age); stats.net.push(L.fin.net(S));
+  if (S.ribbon) stats.ribbons[S.ribbon] = (stats.ribbons[S.ribbon] || 0) + 1; else err('ribbon', 'missing ribbon');
+  const gd = L.legend.goalsDone(S); stats.goals += gd; if (gd === 3) stats.goalsAll++; if (S.challenge && S.challenge.done != null) stats.chall++;
+}
+const q = (a, f) => { a = a.slice().sort((x, y) => x - y); return a[Math.floor(a.length * f)]; };
+console.log('lives', N, 'errs', Object.values(errs).reduce((x, y) => x + y, 0));
+Object.entries(errs).slice(0, 15).forEach(e => console.log('  ERR', e[1] + 'x', e[0]));
+Object.entries(bad).slice(0, 10).forEach(e => console.log('  BADTEXT', e[1] + 'x', e[0]));
+console.log('age p10/50/90', q(stats.ages, .1), q(stats.ages, .5), q(stats.ages, .9), '| net p10/50/90', U.short(q(stats.net, .1)), U.short(q(stats.net, .5)), U.short(q(stats.net, .9)));
+console.log('avg goals', (stats.goals / N).toFixed(2), 'all three', stats.goalsAll, 'challenges beaten', stats.chall);
+console.log('ribbons', JSON.stringify(Object.entries(stats.ribbons).sort((a, b) => b[1] - a[1])));
+const newEv = Object.keys(L.events.lib).filter(k => !stats.events[k]); console.log('events never seen:', newEv.length, newEv.join(' '));
