@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lifelines II</title>
 <meta name="theme-color" content="#0a0a0f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lifelines"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
@@ -228,6 +228,10 @@ body[data-screen=game] #app{height:100%;overflow:hidden}
 .card.goalcard{background:linear-gradient(160deg,#1c1830,var(--panel) 65%);border-color:#3b3366}
 .bg:disabled{opacity:.45}
 .xcode{min-height:120px;font:12px/1.4 ui-monospace,monospace;resize:vertical;word-break:break-all}.btn.ghost{width:100%;margin-top:6px}
+/* no zooming: kill double-tap zoom everywhere, keep every field at 16px so iPhone never auto-zooms on focus */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{touch-action:manipulation}
+input,select,textarea,.inp,.xcode{font-size:16px!important}
 </style>
 </head><body><div id="app"></div><div id="sheet" hidden></div><div id="modal" hidden></div><div id="toasts" aria-live="polite"></div>
 <script>
@@ -3730,6 +3734,12 @@ var L = { v: 2, A: {}, hooks: {} };
 })();
 
 (function () {
+  // block pinch and double-tap zoom (iOS Safari ignores user-scalable=no in the browser)
+  try {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+  } catch (e) {}
   var hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(function () { return { S: L.ui.S && L.ui.screen !== 'menu' && L.ui.screen !== 'create' ? L.ui.S : null }; }); } catch (e) {}
   // a save sent from another copy of the game arrives in the link: #save=CODE

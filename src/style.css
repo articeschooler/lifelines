@@ -219,3 +219,7 @@ body[data-screen=game] #app{height:100%;overflow:hidden}
 .card.goalcard{background:linear-gradient(160deg,#1c1830,var(--panel) 65%);border-color:#3b3366}
 .bg:disabled{opacity:.45}
 .xcode{min-height:120px;font:12px/1.4 ui-monospace,monospace;resize:vertical;word-break:break-all}.btn.ghost{width:100%;margin-top:6px}
+/* no zooming: kill double-tap zoom everywhere, keep every field at 16px so iPhone never auto-zooms on focus */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{touch-action:manipulation}
+input,select,textarea,.inp,.xcode{font-size:16px!important}
