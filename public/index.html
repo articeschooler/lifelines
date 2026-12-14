@@ -232,6 +232,64 @@ body[data-screen=game] #app{height:100%;overflow:hidden}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{touch-action:manipulation}
 input,select,textarea,.inp,.xcode{font-size:16px!important}
+.aud{border-top:1px dashed var(--line2);padding:12px 0}.aud:first-of-type{border-top:0}.aud-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.aud-h b{font-family:var(--disp);font-size:16.5px}.aud small{display:block;margin-top:2px}.aud-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.ladder span{font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:99px;border:1.5px solid var(--line2);color:var(--mute)}.ladder .past{background:#1f3a2b;border-color:#2b6046;color:#cdf7dd}.ladder .now{background:var(--good);border-color:var(--good);color:#06210f}
+/* ===================== overhaul: life-stage color, menu, creator, polish ===================== */
+:root{--glow:#a98bff;--h1:#241a46;--h2:#111019}
+.game[data-stage=baby]{--glow:#ff9fb8;--h1:#46233a;--h2:#170f17}
+.game[data-stage=child]{--glow:#ffcf5a;--h1:#3f3212;--h2:#15120b}
+.game[data-stage=teen]{--glow:#45d9c4;--h1:#0f3a39;--h2:#0b1617}
+.game[data-stage=young]{--glow:#7ea6ff;--h1:#1a2c5c;--h2:#0e111d}
+.game[data-stage=adult]{--glow:#b197ff;--h1:#2b1f57;--h2:#110f1b}
+.game[data-stage=elder]{--glow:#ffb27a;--h1:#4a281c;--h2:#160f0d}
+.game{background:radial-gradient(900px 500px at 50% -120px,color-mix(in srgb,var(--glow) 9%,transparent),transparent 70%),var(--bg)}
+.hud{background:linear-gradient(175deg,var(--h1),var(--h2) 78%);border-bottom:1px solid color-mix(in srgb,var(--glow) 22%,var(--line));transition:background .8s}
+.hud::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 30%,transparent),transparent 65%);pointer-events:none}
+.hud>*{position:relative;z-index:1}
+.hud-when{color:var(--glow);border-color:color-mix(in srgb,var(--glow) 40%,transparent);background:color-mix(in srgb,var(--glow) 8%,transparent)}
+.who-av{box-shadow:0 0 0 2px var(--h2),0 0 0 4px var(--glow),0 6px 20px color-mix(in srgb,var(--glow) 35%,transparent)}
+.lg:last-of-type .lg-age b{background:var(--glow);border-color:var(--glow);color:#120f1a;box-shadow:0 0 0 6px color-mix(in srgb,var(--glow) 18%,transparent)}
+.lg:last-of-type .lg-body{border-color:color-mix(in srgb,var(--glow) 35%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--glow) 7%,var(--panel)),var(--panel) 60%)}
+.lg-body{border-radius:6px 22px 22px 22px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+.age-go{background:linear-gradient(150deg,color-mix(in srgb,var(--glow) 85%,#fff),color-mix(in srgb,var(--glow) 70%,#000));color:#120f1a;box-shadow:0 10px 28px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.age-go small{opacity:.75}.age-go i{background:rgba(0,0,0,.16)}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.035) inset;border-radius:22px}
+.sheet{background:linear-gradient(180deg,#121119,var(--bg) 220px)}
+.sheet-h h2{font-size:26px}
+.tile{border-radius:22px}.tile .bn-i{transition:transform .15s}.tile:hover .bn-i{transform:translateY(-2px)}
+/* menu */
+.menu{align-items:start;padding-block:max(28px,env(safe-area-inset-top,0px)) 32px;background:radial-gradient(700px 420px at 50% 0%,rgba(255,178,122,.16),transparent 65%),radial-gradient(600px 400px at 15% 30%,rgba(143,107,255,.14),transparent 70%),var(--bg)}
+.menu-top{position:relative;padding:18px 0 22px}.menu-sun{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe2a8,#ffb27a 45%,#e0567a 100%);box-shadow:0 0 60px rgba(255,178,122,.45),0 0 0 10px rgba(255,178,122,.06),0 0 0 22px rgba(255,178,122,.035);animation:sun 6s ease-in-out infinite}
+@keyframes sun{50%{transform:translateY(-5px);box-shadow:0 0 80px rgba(255,178,122,.55),0 0 0 12px rgba(255,178,122,.07),0 0 0 26px rgba(255,178,122,.04)}}
+.life-c{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px 14px 14px;border-radius:24px;background:linear-gradient(150deg,#2a2148,#17151f 70%);border:1px solid #4d3f8f;box-shadow:0 18px 40px rgba(0,0,0,.4);margin-bottom:12px;transition:transform .12s}.life-c:active{transform:scale(.98)}
+.life-c.gone{background:linear-gradient(150deg,#2a2226,#17151f 70%);border-color:var(--line2)}
+.life-av{width:64px;height:64px;border-radius:38%;overflow:hidden;background:linear-gradient(160deg,#3a2f6b,#1b1828);flex:none}.life-av svg{width:100%;height:100%}
+.life-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.life-t small{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--warm);font-weight:700}.life-t b{font-family:var(--disp);font-size:21px}.life-t span{font-size:13px;color:var(--mute)}.life-c>svg{width:22px;height:22px;color:var(--accent2);flex:none}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:22px;background:var(--panel);border:1px solid var(--line);transition:border-color .15s,transform .1s}.m-tile:hover{border-color:var(--line2)}.m-tile:active{transform:scale(.97)}
+.m-tile i{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(143,107,255,.15);color:var(--accent2);margin-bottom:6px}.m-tile i svg{width:20px;height:20px}.m-tile b{font-family:var(--disp);font-size:17px}.m-tile small{font-size:12.5px;color:var(--mute)}
+.m-tile.hot{background:linear-gradient(150deg,#f5f1ea,#e9e2d6);border-color:#f5f1ea;color:#14121c}.m-tile.hot i{background:#14121c;color:#f5f1ea}.m-tile.hot small{color:#5b5566}
+.m-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}.m-stats div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center}.m-stats b{font-family:var(--disp);font-size:17px}.m-stats span{font-size:11px;color:var(--mute);text-align:center}
+.menu .btn.ghost{margin-top:10px}
+/* creator */
+.c-top .quick{margin-left:auto;gap:6px;background:rgba(255,178,122,.1);border-color:rgba(255,178,122,.35);color:var(--warm)}.c-top .quick svg{width:16px;height:16px}
+.hero{position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:5;display:flex;align-items:center;gap:14px;padding:14px 16px 14px 12px;margin-bottom:14px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#2b2150,#16141f 72%);border:1px solid #4d3f8f;box-shadow:0 16px 36px rgba(0,0,0,.5)}
+.hero-sky{position:absolute;inset:0;background:radial-gradient(240px 160px at 12% 20%,rgba(255,178,122,.28),transparent 70%);pointer-events:none}
+.hero-av{position:relative;width:86px;height:86px;border-radius:38%;overflow:hidden;background:linear-gradient(160deg,#3d3270,#1b1828);flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.06)}.hero-av svg{width:100%;height:100%}
+.hero-txt{position:relative;min-width:0;display:flex;flex-direction:column;gap:1px}.hero-txt b{font-family:var(--disp);font-size:22px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero-txt span{font-size:12.5px;color:var(--mute)}
+.hero-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.hero-tags i{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:#e8e2d6}.hero-tags i.t{background:rgba(143,107,255,.22);color:var(--accent2)}
+.name-row{display:flex;gap:10px;align-items:flex-end}.name-row .fld-grid{flex:1}.ibtn.dice{width:50px;height:50px;border-radius:16px;color:var(--warm);margin-bottom:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:var(--ink);border:1px solid var(--line)}
+.seg button{padding:11px 6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mute);transition:background .15s,color .15s}.seg button b{font-family:var(--disp);font-size:16px}.seg button small{font-size:11.5px}.seg button.on{background:var(--raise);color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--accent),0 4px 14px rgba(143,107,255,.2)}
+.fam{display:flex;flex-direction:column;gap:8px}
+.fam-c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;padding:12px 14px;border-radius:18px;background:var(--raise);border:1.5px solid transparent;transition:border-color .15s,background .15s}.fam-c.on{border-color:var(--accent);background:#221d3d}
+.fam-m{grid-row:span 2;display:flex;gap:3px;align-items:flex-end;height:26px}.fam-m i{width:6px;border-radius:3px;background:var(--line2)}.fam-m i:nth-child(1){height:30%}.fam-m i:nth-child(2){height:48%}.fam-m i:nth-child(3){height:66%}.fam-m i:nth-child(4){height:84%}.fam-m i:nth-child(5){height:100%}.fam-m i.f{background:var(--gold)}
+.fam-c b{font-family:var(--disp);font-size:16px}.fam-c small{font-size:12.5px;color:var(--mute)}
+.traits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.trait{text-align:left;padding:11px 12px;border-radius:16px;background:var(--raise);border:1.5px solid transparent;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,background .15s}.trait b{display:flex;align-items:center;gap:6px;font-family:var(--disp);font-size:15px}.trait b svg{width:15px;height:15px;color:var(--good);stroke-width:3}.trait small{font-size:12px;color:var(--mute);line-height:1.35}
+.trait.on{border-color:var(--accent);background:#221d3d}
+.c-hint{margin-left:auto;font-size:12.5px;color:var(--mute);font-weight:600}
+@media (max-width:380px){.m-stats{grid-template-columns:1fr 1fr}.traits{grid-template-columns:1fr 1fr}.hero-av{width:70px;height:70px}}
 </style>
 </head><body><div id="app"></div><div id="sheet" hidden></div><div id="modal" hidden></div><div id="toasts" aria-live="polite"></div>
 <script>
@@ -653,7 +711,8 @@ var L = { v: 2, A: {}, hooks: {} };
 (function () {
   const U = L.U, D = L.D, P = L.people = {};
   const pool = S => D.pools[L.country(S).pool];
-  P.name = (S, g) => U.pick(g === 'f' ? pool(S).f : g === 'm' ? pool(S).m : pool(S).m.concat(pool(S).f));
+  // no one in the family shares a first name with me or with a living relative
+  P.name = (S, g) => { const list = g === 'f' ? pool(S).f : g === 'm' ? pool(S).m : pool(S).m.concat(pool(S).f), taken = new Set([S.id && S.id.first].concat((S.people || []).filter(p => p.alive && ['mother', 'father', 'sibling', 'child', 'spouse'].includes(p.role)).map(p => p.first))); const free = list.filter(n => !taken.has(n)); return U.pick(free.length ? free : list); };
   P.last = S => U.pick(pool(S).last);
   P.full = p => p.first + ' ' + p.last;
   P.find = (S, id) => S.people.find(p => p.id === id) || null;
@@ -1245,7 +1304,12 @@ var L = { v: 2, A: {}, hooks: {} };
     if (missed) { S.missed = (S.missed || 0) + 1; F.credit(S, -35); L.say(S, 'I missed a loan payment. My credit score dropped to ' + S.credit + '.', 'bad'); if (S.missed >= 4) F.bankrupt(S, true); }
     else if (a >= 18) { S.missed = Math.max(0, (S.missed || 0) - 1); F.credit(S, (S.loans.length ? 8 : 3) - (S.loans.some(l => l.type === 'card') ? 9 : 0)); }
     /* markets */
-    Object.keys(F.KINDS).forEach(k => { if (S.inv[k] > 0) { const m = F.KINDS[k], sd = m[3] * .8, r = Math.exp(U.gauss(Math.log(1 + m[2]) - sd * sd / 2, sd)) - 1, big = S.inv[k] > 5e8 ? .4 : 1; S.inv[k] = Math.max(0, Math.round(S.inv[k] * (1 + (r > 0 ? r * big : r)))); } });
+    // markets move every year whether or not I own anything; crypto runs in bull and bear cycles that lean upward
+    const mk = S.mkt = S.mkt || { bull: true };
+    mk.run = (mk.run || 0) + 1; if (mk.bull ? U.chance(.3) : (mk.run >= 2 || U.chance(.55))) { mk.bull = !mk.bull; mk.run = 0; } // a crash never lasts more than two years
+    const ret = { index: Math.exp(U.gauss(Math.log(1.07), .12)) - 1, stocks: Math.exp(U.gauss(Math.log(1.09), .22)) - 1, crypto: mk.bull ? U.clamp(U.gauss(.36, .3), .03, 2) : U.clamp(U.gauss(-.32, .15), -.7, .05) };
+    S.invLast = {};
+    Object.keys(F.KINDS).forEach(k => { const r = ret[k]; S.invLast[k] = Math.round(r * 1000) / 10; if (S.inv[k] > 0) { const big = S.inv[k] > 5e8 ? .4 : 1; S.inv[k] = Math.max(0, Math.round(S.inv[k] * (1 + (r > 0 ? r * big : r)))); } });
     const gross = U.sum(Object.values(inc)), spent = U.sum(Object.values(exp));
     S.last = { inc: Object.assign({}, inc), exp: Object.assign({}, exp), gross, spent, net: gross - spent };
     S.netHist.push(F.net(S)); if (S.netHist.length > 90) S.netHist.shift(); S.peak = Math.max(S.peak || 0, F.net(S));
@@ -1908,8 +1972,10 @@ var L = { v: 2, A: {}, hooks: {} };
   };
   DL.TURF = [
     ['Riverside', 1, 1], ['Eastside', 1.3, 1.2], ['Old Market', 1.1, 1], ['Harbor', 1.6, 1.4], ['University District', 1.8, 1.1],
-    ['Westgate', 1.4, 1.3], ['Uptown', 2.2, 1.6], ['Industrial Park', 1.2, .8], ['Downtown', 2.6, 2], ['Hillcrest', 2, 1.5]
-  ]; // name, demand size, police presence
+    ['Westgate', 1.4, 1.3], ['Uptown', 2.2, 1.6], ['Industrial Park', 1.2, .8], ['Downtown', 2.6, 2], ['Hillcrest', 2, 1.5],
+    ['Lakeport (out of town)', 2.6, 1.2], ['Northfield (out of town)', 2.3, 1], ['Bayview City', 3.2, 1.5], ['Port Royale', 3, 1.6], ['Sun Valley', 2.7, 1.3], ['Capital City', 3.8, 2.3]
+  ];
+  DL.turfRank = i => i >= 13 ? 4 : i >= 10 ? 3 : 0; // name, demand size, police presence
   DL.RANKS = [0, 25000, 120000, 500000, 2000000]; // yearly profit to reach each rank
   DL.STASH = 150; DL.HOME = 60;
   const col = S => L.col(S), wage = S => Math.sqrt(L.wage(S));
@@ -1933,7 +1999,7 @@ var L = { v: 2, A: {}, hooks: {} };
     if (p.rank < DL.P[k].rank) return 0;
     const size = p.turf.reduce((t, x) => t + DL.TURF[x.i][1] * (x.rival ? .6 : 1), 0), rep = .5 + p.rep / 100;
     const ltEff = p.crew.lt >= Math.ceil(p.turf.length / 3) - 1 ? 1 : .7;
-    return Math.round(DL.P[k].demand * size * rep * DL.PRICE[p.price[k]][2] * ltEff);
+    return Math.round(DL.P[k].demand * size * rep * DL.PRICE[p.price[k]][2] * ltEff * (1 + p.rank * .25));
   };
   // money: spend dirty cash first, then clean
   const spend = (S, p, amt) => { if (p.dirty + S.cash < amt) return false; const d = Math.min(p.dirty, amt); p.dirty -= d; S.cash -= amt - d; return true; };
@@ -1947,7 +2013,7 @@ var L = { v: 2, A: {}, hooks: {} };
     S.crime.heat += .4; const sk = L.crime.overall(S);
     if (!U.chance(U.clamp(.55 + sk * .3 + (S.st.charm - 50) / 200 + p.rep / 400, .15, .95))) return L.ok(S, 'I asked around for a ' + d.name.toLowerCase() + ' connect and came up empty.', 'bad');
     const NM = ['Rico', 'Shade', 'Dutch', 'Mama Z', 'Tank', 'Lefty', 'Silk', 'Junior', 'Ghost', 'Vee', 'Bishop', 'Nines'];
-    p.sups[k] = { name: U.pick(NM), price: Math.round(U.clamp(U.gauss(1, .14) - sk * .08 - p.rank * .03, .6, 1.4) * 100) / 100, rel: Math.round(U.clamp(U.gauss(.85, .08), .55, .98) * 100) / 100, cap: Math.round(U.clamp(U.gauss(1, .3), .4, 2) * [400, 160, 120][['weed', 'meth', 'coke'].indexOf(k)] * (1 + p.rank * .5)), sting: Math.round(U.clamp(U.gauss(.05, .04), .005, .15) * 1000) / 1000 };
+    p.sups[k] = { name: U.pick(NM), price: Math.round(U.clamp(U.gauss(1, .14) - sk * .08 - p.rank * .03, .6, 1.4) * 100) / 100, rel: Math.round(U.clamp(U.gauss(.85, .08), .55, .98) * 100) / 100, cap: Math.round(U.clamp(U.gauss(1, .3), .4, 2) * [400, 160, 120][['weed', 'meth', 'coke'].indexOf(k)] * (1 + p.rank * 1.3)), sting: Math.round(U.clamp(U.gauss(.05, .04), .005, .15) * 1000) / 1000 };
     return L.ok(S, 'I found a ' + d.name.toLowerCase() + ' connect: ' + p.sups[k].name + '.', 'good');
   }));
   L.def('deal.buy', (S, k, qty) => on(S, p => {
@@ -1955,23 +2021,24 @@ var L = { v: 2, A: {}, hooks: {} };
     qty = Math.floor(+qty || 0); if (qty <= 0) return L.no('Enter how many bundles to buy.');
     const left = s.cap - (S.used['db' + k] || 0); if (left <= 0) return L.no(s.name + ' has nothing more for me this year.');
     const room = DL.cap(p) - DL.held(p); if (room <= 0) return L.no('My stash is full. I need another stash house.');
-    qty = Math.min(qty, left, room); const unit = DL.whole(S, p, k), cost = unit * qty; if (!spend(S, p, cost)) { qty = Math.floor((p.dirty + S.cash) / unit); if (qty <= 0) return L.no('I cannot afford even one bundle at ' + U.money(unit) + '.'); spend(S, p, unit * qty); }
+    qty = Math.min(qty, left, room); const unit = DL.whole(S, p, k), cost = unit * qty; let fronted = 0;
+    if (!spend(S, p, cost)) { const can = Math.max(0, Math.floor(Math.max(0, p.dirty + S.cash) / unit)); fronted = p.owe > 0 ? 0 : Math.min(qty - can, Math.floor(s.cap * (.15 + p.rep / 300))); if (can <= 0 && fronted <= 0) return L.no(p.owe > 0 ? s.name + ' will not front me more until I pay what I owe.' : 'I cannot afford even one bundle at ' + U.money(unit) + '.'); if (can > 0) spend(S, p, unit * can); qty = can + fronted; if (fronted) { p.owe = Math.round(fronted * unit * 1.25); p.oweTo = s.name; } }
     if (!U.chance(s.rel)) { p.inv[k] += Math.floor(qty * .5); S.used['db' + k] = (S.used['db' + k] || 0) + qty; return L.ok(S, s.name + ' shorted me. I only got half of the ' + qty + ' bundles I paid for.', 'bad'); }
     p.inv[k] += qty; S.used['db' + k] = (S.used['db' + k] || 0) + qty; S.crime.heat += qty * d.heat * .2;
     if (U.chance(s.sting * Math.min(1, qty / 50))) { S.crime.heat += 9; L.mark(S, 'My connect ' + s.name + ' was working with the police. Investigators are on me now.', 'bad'); p.sups[k] = null; }
-    return L.ok(S, 'I bought ' + qty + ' bundles of ' + d.name.toLowerCase() + ' for ' + U.short(unit * qty) + '.', '');
+    return L.ok(S, 'I bought ' + qty + ' bundles of ' + d.name.toLowerCase() + (fronted ? '. ' + s.name + ' fronted me ' + fronted + ' of them, and I owe ' + U.short(p.owe) + ' by next year.' : ' for ' + U.short(unit * qty) + '.'), fronted ? 'bad' : '');
   }));
   L.def('deal.price', (S, k, lv) => on(S, p => { if (!DL.P[k] || !DL.PRICE[lv]) return L.no('Unknown.'); p.price[k] = +lv; return L.note(DL.P[k].name + ' is now priced ' + DL.PRICE[lv][0].toLowerCase() + '.'); }));
   L.def('deal.cut', (S, lv) => on(S, p => { if (!DL.CUT[lv]) return L.no('Unknown.'); p.cut = +lv; return L.note(lv ? 'I will stretch the product. More to sell, but customers will notice.' : 'I am selling it pure.'); }));
   /* ---- crew ---- */
-  L.def('deal.hire', (S, k) => on(S, p => { const c = DL.CREW[k]; if (!c) return L.no('Unknown.'); const max = k === 'lt' ? 4 : 30; if (p.crew[k] >= max) return L.no('That is as many ' + c.name.toLowerCase() + ' as I can manage.'); if (k === 'lt' && p.rank < 2) return L.no('Lieutenants only work for a supplier or higher.'); p.crew[k]++; return L.note('I brought on another ' + c.one + '. ' + c.name + ': ' + p.crew[k] + '.'); }));
+  L.def('deal.hire', (S, k) => on(S, p => { const c = DL.CREW[k]; if (!c) return L.no('Unknown.'); const max = k === 'lt' ? 15 : k === 'muscle' ? 80 : 200; if (p.crew[k] >= max) return L.no('That is as many ' + c.name.toLowerCase() + ' as I can manage.'); if (k === 'lt' && p.rank < 2) return L.no('Lieutenants only work for a supplier or higher.'); p.crew[k]++; return L.note('I brought on another ' + c.one + '. ' + c.name + ': ' + p.crew[k] + '.'); }));
   L.def('deal.fire', (S, k) => on(S, p => { const c = DL.CREW[k]; if (!c || p.crew[k] <= 0) return L.no('Nobody to let go.'); p.crew[k]--; if (U.chance(.08)) S.crime.heat += 2; return L.note('I let a ' + c.one + ' go.'); }));
   /* ---- territory ---- */
   DL.takeCost = (S, p, i) => Math.round(15000 * DL.TURF[i][1] * (1 + p.turf.length * .35) * col(S));
   L.def('deal.take', (S, i) => on(S, p => {
-    i = +i; if (!DL.TURF[i]) return L.no('Unknown.'); if (p.turf.some(t => t.i === i)) return L.no('That is already mine.'); if (p.turf.length >= 3 + p.rank * 2) return L.no('At my rank I can only hold ' + (3 + p.rank * 2) + ' territories.');
-    if (L.used(S, 'dtake')) return L.no('One move on new territory a year.'); L.use(S, 'dtake');
-    const c = DL.takeCost(S, p, i); if (!spend(S, p, c)) { S.used.dtake = 0; return L.no('Moving in takes ' + U.money(c) + '.'); }
+    i = +i; if (!DL.TURF[i]) return L.no('Unknown.'); if (p.turf.some(t => t.i === i)) return L.no('That is already mine.'); if (p.rank < DL.turfRank(i)) return L.no('That market only opens up to a ' + PT.dealerRanks[DL.turfRank(i)].toLowerCase() + '.'); if (p.turf.length >= DL.maxTurf(p)) return L.no('At my rank I can only hold ' + DL.maxTurf(p) + ' territories.');
+    const moves = 1 + p.rank; if ((S.used.dtake || 0) >= moves) return L.no('My people can only take over ' + U.plural(moves, 'new territory', 'new territories') + ' a year at my rank.');
+    const c = DL.takeCost(S, p, i); if (!spend(S, p, c)) return L.no('Moving in takes ' + U.money(c) + '.'); S.used.dtake = (S.used.dtake || 0) + 1;
     S.crime.heat += 1.5 * DL.TURF[i][2]; const ok = U.chance(U.clamp(.5 + p.crew.muscle * .07 + p.rep / 300, .2, .95));
     if (!ok) { S.karma -= 3; return L.ok(S, 'I tried to move into ' + DL.TURF[i][0] + ' and got pushed out. The money is gone.', 'bad'); }
     p.turf.push({ i, rival: U.chance(.35) ? 1 : 0 }); S.karma -= 4; return L.ok(S, 'I took over corners in ' + DL.TURF[i][0] + '.' + (p.turf[p.turf.length - 1].rival ? ' A rival crew is still around.' : ''), 'good');
@@ -1980,9 +2047,12 @@ var L = { v: 2, A: {}, hooks: {} };
   L.def('deal.drop', (S, i) => on(S, p => { if (p.turf.length <= 1) return L.no('I need somewhere to sell.'); p.turf = p.turf.filter(x => x.i !== +i); return L.note('I gave up ' + DL.TURF[+i][0] + '.'); }));
   DL.loseTurf = S => { const p = S.paths.dealer; if (!p || !p.v2 || p.turf.length <= 1) return; const t = p.turf.splice(U.int(0, p.turf.length - 1), 1)[0]; L.say(S, 'I lost ' + DL.TURF[t.i][0] + ' to a rival crew.', 'bad'); };
   /* ---- stash houses and laundering ---- */
-  DL.stashCost = (S, p) => Math.round(15000 * (1 + p.stash * .8) * col(S));
-  L.def('deal.stash', (S) => on(S, p => { if (p.stash >= 6) return L.no('Six stash houses is plenty.'); const c = DL.stashCost(S, p); if (!spend(S, p, c)) return L.no('A stash house costs ' + U.money(c) + '.'); p.stash++; return L.ok(S, 'I set up stash house number ' + p.stash + '. Storage is now ' + DL.cap(p) + ' bundles.', ''); }));
-  DL.laundry = S => Math.round(120000 * col(S) + U.sum(S.biz.map(b => b.value)) * .5);
+  DL.maxTurf = p => 3 + p.rank * 3;
+  DL.MAXSTASH = 30;
+  DL.stashCost = (S, p) => Math.round(15000 * (1 + p.stash * .35) * col(S));
+  L.def('deal.stash', (S, n) => on(S, p => { if (p.stash >= DL.MAXSTASH) return L.no(DL.MAXSTASH + ' stash houses is the most one operation can run.'); n = Math.max(1, Math.min(+n || 1, DL.MAXSTASH - p.stash)); let got = 0; while (got < n) { const c = DL.stashCost(S, p); if (!spend(S, p, c)) break; p.stash++; got++; } if (!got) return L.no('A stash house costs ' + U.money(DL.stashCost(S, p)) + '.'); return L.ok(S, 'I set up ' + (got > 1 ? got + ' new stash houses' : 'stash house number ' + p.stash) + '. Storage is now ' + DL.cap(p) + ' bundles.', ''); }));
+  L.def('deal.hireN', (S, k, n) => { let r; for (let i = 0; i < (+n || 1); i++) { r = L.run(S, 'deal.hire', [k]); if (!r || r.ok === false) break; } return r; });
+  DL.laundry = S => { const p = S.paths.dealer || {}; return Math.round(120000 * col(S) * (1 + (p.rank || 0) * 1.5 + (p.stash || 0) * .1) + U.sum(S.biz.map(b => b.value)) * .5); };
   DL.fee = S => S.biz.length ? .12 : .35;
   L.def('deal.launder', (S, amt) => on(S, p => {
     amt = Math.round(+amt || 0); if (amt <= 0) return L.no('Enter an amount to clean.'); amt = Math.min(amt, p.dirty); if (amt <= 0) return L.no('I have no dirty money.');
@@ -2012,6 +2082,10 @@ var L = { v: 2, A: {}, hooks: {} };
     L.crime.learn(S, 'dealing', lay ? .3 : 1 + Math.min(2, out.units / 150)); L.fx(S, { stress: lay ? 1 : 3 + p.turf.length }); S.karma -= lay ? 1 : 2 + Math.min(6, out.units / 60);
     if (p.dirty > 300000 * col(S)) S.crime.heat += .5;
     p.last = out;
+    // fronted product gets paid back out of this year's money, with interest
+    if (p.owe > 0) { const pay = Math.min(p.owe, Math.max(0, p.dirty) + Math.max(0, S.cash)), d0 = Math.min(p.dirty, pay); p.dirty -= d0; S.cash -= pay - d0; p.owe -= pay;
+      if (p.owe > 0) { L.mark(S, (p.oweTo || 'My connect') + ' sent people to collect the ' + U.short(p.owe) + ' I still owed. It got ugly.', 'bad'); L.stat(S, 'health', -15); L.stat(S, 'happy', -10); p.rep = Math.max(0, p.rep - 15); p.inv = { weed: 0, meth: 0, coke: 0 }; p.owe = 0; Object.keys(p.sups).forEach(k => { if (p.sups[k] && p.sups[k].name === p.oweTo) p.sups[k] = null; }); }
+      else L.say(S, 'I paid ' + (p.oweTo || 'my connect') + ' back in full.'); }
     L.say(S, out.units ? 'The street moved ' + out.units + ' bundles (' + ['coke', 'meth', 'weed'].filter(k => out.sold[k]).map(k => out.sold[k] + ' ' + k).join(', ') + ') for ' + U.short(out.rev) + ' in dirty money' + (wages ? ', minus ' + U.short(wages) + ' in crew pay' : '') + '.' : 'I had nothing to sell this year.', out.units ? '' : 'bad');
     // rank follows the money
     const target = DL.RANKS.filter(v => out.profit >= v * col(S)).length - 1;
@@ -3036,6 +3110,286 @@ var L = { v: 2, A: {}, hooks: {} };
   // older saves get traits, goals and an empty passport the first time they load
   LG.upgrade = S => { if (!S) return S; if (!S.traits) S.traits = []; if (!S.goals) LG.rollGoals(S); if (!S.visited) S.visited = {}; return S; };
 })();
+/* ===== more special careers: acting (auditions, callbacks, agents, offers, releases, awards) and the military (ranks, deployments, medals, contracts) ===== */
+(function () {
+  const U = L.U, D = L.D, G = L.game, lib = L.events.lib, Ev = o => { lib[o.id] = o; }, W = (...o) => o;
+  L.xpaths = L.xpaths || [];
+  const fame = S => S.fame.followers || 0;
+
+  /* ======================================================= ACTING ======================================================= */
+  const AC = L.actor = {};
+  // role templates: what the part is, what it takes to land it, and what it pays before fame
+  const R = (id, name, kind, o) => Object.assign({ id, name, kind, skill: 0, fame: 0, agent: 0, rep: 0, pay: 1000, prest: 0, lead: false, kid: false, callback: false }, o);
+  AC.ROLES = [
+    R('extra', 'Background extra', 'film', { pay: 800, kid: true }),
+    R('student', 'Student film', 'film', { pay: 300, prest: 1, kid: true }),
+    R('localad', 'Local commercial', 'ad', { pay: 2500, kid: true }),
+    R('kidtv', "Kids' TV show", 'tv', { skill: 15, pay: 18000, kid: true, callback: true, series: true, kidOnly: true }),
+    R('stage', 'Theater production', 'stage', { skill: 25, pay: 9000, prest: 2 }),
+    R('natad', 'National commercial', 'ad', { skill: 18, agent: 1, pay: 30000, callback: true }),
+    R('guest', 'TV guest role', 'tv', { skill: 28, agent: 1, pay: 18000, prest: 1 }),
+    R('indie', 'Indie film lead', 'film', { skill: 40, rep: 20, pay: 45000, prest: 3, lead: true, callback: true }),
+    R('voice', 'Voice role in an animated film', 'voice', { skill: 35, fame: 50000, agent: 1, pay: 120000, prest: 1 }),
+    R('series', 'TV series regular', 'tv', { skill: 45, agent: 1, rep: 30, pay: 160000, prest: 2, callback: true, series: true }),
+    R('streaming', 'Streaming series lead', 'tv', { skill: 52, agent: 2, rep: 40, fame: 200000, pay: 450000, prest: 3, lead: true, callback: true, series: true }),
+    R('studio', 'Studio film supporting role', 'film', { skill: 55, agent: 2, rep: 40, fame: 100000, pay: 400000, prest: 2, callback: true }),
+    R('drama', 'Prestige drama lead', 'film', { skill: 66, agent: 2, rep: 55, pay: 1200000, prest: 5, lead: true, callback: true }),
+    R('block', 'Blockbuster lead', 'film', { skill: 60, agent: 3, rep: 60, fame: 2000000, pay: 5000000, prest: 2, lead: true, callback: true, backend: true }),
+    R('sequel', 'Franchise sequel lead', 'film', { skill: 60, agent: 3, rep: 65, fame: 5000000, pay: 10000000, prest: 1, lead: true, backend: true, needHit: true })
+  ];
+  AC.role = id => AC.ROLES.find(r => r.id === id);
+  AC.AGENTS = [
+    { name: 'No agent', cut: 0, rep: 0, fame: 0, auds: 2 },
+    { name: 'Small local agency', cut: .1, rep: 15, fame: 0, auds: 3 },
+    { name: 'Respected talent agency', cut: .12, rep: 45, fame: 100000, auds: 4 },
+    { name: 'Top Hollywood agency', cut: .15, rep: 70, fame: 2000000, auds: 5 }
+  ];
+  // more fame, bigger checks: 10K followers pays base, 1M about 2.2x, 100M about 3.4x
+  AC.fameMult = S => 1 + Math.min(1.8, Math.max(0, Math.log10(fame(S) + 1) - 4) * .45);
+  AC.payFor = (S, r) => Math.round(Math.min(30000000, r.pay * AC.fameMult(S) * (1 + Math.max(0, (S.actor.rep - 50)) / 200)) / 100) * 100;
+  AC.BOOK_MAX = 2;
+  AC.full = S => (S.actor.proj || []).length >= AC.BOOK_MAX;
+  AC.grow = (a, g) => { a.skill = Math.min(100, a.skill + g * (a.tal || 1) * Math.max(.1, 1 - a.skill / 110)); };
+  AC.get = S => S.actor || (S.actor = { on: false, skill: 0, rep: 0, agent: 0, credits: [], proj: [], auds: [], offers: [], series: null, earned: 0, yrs: 0, noms: 0, wins: 0, hit: false });
+  const TA = ['Last', 'Silent', 'Broken', 'Golden', 'Midnight', 'Crimson', 'Hidden', 'Lost', 'Burning', 'Northern', 'Wild', 'Distant', 'Velvet', 'Iron', 'Paper'];
+  const TB = ['Harbor', 'Kingdom', 'Signal', 'Summer', 'Horizon', 'Promise', 'Echo', 'River', 'Crown', 'Avenue', 'Season', 'Garden', 'Frontier', 'Letters', 'Hour'];
+  AC.title = () => 'The ' + U.pick(TA) + ' ' + U.pick(TB);
+  AC.can = S => { const why = []; if (S.age < 8) why.push('I must be at least 8.'); if (S.prison) why.push('Not from prison.'); if (S.wanted) why.push('Not while I am on the run.'); return why; };
+  AC.chance = (S, r, appr) => {
+    const a = AC.get(S), st = S.st; let c = .17 + (a.skill - r.skill) / 100 * 1.1 + ((a.tal || 1) - 1) * .2 + (st.looks - 50) / 260 + (a.rep - r.rep) / 300 + (st.charm - 50) / 400;
+    if (appr === 'prep') c += .07; else if (appr === 'improv') c += st.art >= 60 ? .12 : -.06; else if (appr === 'charm') c += (st.charm - 50) / 200; else if (appr === 'method') c += r.prest >= 3 ? .12 : -.04;
+    if (a.type && a.type === r.kind && a.credits.length > 4) c += .04;
+    if (r.lead && a.skill < r.skill) c -= .1;
+    if (r.pay >= 1000000) c *= .45; // everyone in town wants these parts
+    if (S.age > 55 && r.lead) c *= .7;
+    return U.clamp(c, .03, .9);
+  };
+  AC.locked = (S, r) => { const a = AC.get(S); if (r.kidOnly && S.age >= 16) return 'Kids only'; if (!r.kid && S.age < 16) return 'Adults only'; if (a.agent < r.agent) return 'Needs a ' + AC.AGENTS[r.agent].name.toLowerCase(); if (fame(S) < r.fame) return 'Needs ' + U.short(r.fame).replace('$', '') + ' followers'; if (r.needHit && !a.hit) return 'Needs a blockbuster hit first'; return ''; };
+  AC.rollAuds = S => {
+    const a = AC.get(S), pool = AC.ROLES.filter(r => !(r.kidOnly && S.age >= 16) && !(!r.kid && S.age < 16) && r.skill <= a.skill + 25 && r.rep <= a.rep + 25 && (r.agent <= a.agent + 1) && fame(S) >= r.fame * .3 && !(r.needHit && !a.hit));
+    const n = U.clamp(3 + a.agent, 3, 6), out = [];
+    for (let i = 0; i < n && pool.length; i++) { const r = U.wpick(pool, x => (1 + x.skill / 30) * (x.pay >= 1000000 ? .35 : 1)); pool.splice(pool.indexOf(r), 1); out.push({ id: r.id, t: AC.title(), done: null }); if (r.pay >= 1000000) { for (let j = pool.length - 1; j >= 0; j--) if (pool[j].pay >= 1000000) pool.splice(j, 1); } }
+    a.auds = out;
+  };
+  L.def('actor.join', S => {
+    const a = AC.get(S), why = AC.can(S); if (why.length) return L.no(why[0]); if (a.on) return L.no('I am already acting.');
+    const base = 8 + (S.lessons.acting || 0) * 7 + Math.max(0, S.st.art - 40) / 3 + Math.max(0, S.st.charm - 45) / 4 + Math.max(0, S.st.looks - 50) / 6;
+    if (!a.tal) a.tal = Math.round(U.clamp(U.gauss(1, .22) + (S.st.art - 50) / 300, .55, 1.5) * 100) / 100;
+    Object.assign(a, { on: true, skill: Math.max(a.skill, Math.round(U.clamp(base, 6, 60))), rep: Math.max(a.rep, 5) }); AC.rollAuds(S);
+    L.mark(S, 'I started chasing an acting career.', 'good'); return L.note((S.lessons.acting ? 'Those acting classes paid off. ' : '') + 'Auditions are waiting.', 'good');
+  });
+  L.def('actor.quit', S => { const a = AC.get(S); if (!a.on) return L.no('I am not acting.'); a.on = false; a.series = null; a.auds = []; a.offers = []; return L.ok(S, 'I walked away from acting.', ''); });
+  L.def('actor.audition', (S, i, appr) => {
+    const a = AC.get(S); if (!a.on) return L.no('I am not acting.'); const au = a.auds[i]; if (!au || au.done) return L.no('That audition is over.'); const r = AC.role(au.id), lk = AC.locked(S, r); if (lk) return L.no(lk + '.');
+    const max = AC.AGENTS[a.agent].auds; if ((S.used.aud || 0) >= max) return L.no('That is all the auditions I can land this year. A better agent gets me more.');
+    if (AC.full(S)) return L.no('My schedule is full this year. Two projects is the most I can shoot.');
+    S.used.aud = (S.used.aud || 0) + 1; const c = AC.chance(S, r, appr); L.stat(S, 'stress', 2);
+    if (appr === 'method') L.stat(S, 'stress', 4);
+    if (!U.chance(c)) { au.done = 'no'; AC.grow(a, 1); return L.ok(S, U.pick(['I auditioned for ' + au.t + ' and never heard back.', 'The casting director for ' + au.t + ' said thank you, next.', 'I bombed my audition for ' + au.t + '.']), 'bad'); }
+    if (r.callback) { au.done = 'cb'; S.pending.unshift({ id: 'actCallback', ctx: { i, c } }); return L.ok(S, 'I got a callback for ' + au.t + '!', 'good'); }
+    au.done = 'yes'; return AC.book(S, au, r);
+  });
+  AC.book = (S, au, r) => {
+    const a = AC.get(S), pay = AC.payFor(S, r), net = Math.round(pay * (1 - AC.AGENTS[a.agent].cut));
+    L.earn(S, net, 'Acting', true); a.earned += net; a.proj.push({ id: r.id, t: au.t, pay });
+    if (r.series) { a.series = { id: r.id, t: au.t, pay, seasons: 1 }; }
+    L.mark(S, 'I was cast in ' + au.t + ' (' + r.name.toLowerCase() + ') for ' + U.short(pay) + '.', 'good');
+    return L.note('Booked! ' + U.short(net) + ' after my agent\'s cut.', 'good');
+  };
+  L.def('actor.offer', (S, i, yes) => {
+    const a = AC.get(S), o = a.offers[i]; if (!o) return L.no('That offer is gone.'); a.offers.splice(i, 1);
+    if (!yes) { a.rep = Math.min(100, a.rep + 1); return L.ok(S, 'I passed on ' + o.t + '. Being picky has its own buzz.', ''); }
+    if (AC.full(S)) { a.offers.splice(i, 0, o); return L.no('My schedule is full this year.'); }
+    return AC.book(S, o, AC.role(o.id));
+  });
+  L.def('actor.coach', S => { const a = AC.get(S); if (!a.on) return L.no('I am not acting.'); if (L.used(S, 'acoach')) return L.no('I already trained with a coach this year.'); const c = L.price(S, 1500 + a.skill * 60); if (!L.pay(S, c, 'Acting')) return L.no('A top acting coach costs ' + U.money(c) + '.'); L.use(S, 'acoach'); const g = U.int(3, 6); AC.grow(a, g); L.stat(S, 'art', 2); return L.ok(S, 'I trained with a private acting coach all year. Skill up.', 'good'); });
+  L.def('actor.workshop', S => { const a = AC.get(S); if (!a.on) return L.no('I am not acting.'); if (L.used(S, 'awork')) return L.no('Once a year.'); L.use(S, 'awork'); const g = U.int(1, 3); AC.grow(a, g); L.stat(S, 'charm', 1); return L.ok(S, 'I joined a free improv workshop. Skill up.', ''); });
+  L.def('actor.headshots', S => { const a = AC.get(S); if (!a.on) return L.no('I am not acting.'); if (L.used(S, 'ahead')) return L.no('Already updated them this year.'); const c = L.price(S, 600); if (!L.pay(S, c, 'Acting')) return L.no('New headshots cost ' + U.money(c) + '.'); L.use(S, 'ahead'); a.rep = Math.min(100, a.rep + 2); return L.ok(S, 'I got new headshots. Casting directors noticed.', ''); });
+  L.def('actor.press', S => { const a = AC.get(S); if (!a.on) return L.no('I am not acting.'); if (L.used(S, 'apress')) return L.no('Once a year.'); const c = Math.round(5000 + fame(S) * .01); if (!L.pay(S, c, 'Acting')) return L.no('A publicity push costs ' + U.money(c) + '.'); L.use(S, 'apress'); const g = Math.round(2000 + Math.min(fame(S) * U.gauss(.03, .015), 400000)); S.fame.followers += Math.max(500, g); S.fame.acct = true; a.rep = Math.min(100, a.rep + 1); return L.ok(S, 'I hired a publicist for a press tour. +' + U.short(Math.max(500, g)).replace('$', '') + ' followers.', 'good'); });
+  L.def('actor.agent', (S, tier) => {
+    const a = AC.get(S), t = AC.AGENTS[tier]; if (!a.on || !t || tier < 1) return L.no('Unknown.'); if (a.agent >= tier) return L.no('I already have that level of representation.');
+    if (a.rep < t.rep || fame(S) < t.fame) return L.no('They passed. They want ' + t.rep + ' industry rep' + (t.fame ? ' and ' + U.short(t.fame).replace('$', '') + ' followers' : '') + '.');
+    a.agent = tier; L.mark(S, 'I signed with a ' + t.name.toLowerCase() + '.', 'good'); return L.note('New agent. More and bigger auditions.', 'good');
+  });
+  AC.yearly = S => {
+    const a = S.actor; if (!a || !a.on) return; if (S.prison) { a.rep = Math.max(0, a.rep - 8); a.auds = []; a.offers = []; return; }
+    a.yrs++;
+    // projects come out: critics score, fame, reputation, experience, awards
+    a.proj.forEach(pj => {
+      const r = AC.role(pj.id), q = Math.round(U.clamp(a.skill * .5 + U.gauss(22, 16) + r.prest * 2 + ((a.tal || 1) - 1) * 25 + (S.st.looks - 50) / 12, 5, 100));
+      const fg = Math.round((r.lead ? 3 : 1) * ({ ad: 1500, film: 8000, tv: 12000, voice: 5000, stage: 1500 }[r.kind]) * (1 + Math.sqrt(r.pay / 200000)) * (q / 60) * U.gauss(1, .3));
+      S.fame.followers += Math.max(100, fg); S.fame.acct = true; a.rep = U.clamp(a.rep + (q - 55) / 9 + (r.lead ? 1 : 0) + (r.pay >= 1000000 ? 1 : 0)); AC.grow(a, U.int(1, 3) + (r.lead ? 1 : 0));
+      a.credits.push({ y: S.year, t: pj.t, role: r.name, kind: r.kind, q, lead: r.lead }); a.type = r.kind;
+      let line = pj.t + ' came out. Critics gave it ' + q + '%.';
+      if (r.backend && q >= 65) { const bo = Math.round(pj.pay * (q - 50) / 60); L.earn(S, bo, 'Acting', true); a.earned += bo; a.hit = true; line += ' It was a box office smash, and my back-end deal paid ' + U.short(bo) + '.'; }
+      else if (r.kind === 'film' && r.lead && q >= 80) a.hit = a.hit || r.id === 'block';
+      if ((r.prest >= 3 || (r.lead && r.prest >= 2)) && q >= 84 && U.chance(.07 + r.prest * .03 + (q - 84) / 70)) {
+        a.noms++; const win = U.chance(.12 + (q - 88) / 60 + ((a.tal || 1) - 1) * .3);
+        if (win) { a.wins++; a.rep = Math.min(100, a.rep + 10); S.fame.followers += 500000; L.mark(S, 'I won the Golden Reel award for ' + pj.t + '!', 'gold'); } else L.mark(S, 'I was nominated for a Golden Reel award for ' + pj.t + '.', 'good');
+      }
+      L.say(S, line, q >= 70 ? 'good' : q < 35 ? 'bad' : '');
+    });
+    a.proj = [];
+    // a running series pays every season and may be renewed or canceled
+    if (a.series) {
+      const s = a.series, last = a.credits.filter(c => c.t === s.t).slice(-1)[0], q = last ? last.q : 60;
+      if (s.seasons > 1 || !last) { const pay = Math.round(s.pay * (1 + s.seasons * .15)), net = Math.round(pay * (1 - AC.AGENTS[a.agent].cut)); L.earn(S, net, 'Acting', true); a.earned += net; S.fame.followers += Math.round(Math.min(fame(S) * .03, 300000) + 20000); a.credits.push({ y: S.year, t: s.t, role: 'Season ' + s.seasons, kind: 'tv', q: Math.round(U.clamp(q + U.gauss(0, 8), 5, 100)), lead: true }); }
+      if (U.chance(U.clamp(.35 + (q - 50) / 60, .1, .9))) { s.seasons++; L.say(S, s.t + ' was renewed for season ' + s.seasons + '.', 'good'); } else { L.mark(S, s.t + ' was canceled after ' + U.plural(s.seasons, 'season') + '.', 'bad'); a.series = null; }
+    }
+    // new auditions, and direct offers once I am known
+    AC.rollAuds(S); a.offers = [];
+    const offerOdds = (a.rep - 45) / 60 + Math.max(0, Math.log10(fame(S) + 1) - 5) * .3;
+    if (S.age >= 16 && U.chance(U.clamp(offerOdds, 0, .95))) {
+      const ok = AC.ROLES.filter(r => r.pay > 5000 && !r.kidOnly && r.skill <= a.skill + 5 && r.fame <= fame(S) * 1.5 && r.rep <= a.rep + 5 && !(r.needHit && !a.hit));
+      for (let k = 0; k < (U.chance(.35) ? 2 : 1) && ok.length; k++) { const r = U.wpick(ok, x => x.pay >= 1000000 ? .5 : 1); ok.splice(ok.indexOf(r), 1); a.offers.push({ id: r.id, t: AC.title() }); }
+      if (a.offers.length) L.say(S, 'My agent called: ' + U.plural(a.offers.length, 'studio wants', 'studios want') + ' me without an audition.', 'good');
+    }
+    a.rep = U.clamp(a.rep - 1.5 - (S.age > 60 ? 1.5 : 0));
+  };
+  // achievements-like extras for the legend system
+  L.xpaths.push({ id: 'acting', tag: 'Fame', name: 'Actor', desc: 'Audition, land roles, get offers that grow with fame, win awards.', on: S => !!(S.actor && S.actor.on), status: S => { const a = S.actor; return a && a.on ? 'Active · skill ' + Math.round(a.skill) + ' · ' + a.credits.length + ' credits' : (a && a.credits.length ? 'Retired · ' + a.credits.length + ' credits' : 'Start auditioning at 8'); } });
+
+  /* acting events */
+  Ev({ id: 'actCallback', cat: 'Fame', dyn: true, title: 'Callback',
+    text: (S, c) => { const au = S.actor.auds[c.i], r = AC.role(au.id); return 'You made it to the final round for ' + au.t + ' (' + r.name.toLowerCase() + '). The director wants to see one more read.' + (r.lead ? ' They are deciding between you and a famous name.' : ''); },
+    choices: [
+      { label: 'Do a chemistry read with the co-star', fx: { run: (S, c) => AC.callback(S, c, (S.st.charm - 50) / 150) } },
+      { label: 'Play it exactly as rehearsed', fx: { run: (S, c) => AC.callback(S, c, .05) } },
+      { label: 'Take a bold risk with the scene', fx: { run: (S, c) => AC.callback(S, c, S.actor.skill >= 55 ? .15 : -.12) } }] });
+  AC.callback = (S, c, bonus) => {
+    const a = S.actor, au = a.auds[c.i], r = AC.role(au.id);
+    if (U.chance(U.clamp(.5 + bonus + (a.skill - r.skill) / 120, .1, .9))) { au.done = 'yes'; AC.book(S, au, r); return 'I nailed the callback. I booked ' + au.t + '!'; }
+    au.done = 'no'; L.stat(S, 'happy', -4); return 'They went with someone else for ' + au.t + '. So close.';
+  };
+  Ev({ id: 'actTabloid', cat: 'Fame', ages: [16, 90], cool: 6, when: S => S.actor && S.actor.on && fame(S) > 200000, text: 'A tabloid prints a wild rumor about you and a co-star.', choices: [
+    { label: 'Deny it publicly', o: W([.6, 'My statement killed the rumor.', { st: { stress: 4 } }], [.4, 'Denying it only made the story bigger.', { image: -8, fans: .05 }]) },
+    { label: 'Lean into it for publicity', t: 'I played coy. The movie got a lot of free press.', fx: { fans: .12, image: -4, run: S => { S.actor.rep = Math.max(0, S.actor.rep - 2); } } },
+    { label: 'Sue the tabloid', if: S => S.cash > 50000, o: W([.5, 'I sued and won a retraction plus damages.', { $: 80000, image: 6, tone: 'good' }], [.5, 'The lawsuit dragged on and cost me a fortune.', { $: -60000 }]) }] });
+  Ev({ id: 'actMethod', cat: 'Fame', ages: [16, 80], cool: 7, when: S => S.actor && S.actor.on && S.actor.skill >= 40, text: 'A director wants you to gain 30 pounds and live as your character for months.', choices: [
+    { label: 'Go full method', o: W([.6, 'I disappeared into the role. People are calling it the performance of my career.', { st: { health: -5, stress: 8 }, run: S => { S.actor.skill = Math.min(100, S.actor.skill + 5); S.actor.rep = Math.min(100, S.actor.rep + 5); } }], [.4, 'I went so deep into the role that I hurt myself.', { st: { health: -10 }, cond: 'injury', tone: 'bad' }]) },
+    { label: 'Use prosthetics instead', t: 'I used prosthetics. The director grumbled, but it worked.', fx: { run: S => { S.actor.skill = Math.min(100, S.actor.skill + 1); } } },
+    { label: 'Turn down the part', t: 'I said no. My health comes first.', fx: { st: { happy: 1 } } }] });
+  Ev({ id: 'actDirector', cat: 'Fame', ages: [18, 80], cool: 6, when: S => S.actor && S.actor.on && S.actor.credits.length >= 2, text: 'A difficult director screams at you on set in front of the whole crew.', choices: [
+    { label: 'Scream back', o: W([.4, 'The crew cheered. The director respected me after that.', { st: { grit: 2 } }], [.6, 'I got a reputation as difficult to work with.', { run: S => { S.actor.rep = Math.max(0, S.actor.rep - 8); } }]) },
+    { label: 'Stay professional', t: 'I stayed calm and delivered. Word got around.', fx: { run: S => { S.actor.rep = Math.min(100, S.actor.rep + 4); } } },
+    { label: 'Walk off the set', t: 'I walked off the set. The studio was furious.', fx: { image: -6, run: S => { S.actor.rep = Math.max(0, S.actor.rep - 12); } } }] });
+  Ev({ id: 'actTypecast', cat: 'Fame', ages: [20, 80], cool: 8, when: S => S.actor && S.actor.on && S.actor.credits.length >= 5, text: 'You keep getting offered the same kind of role. Your agent says you are getting typecast.', choices: [
+    { label: 'Take a risky role against type', o: W([.5, 'Critics raved about my range.', { run: S => { S.actor.rep = Math.min(100, S.actor.rep + 8); S.actor.type = null; } , tone: 'good' }], [.5, 'Audiences did not buy me in the new role.', { run: S => { S.actor.rep = Math.max(0, S.actor.rep - 5); } }]) },
+    { label: 'Embrace it. It pays', t: 'I leaned into my type. Steady work is steady work.', fx: { $: 20000 } }] });
+
+  /* ======================================================= MILITARY ======================================================= */
+  const MI = L.mil = {};
+  MI.BR = {
+    army: { name: 'Army', en: ['Private', 'Specialist', 'Sergeant', 'Staff Sergeant', 'Master Sergeant', 'Sergeant Major'], of: ['Second Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel', 'General'] },
+    navy: { name: 'Navy', en: ['Seaman', 'Petty Officer Third Class', 'Petty Officer First Class', 'Chief Petty Officer', 'Senior Chief', 'Master Chief'], of: ['Ensign', 'Lieutenant', 'Lieutenant Commander', 'Commander', 'Captain', 'Admiral'] },
+    air: { name: 'Air Force', en: ['Airman', 'Senior Airman', 'Staff Sergeant', 'Technical Sergeant', 'Master Sergeant', 'Chief Master Sergeant'], of: ['Second Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel', 'General'] },
+    marines: { name: 'Marines', en: ['Private', 'Lance Corporal', 'Sergeant', 'Staff Sergeant', 'Gunnery Sergeant', 'Sergeant Major'], of: ['Second Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel', 'General'] }
+  };
+  MI.PAY = { en: [32000, 40000, 52000, 64000, 82000, 105000], of: [58000, 85000, 110000, 135000, 165000, 220000] };
+  MI.MEDALS = { service: 'Service Medal', valor: 'Valor Star', wound: 'Wounded in Action Medal', gallant: 'Medal of Gallantry', lead: 'Leadership Commendation', sf: 'Special Forces Tab' };
+  MI.get = S => S.mil || (S.mil = { on: false, branch: null, off: false, rank: 0, yrs: 0, term: 0, perf: 60, medals: [], deploys: 0, sf: false, done: null, inRank: 0 });
+  MI.rank = S => { const m = MI.get(S), b = MI.BR[m.branch]; return b ? b[m.off ? 'of' : 'en'][m.rank] : ''; };
+  MI.title = S => { const m = MI.get(S); return MI.rank(S) + (m.sf ? ', Special Forces' : '') + ' · ' + (MI.BR[m.branch] || {}).name; };
+  MI.pay = S => { const m = MI.get(S); return Math.round(MI.PAY[m.off ? 'of' : 'en'][m.rank] * L.wage(S) * (m.sf ? 1.2 : 1) * (1 + m.yrs * .02)); };
+  MI.check = (S, off) => {
+    const m = MI.get(S), why = [];
+    if (m.on) why.push('I am already serving.'); if (S.age < 18) why.push('I must be 18 to enlist.'); if (S.age > 35) why.push('The cutoff to enlist is 35.');
+    if (S.st.fit < 40) why.push('I need fitness 40+ to pass the physical (mine is ' + Math.round(S.st.fit) + ').');
+    if ((S.crime.record || []).some(r => r.convicted)) why.push('A criminal conviction keeps me out.'); if (S.prison || S.wanted) why.push('Not right now.');
+    if (S.edu.stage && S.edu.stage !== 'graduate' && ['high', 'middle', 'elementary'].includes(S.edu.stage)) why.push('I need to finish high school first.');
+    if (off && !L.edu.has(S, 'bach')) why.push("Officers need a bachelor's degree.");
+    if (m.done === 'dishonorable') why.push('A dishonorable discharge means no second chances.');
+    return why;
+  };
+  L.def('mil.enlist', (S, branch, off) => {
+    off = !!off; const b = MI.BR[branch]; if (!b) return L.no('Pick a branch.'); const why = MI.check(S, off); if (why.length) return L.no(why[0]);
+    const m = MI.get(S); Object.assign(m, { on: true, branch, off, rank: 0, term: 4, perf: 60, inRank: 0, done: null });
+    if (S.job) L.job.leave(S); if (L.edu.college(S)) { S.edu.stage = null; S.edu.sport = null; L.say(S, 'I left college to serve.'); }
+    S.flags.veteran = 1; L.mark(S, 'I ' + (off ? 'was commissioned as a ' + MI.rank(S).toLowerCase() : 'enlisted') + ' in the ' + b.name + '.', 'good');
+    S.pending.unshift({ id: 'milBoot', ctx: {} }); return L.note('Report to ' + (off ? 'officer school' : 'boot camp') + '.', 'good');
+  });
+  const on = (S, f) => { const m = MI.get(S); if (!m.on) return L.no('I am not in the military.'); if (S.prison) return L.no('Not from prison.'); return f(m); };
+  L.def('mil.pt', S => on(S, m => { if (L.used(S, 'mpt')) return L.no('Already did extra PT this year.'); L.use(S, 'mpt'); L.fx(S, { fit: 4, grit: 2, health: 1 }); m.perf = U.clamp(m.perf + 4); return L.ok(S, 'I crushed extra PT every morning. Performance +4.', ''); }));
+  L.def('mil.course', S => on(S, m => { if (L.used(S, 'mcourse')) return L.no('One school a year.'); L.use(S, 'mcourse'); const ok = U.chance(U.clamp(.45 + (S.st.smarts - 50) / 120 + (S.st.grit - 50) / 150, .15, .9)); if (!ok) { m.perf = U.clamp(m.perf - 2); return L.ok(S, 'I washed out of the advanced training course.', 'bad'); } m.perf = U.clamp(m.perf + 9); L.stat(S, 'smarts', 2); return L.ok(S, 'I graduated from ' + U.pick(['leadership school', 'advanced marksmanship', 'airborne school', 'an intelligence course', 'a combat medic course']) + ' at the top of my class. Performance +9.', 'good'); }));
+  L.def('mil.sf', S => on(S, m => {
+    if (m.sf) return L.no('I already earned my tab.'); if (L.used(S, 'msf')) return L.no('Selection only runs once a year for me.'); if (m.yrs < 2) return L.no('I need at least 2 years of service to try out.'); if (S.st.fit < 70) return L.no('I need fitness 70+ to try out.');
+    if ((m.sfTries || 0) >= 3) return L.no('Three tries is the limit. Selection is closed to me now.');
+    L.use(S, 'msf'); L.stat(S, 'stress', 10); m.sfTries = (m.sfTries || 0) + 1;
+    if (!U.chance(U.clamp(.08 + (S.st.fit - 70) / 120 + (S.st.grit - 50) / 250, .04, .3))) { L.stat(S, 'happy', -5); return L.ok(S, 'I tried out for special forces. I made it to day 19 before they cut me.', 'bad'); }
+    m.sf = true; m.perf = U.clamp(m.perf + 10); m.medals.push('sf'); L.mark(S, 'I passed special forces selection.', 'gold'); return L.note('Special forces! Pay +20%.', 'good');
+  }));
+  L.def('mil.deploy', S => on(S, m => { if (L.used(S, 'mdep')) return L.no('I already volunteered this year.'); L.use(S, 'mdep'); S.pending.unshift({ id: 'milDeploy', ctx: { vol: 1 } }); return L.note('I volunteered for deployment.'); }));
+  L.def('mil.leave', S => on(S, m => {
+    if (m.term > 0 && m.yrs < 20) { m.on = false; m.done = 'general'; L.stat(S, 'happy', -4); L.mark(S, 'I left the ' + MI.BR[m.branch].name + ' early with a general discharge.', 'bad'); return L.note('Discharged.'); }
+    MI.discharge(S); return L.note('Honorable discharge.', 'good');
+  }));
+  MI.discharge = S => { const m = MI.get(S); m.on = false; m.done = 'honorable'; m.pension = m.yrs >= 20 ? Math.round(MI.pay(S) * Math.min(.75, .025 * m.yrs)) : 0; L.mark(S, 'I was honorably discharged from the ' + MI.BR[m.branch].name + ' after ' + U.plural(m.yrs, 'year') + ' as a ' + MI.rank(S).toLowerCase() + '.' + (m.pension ? ' My pension pays ' + U.short(m.pension) + ' a year.' : ''), 'good'); };
+  MI.yearly = S => {
+    const m = S.mil; if (!m) return;
+    if (!m.on) { if (m.pension) L.earn(S, Math.round(m.pension * L.wage(S) / Math.max(.5, L.wage(S))), 'Military pension', true); return; }
+    if (S.prison) { m.on = false; m.done = 'dishonorable'; L.mark(S, 'My conviction got me a dishonorable discharge.', 'bad'); return; }
+    m.yrs++; m.inRank++; m.term--; L.earn(S, MI.pay(S), 'Military pay', true);
+    m.perf = U.clamp(m.perf + U.gauss((S.st.fit - 55) / 12 + (S.st.grit - 50) / 15, 4)); L.stat(S, 'stress', 3);
+    // promotion
+    const top = 5, need = [1, 3, 4, 5, 6, 8][m.rank];
+    if (m.rank < top && m.inRank >= need && U.chance(U.clamp(.12 + (m.perf - 55) / 140 + (m.off ? (S.st.smarts - 50) / 250 : 0) - [0, 0, .05, .12, .25, .4][m.rank], .02, .6))) {
+      m.rank++; m.inRank = 0; L.stat(S, 'happy', 6); if (m.rank >= 3 && !m.medals.includes('lead')) m.medals.push('lead'); L.mark(S, 'I was promoted to ' + MI.rank(S).toLowerCase() + '.', 'good');
+    }
+    // deployments
+    if (U.chance(.18 + (m.sf ? .12 : 0)) && !S.used.mdep) S.pending.push({ id: 'milDeploy', ctx: {} });
+    if (m.term <= 0) S.pending.push({ id: 'milTerm', ctx: {} });
+  };
+  MI.medal = (S, k) => { const m = MI.get(S); m.medals.push(k); L.mark(S, 'I was awarded the ' + MI.MEDALS[k] + '.', k === 'gallant' ? 'gold' : 'good'); };
+  L.xpaths.push({ id: 'mil', tag: 'Service', name: 'Military', desc: 'Enlist or go officer, earn rank and medals, deploy, try out for special forces.', on: S => !!(S.mil && S.mil.on), status: S => { const m = S.mil; return m && m.on ? 'Serving · ' + MI.rank(S) : m && m.done ? 'Veteran · ' + m.done + ' discharge' : 'Enlist at 18'; } });
+
+  /* military events */
+  Ev({ id: 'milBoot', cat: 'Service', dyn: true, title: 'Boot camp', text: S => 'Day one of ' + (S.mil.off ? 'officer candidate school' : 'boot camp') + '. A drill instructor is screaming an inch from your face.', choices: [
+    { label: 'Give it everything', o: W([.7, 'I finished boot camp as the honor graduate of my platoon.', { st: { fit: 6, grit: 5 }, run: S => { S.mil.perf = U.clamp(S.mil.perf + 10); } , tone: 'good' }], [.3, 'I gave it everything and still barely made it through.', { st: { fit: 4, grit: 4, stress: 8 } }]) },
+    { label: 'Keep your head down', t: 'I kept my head down and graduated with my unit.', fx: { st: { fit: 4, grit: 3 } } },
+    { label: 'Help the recruit who is struggling', t: 'I helped a struggling recruit make it through. The instructors noticed.', fx: { st: { fit: 3, charm: 2 }, karma: 4, run: S => { S.mil.perf = U.clamp(S.mil.perf + 6); } } }] });
+  Ev({ id: 'milDeploy', cat: 'Service', dyn: true, title: 'Deployment', text: S => 'Your unit is deploying overseas' + (S.mil.sf ? ' on a classified special forces mission' : '') + '. On day 40, your convoy comes under fire.', choices: [
+    { label: 'Lead the charge', fx: { run: S => MI.fight(S, 'bold') } },
+    { label: 'Hold your position and follow orders', fx: { run: S => MI.fight(S, 'steady') } },
+    { label: 'Drag a wounded teammate to safety', fx: { run: S => MI.fight(S, 'save') } }] });
+  MI.fight = (S, how) => {
+    const m = MI.get(S); m.deploys++; if (!m.medals.includes('service')) m.medals.push('service'); L.stat(S, 'stress', 12);
+    const risk = how === 'bold' ? .022 : how === 'save' ? .016 : .006, hurt = how === 'bold' ? .2 : how === 'save' ? .17 : .08;
+    if (U.chance(risk * (m.sf ? 1.3 : 1) * (1.2 - S.st.fit / 200))) { L.health.die(S, 'wounds in combat'); return 'I did not come home.'; }
+    let txt = '';
+    if (U.chance(hurt)) { L.health.add(S, 'injury', true); L.stat(S, 'health', -12); MI.medal(S, 'wound'); txt = 'I was wounded and evacuated. '; }
+    if (how === 'bold' && U.chance(.2)) { MI.medal(S, U.chance(.1) ? 'gallant' : 'valor'); m.perf = U.clamp(m.perf + 12); txt += 'My charge broke the ambush.'; }
+    else if (how === 'save' && U.chance(.28)) { MI.medal(S, U.chance(.14) ? 'gallant' : 'valor'); m.perf = U.clamp(m.perf + 10); S.karma += 8; txt += 'My teammate lived because of me.'; }
+    else { m.perf = U.clamp(m.perf + 4); txt += 'We held the line and made it back to base.'; }
+    if (m.deploys >= 3 && U.chance(.2)) { L.health.add(S, 'anxiety', true); txt += ' The nightmares started after that.'; }
+    return txt;
+  };
+  Ev({ id: 'milTerm', cat: 'Service', dyn: true, title: 'Your contract is up', text: S => 'Your ' + U.plural(4, 'year') + ' are done. You are a ' + MI.rank(S).toLowerCase() + ' with ' + U.plural(S.mil.yrs, 'year') + ' of service' + (S.mil.yrs >= 16 && S.mil.yrs < 20 ? '. Four more and you qualify for a pension.' : S.mil.yrs >= 20 ? ' and a pension waiting.' : '.'), choices: [
+    { label: S => 'Re-enlist for 4 more years (bonus ' + U.short(MI.pay(S) * .25) + ')', fx: { tone: 'good', run: S => { const m = S.mil, b = Math.round(MI.pay(S) * .25); m.term = 4; L.earn(S, b, 'Military pay', true); return 'I re-enlisted and collected a ' + U.short(b) + ' bonus.'; } } },
+    { label: 'Go to officer school', if: S => !S.mil.off && L.edu.has(S, 'bach'), fx: { tone: 'good', run: S => { const m = S.mil; m.off = true; m.rank = 0; m.inRank = 0; m.term = 4; return 'I went to officer school and came out a ' + MI.rank(S).toLowerCase() + '.'; } } },
+    { label: 'Take an honorable discharge', fx: { run: S => { MI.discharge(S); return ''; } } }] });
+  Ev({ id: 'milLetter', cat: 'Service', ages: [18, 60], cool: 4, when: S => S.mil && S.mil.on, text: 'Mail call. There is a letter from home.', choices: [
+    { label: 'Read it right away', t: 'The letter made my whole week.', fx: { st: { happy: 5, stress: -5 } } },
+    { label: 'Save it for a hard day', t: 'I saved the letter. On a bad day, it carried me.', fx: { st: { grit: 2, happy: 3 } } }] });
+  Ev({ id: 'milCommand', cat: 'Service', ages: [20, 65], cool: 5, when: S => S.mil && S.mil.on && S.mil.rank >= 2, text: 'One of your soldiers is caught sleeping on watch.', choices: [
+    { label: 'Write them up by the book', t: 'I wrote them up. Discipline matters.', fx: { run: S => { S.mil.perf = U.clamp(S.mil.perf + 3); } } },
+    { label: 'Handle it quietly yourself', o: W([.7, 'I handled it myself. They never slipped again.', { st: { charm: 2 }, run: S => { S.mil.perf = U.clamp(S.mil.perf + 2); } }], [.3, 'Command found out I covered for them.', { run: S => { S.mil.perf = U.clamp(S.mil.perf - 8); } }]) }] });
+
+  /* ======================================================= hooks ======================================================= */
+  const basePaths = L.paths.yearly;
+  L.paths.yearly = S => { basePaths(S); try { AC.yearly(S); } catch (e) { console.error(e); } try { MI.yearly(S); } catch (e) { console.error(e); } };
+  const baseOcc = G.occupation;
+  G.occupation = S => { if (S.mil && S.mil.on) return MI.title(S); if (S.actor && S.actor.on && (S.actor.credits.length || !S.job)) { const a = S.actor; return (a.wins ? 'Award-winning actor' : a.rep >= 70 ? 'Movie star' : 'Actor') + (a.series ? ' · ' + a.series.t : ''); } return baseOcc(S); };
+  // veterans get a boost with voters
+  if (L.pol && L.pol.odds) { const bo = L.pol.odds; L.pol.odds = S => Math.min(95, bo(S) + (S.flags.veteran && S.mil && S.mil.yrs >= 4 ? 6 : 0)); }
+  // ribbons and bucket-list goals for the new careers
+  const LG = L.legend;
+  if (LG) {
+    const i = LG.RIBBONS.findIndex(r => r.id === 'star');
+    LG.RIBBONS.splice(i, 0, { id: 'icon', name: 'The Icon', desc: 'Won a Golden Reel award.', test: S => S.actor && S.actor.wins > 0 }, { id: 'hero', name: 'The Hero', desc: 'Decorated for valor in combat.', test: S => S.mil && S.mil.medals.some(k => k === 'valor' || k === 'gallant') }, { id: 'general', name: 'The General', desc: 'Reached the top military rank.', test: S => S.mil && S.mil.off && S.mil.rank >= 5 });
+    LG.GOALS.push({ id: 'movie', text: 'Star in a movie', test: S => !!(S.actor && S.actor.credits.some(c => c.kind === 'film' && c.lead)), w: S => S.traits && S.traits.includes('charmer') ? 1.8 : .7 }, { id: 'serve', text: 'Serve in the military', test: S => !!(S.mil && S.mil.yrs >= 4), w: S => S.traits && S.traits.includes('athlete') ? 1.2 : .5 });
+    LG.CHALLENGES.push({ id: 'oscar', name: 'Golden Reel', desc: 'Win a Golden Reel award for acting.', test: S => S.actor && S.actor.wins > 0 }, { id: 'warhero', name: 'War Hero to President', desc: 'Earn a medal for valor, then become president.', test: S => S.mil && S.mil.medals.some(k => k === 'valor' || k === 'gallant') && S.pol && S.pol.held[3] > 0 });
+  }
+})();
 /* ===== illustrations for the marketplace, and line icons ===== */
 (function () {
   const U = L.U, A = L.art = {};
@@ -3208,8 +3562,13 @@ var L = { v: 2, A: {}, hooks: {} };
   /* ---------- menu ---------- */
   function menuHTML() {
     const sv = L.save.read(), m = L.save.meta(), got = Object.keys(m.ach || {}).length;
-    const cont = sv ? '<button class="btn big ' + (sv.alive ? 'primary' : '') + '" data-ui="continue"><b>' + (sv.alive ? 'Continue life' : 'View last life') + '</b><small>' + h(sv.id.first + ' ' + sv.id.last) + (sv.alive ? ', age ' + sv.age + ' · ' + h(sv.id.city) : ', died at ' + sv.age) + '</small></button>' : '';
-    return '<main class="menu"><div class="menu-in"><div class="menu-art">' + A.render(sv ? sv.look : { skin: 3, hair: 4, hairColor: 1, mouth: 0, eyes: 1 }, sv ? sv.age : 26, { view: '22 8 156 184' }) + '</div><h1>Lifelines <em>II</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p><div class="menu-btns">' + cont + '<button class="btn big ' + (sv ? '' : 'primary') + '" data-ui="new"><b>New life</b><small>Create a character and start from birth</small></button><div class="menu-two"><button class="btn big" data-ui="screen" data-a="challenges"><b>Challenges</b><small>' + Object.keys(m.challenges || {}).length + ' of ' + L.legend.CHALLENGES.length + ' beaten</small></button><button class="btn big" data-ui="screen" data-a="hall"><b>Hall of lives</b><small>' + Object.keys(m.ribbons || {}).length + ' of ' + L.legend.RIBBONS.length + ' ribbons</small></button></div><button class="btn ghost" data-ui="screen" data-a="transfer">Transfer save to another device or site</button>' + (sv ? '<button class="btn ghost" data-ui="wipe" data-confirm="1">Delete saved life</button>' : '') + '</div>' + (m.lives ? '<p class="menu-meta">' + U.plural(m.lives, 'life', 'lives') + ' lived · oldest ' + m.oldest + ' · richest ' + U.short(m.richest || 0) + ' · ' + got + ' of ' + G.ACH.length + ' achievements</p>' : '') + (L.save.ok ? '' : '<p class="menu-meta warn">This browser is blocking saves. Your life will not survive a refresh.</p>') + '</div></main>';
+    let life = '';
+    if (sv) { let net = 0; try { net = F.net(sv); } catch (e) {} life = '<button class="life-c' + (sv.alive ? '' : ' gone') + '" data-ui="continue"><span class="life-av">' + A.render(sv.look, sv.age, { view: '22 8 156 184', mood: sv.alive ? '' : 'sad' }) + '</span><span class="life-t"><small>' + (sv.alive ? 'Continue your life' : 'Your last life') + '</small><b>' + h(sv.id.first + ' ' + sv.id.last) + '</b><span>' + (sv.alive ? 'Age ' + sv.age + ' · ' + h(sv.id.city) : 'Died at ' + sv.age) + ' · ' + U.short(net) + '</span></span>' + icon('arrow') + '</button>'; }
+    const tile = (ui, a, ic, t, sub, cls) => '<button class="m-tile ' + (cls || '') + '" data-ui="' + ui + '"' + (a ? ' data-a="' + a + '"' : '') + '><i>' + icon(ic) + '</i><b>' + t + '</b><small>' + sub + '</small></button>';
+    return '<main class="menu"><div class="menu-in"><div class="menu-top"><div class="menu-sun"></div><h1>Lifelines <em>II</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p></div>' + life +
+      '<div class="m-grid">' + tile('new', '', 'plus', 'New life', 'Start from birth', sv ? '' : 'hot') + tile('screen', 'challenges', 'trophy', 'Challenges', Object.keys(m.challenges || {}).length + ' of ' + L.legend.CHALLENGES.length + ' beaten') + tile('screen', 'hall', 'story', 'Hall of lives', Object.keys(m.ribbons || {}).length + ' of ' + L.legend.RIBBONS.length + ' ribbons') + tile('screen', 'transfer', 'arrow', 'Transfer save', 'Move to another device') + '</div>' +
+      (m.lives ? '<div class="m-stats"><div><b>' + m.lives + '</b><span>' + (m.lives === 1 ? 'life' : 'lives') + ' lived</span></div><div><b>' + (m.oldest || 0) + '</b><span>oldest age</span></div><div><b>' + U.short(m.richest || 0) + '</b><span>richest</span></div><div><b>' + got + '/' + G.ACH.length + '</b><span>achievements</span></div></div>' : '') +
+      (sv ? '<button class="btn ghost" data-ui="wipe" data-confirm="1">Delete saved life</button>' : '') + (L.save.ok ? '' : '<p class="menu-meta warn">This browser is blocking saves. Your life will not survive a refresh.</p>') + '</div></main>';
   }
 
   /* ---------- challenges and the hall of lives ---------- */
@@ -3238,6 +3597,23 @@ var L = { v: 2, A: {}, hooks: {} };
   const CATS = { skin: ['Skin', 'c'], face: ['Face'], eyes: ['Eyes'], eyeColor: ['Eye color', 'c'], brows: ['Brows'], nose: ['Nose'], mouth: ['Mouth'], hair: ['Hair'], hairColor: ['Hair color', 'c'], beard: ['Beard'], stache: ['Mustache'], glasses: ['Glasses'], piercing: ['Piercings'], freckles: ['Freckles'], scar: ['Scars'], tattoo: ['Tattoos'] };
   const CHECK = '<svg viewBox="0 0 24 24" class="ck" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   const newCfg = () => { const id = G.identity(); return { id, look: A.random(id.gender), traits: L.legend.randomTraits() }; };
+  /* creator, step one: a live preview of the person plus every choice that shapes their start */
+  const BG_ICON = { poor: 1, working: 2, middle: 3, upper: 4, rich: 5 };
+  function heroHTML(c, id, look) {
+    const tr = (c.traits || []).map(t => L.legend.TRAITS[t] && L.legend.TRAITS[t].name).filter(Boolean), bg = D.backgrounds.find(b => b.id === id.bg);
+    return '<div class="hero"><div class="hero-sky"></div><div class="hero-av">' + A.render(look, 25, { view: '22 8 156 184' }) + '</div><div class="hero-txt"><b id="cname">' + h((id.first || 'Your') + ' ' + (id.last || 'Name')) + '</b><span>Born ' + MONTHS[(id.month || 1) - 1] + ' ' + id.day + ', ' + id.by + '</span><span>' + h(id.city + ', ' + id.country) + '</span><div class="hero-tags">' + (bg ? '<i>' + h(bg.name) + '</i>' : '') + tr.map(t => '<i class="t">' + h(t) + '</i>').join('') + '</div></div></div>';
+  }
+  function step1HTML(c, id, look, chal) {
+    const f = (k, label, ph) => '<label class="fld"><span>' + label + '</span><input class="inp" data-bind="' + k + '" value="' + h(id[k] || '') + '" maxlength="20" placeholder="' + ph + '" autocomplete="off"></label>';
+    const sel = (k, label, opts, cur) => '<label class="fld"><span>' + label + '</span><select class="inp" data-bind="' + k + '">' + opts.map(o => '<option value="' + h(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + h(o[1]) + '</option>').join('') + '</select></label>';
+    const years = []; for (let y = 2020; y >= 1950; y--) years.push([y, y]);
+    const sec = (n, t, inner, extra) => '<section class="c-card"><div class="c-q"><span class="c-num">' + n + '</span><h2>' + t + '</h2>' + (extra || '') + '</div>' + inner + '</section>';
+    return sec('01', 'Name', '<div class="name-row"><div class="fld-grid">' + f('first', 'First name', 'First') + f('last', 'Last name', 'Last') + '</div><button class="ibtn dice" data-ui="rname" aria-label="Random name">' + icon('dice') + '</button></div>') +
+      sec('02', 'Gender', '<div class="seg">' + D.genders.map(g => '<button class="' + (g[0] === id.gender ? 'on' : '') + '" data-ui="gender" data-a="' + g[0] + '" aria-pressed="' + (g[0] === id.gender) + '"><b>' + h(g[1]) + '</b><small>' + h(g[2]) + '</small></button>').join('') + '</div>') +
+      sec('03', 'Birthday and home', '<div class="fld-grid three">' + sel('month', 'Month', MONTHS.map((m, i) => [i + 1, m]), id.month) + sel('day', 'Day', Array.from({ length: 28 }, (_, i) => [i + 1, i + 1]), id.day) + sel('by', 'Year', years, id.by) + '</div><div class="fld-grid">' + sel('country', 'Country', Object.keys(D.countries).map(k => [k, k]), id.country) + sel('city', 'City', D.countries[id.country].cities.map(k => [k, k]), id.city) + '</div>') +
+      sec('04', 'Family', (chal && chal.setup ? '<p class="note">The ' + h(chal.name) + ' challenge sets your family background.</p>' : '') + '<div class="fam">' + D.backgrounds.map(b => { const n = BG_ICON[b.id] || 3; return '<button class="fam-c' + (b.id === id.bg ? ' on' : '') + '" data-ui="bg" data-a="' + b.id + '"' + (chal && chal.setup ? ' disabled' : '') + '><span class="fam-m">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= n ? 'f' : '') + '"></i>').join('') + '</span><b>' + b.name + '</b><small>' + b.desc + '</small></button>'; }).join('') + '</div>') +
+      sec('05', 'Personality', '<div class="traits">' + Object.keys(L.legend.TRAITS).map(k => { const t = L.legend.TRAITS[k], on = (c.traits || []).includes(k); return '<button class="trait' + (on ? ' on' : '') + '" data-ui="trait" data-a="' + k + '" aria-pressed="' + on + '"><b>' + (on ? icon('check') : '') + t.name + '</b><small>' + t.desc + '</small></button>'; }).join('') + '</div>', '<span class="c-hint">' + (c.traits || []).length + ' of 2</span>');
+  }
   function createHTML() {
     const c = UI.cfg, id = c.id, look = c.look, step1 = UI.cstep !== 'look', chal = UI.challenge ? L.legend.challenge(UI.challenge) : null; if (chal && chal.setup) chal.setup(id); let body;
     if (!step1) {
@@ -3251,19 +3627,11 @@ var L = { v: 2, A: {}, hooks: {} };
       body = sec('Face', ['skin', 'face', 'eyes', 'eyeColor', 'brows', 'nose', 'mouth']) + sec('Hair', ['hair', 'hairColor']) + sec('Facial hair', ['beard', 'stache']) + sec('Accessories', ['glasses', 'piercing']) +
         '<section class="c-sec"><button class="c-more" data-ui="more" aria-expanded="' + UI.more + '"><b>More details</b><span>Freckles, scars, tattoos ' + (UI.more ? '−' : '+') + '</span></button>' + (UI.more ? ['freckles', 'scar', 'tattoo'].map(row).join('') : '') + '</section>';
     } else {
-      const f = (k, label, ph) => '<label class="fld"><span>' + label + '</span><input class="inp" data-bind="' + k + '" value="' + h(id[k] || '') + '" maxlength="20" placeholder="' + ph + '" autocomplete="off"></label>';
-      const sel = (k, label, opts, cur) => '<label class="fld"><span>' + label + '</span><select class="inp" data-bind="' + k + '">' + opts.map(o => '<option value="' + h(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + h(o[1]) + '</option>').join('') + '</select></label>';
-      const years = []; for (let y = 2020; y >= 1950; y--) years.push([y, y]);
-      const G3 = { m: 'Male', f: 'Female', n: 'Non-binary' };
-      body = '<section class="c-card first"><div class="c-q"><span class="c-num">01</span><h2>Name</h2></div><div class="c-namebox">' + UI.me({ look, age: 25, st: { happy: 60 } }, 'c-mini') + '<div class="fld-grid">' + f('first', 'First name', 'First') + f('last', 'Last name', 'Last') + '</div></div></section>' +
-        '<section class="c-card"><div class="c-q"><span class="c-num">02</span><h2>Gender</h2></div><div class="gsel">' + D.genders.map(g => '<button class="gopt' + (g[0] === id.gender ? ' on' : '') + '" data-ui="gender" data-a="' + g[0] + '" aria-pressed="' + (g[0] === id.gender) + '"><b>' + h(G3[g[0]] || g[1]) + '</b><small>' + h(g[2] || '') + '</small></button>').join('') + '</div></section>' +
-        '<section class="c-card"><div class="c-q"><span class="c-num">03</span><h2>Born</h2></div><div class="fld-grid three">' + sel('month', 'Month', MONTHS.map((m, i) => [i + 1, m]), id.month) + sel('day', 'Day', Array.from({ length: 28 }, (_, i) => [i + 1, i + 1]), id.day) + sel('by', 'Year', years, id.by) + '</div><div class="fld-grid">' + sel('country', 'Country', Object.keys(D.countries).map(k => [k, k]), id.country) + sel('city', 'City', D.countries[id.country].cities.map(k => [k, k]), id.city) + '</div></section>' +
-        '<section class="c-card"><div class="c-q"><span class="c-num">04</span><h2>Family</h2></div>' + (chal && chal.setup ? '<p class="note">The ' + h(chal.name) + ' challenge sets your family background.</p>' : '') + '<div class="bg-grid">' + D.backgrounds.map(b => '<button class="bg' + (b.id === id.bg ? ' on' : '') + '" data-ui="bg" data-a="' + b.id + '"' + (chal && chal.setup ? ' disabled' : '') + '><b>' + b.name + '</b><span>' + b.desc + '</span></button>').join('') + '</div></section>' +
-        '<section class="c-card"><div class="c-q"><span class="c-num">05</span><h2>Personality</h2><span class="mute small" style="margin-left:auto">Pick up to 2</span></div><div class="bg-grid">' + Object.keys(L.legend.TRAITS).map(k => { const t = L.legend.TRAITS[k], on = (c.traits || []).includes(k); return '<button class="bg' + (on ? ' on' : '') + '" data-ui="trait" data-a="' + k + '" aria-pressed="' + on + '"><b>' + t.name + '</b><span>' + t.desc + '</span></button>'; }).join('') + '</div></section>';
+      body = step1HTML(c, id, look, chal);
     }
-    return '<main class="create"><div class="c-shell"><header class="c-top"><button class="ibtn" data-ui="' + (step1 ? 'menu' : 'step') + '"' + (step1 ? '' : ' data-a="id"') + ' aria-label="Back">' + icon('back') + '</button><div class="c-title"><small>' + (chal ? 'Challenge · ' + h(chal.name) : 'New life') + '</small><h1>' + (step1 ? 'Who are you?' : 'How do you look?') + '</h1></div></header>' +
+    return '<main class="create"><div class="c-shell"><header class="c-top"><button class="ibtn" data-ui="' + (step1 ? 'menu' : 'step') + '"' + (step1 ? '' : ' data-a="id"') + ' aria-label="Back">' + icon('back') + '</button><div class="c-title"><small>' + (chal ? 'Challenge · ' + h(chal.name) : 'New life') + '</small><h1>' + (step1 ? 'Who are you?' : 'How do you look?') + '</h1></div>' + (step1 && !chal ? '<button class="btn sm quick" data-ui="quick">' + icon('dice') + 'Surprise me</button>' : '') + '</header>' +
       '<div class="c-steps"><button class="c-st' + (step1 ? ' on' : ' done') + '" data-ui="step" data-a="id"><i></i>Name and details</button><button class="c-st' + (step1 ? '' : ' on') + '" data-ui="step" data-a="look"><i></i>Appearance</button></div>' +
-      (step1 ? '' : '<div class="c-stage"><div class="c-spot"></div><div class="portrait" id="cport">' + A.render(look, 25, {}) + '</div><div class="c-name"><b id="cname">' + h((id.first || 'Your') + ' ' + (id.last || 'Name')) + '</b><span>' + h(id.city + ', ' + id.country) + '</span></div></div>') + body + '</div>' +
+      (step1 ? heroHTML(c, id, look) : '<div class="c-stage"><div class="c-spot"></div><div class="portrait" id="cport">' + A.render(look, 25, {}) + '</div><div class="c-name"><b id="cname">' + h((id.first || 'Your') + ' ' + (id.last || 'Name')) + '</b><span>' + h(id.city + ', ' + id.country) + '</span></div></div>') + body + '</div>' +
       '<div class="c-dock"><button class="cbtn rand" data-ui="' + (step1 ? 'randall' : 'randlook') + '" aria-label="Randomize">' + icon('dice') + '<span>Randomize</span></button><button class="cbtn next" data-ui="' + (step1 ? 'step' : 'begin') + '"' + (step1 ? ' data-a="look"' : '') + '>' + (step1 ? 'Next: appearance' : 'Begin life') + icon('arrow') + '</button></div></main>';
   }
 
@@ -3279,8 +3647,9 @@ var L = { v: 2, A: {}, hooks: {} };
     const C = 2 * Math.PI * 21;
     const ring = (label, k, ic, col) => { const v = Math.round(U.clamp(st[k])), dv = d ? Math.round(d[k] || 0) : 0; return '<div class="ring' + (v < 25 ? ' low' : '') + '" style="--c:' + col + '" role="img" aria-label="' + label + ' ' + v + ' percent"><div class="ring-g"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="21" class="rt"/><circle cx="25" cy="25" r="21" class="rv" stroke-dasharray="' + (C * v / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><b>' + v + '</b>' + (dv ? '<em class="' + (dv > 0 ? 'up' : 'down') + '">' + (dv > 0 ? '+' : '') + dv + '</em>' : '') + '</div><span>' + icon(ic) + label + '</span></div>'; };
     const nb = (sheetName, ic, label, tint) => '<button class="dk" style="--t:' + tint + '" data-ui="open" data-a="' + sheetName + '"><i>' + icon(ic) + '</i><span>' + label + '</span></button>';
-    return '<main class="game">' +
-      '<header class="hud"><div class="hud-bar"><button class="ibtn" data-ui="open" data-a="story" aria-label="Menu and life story">' + icon('menu') + '</button><span class="brand">Lifelines<em>II</em></span><span class="hud-when">' + S.year + (S.gen > 1 ? ' · Gen ' + S.gen : '') + '</span></div>' +
+    const stage = S.age < 5 ? 'baby' : S.age < 13 ? 'child' : S.age < 18 ? 'teen' : S.age < 30 ? 'young' : S.age < 60 ? 'adult' : 'elder', STG = { baby: 'Baby', child: 'Childhood', teen: 'Teen years', young: 'Young adult', adult: 'Adulthood', elder: 'Golden years' };
+    return '<main class="game" data-stage="' + stage + '">' +
+      '<header class="hud"><div class="hud-bar"><button class="ibtn" data-ui="open" data-a="story" aria-label="Menu and life story">' + icon('menu') + '</button><span class="brand">Lifelines<em>II</em></span><span class="hud-when">' + STG[stage] + ' · ' + S.year + (S.gen > 1 ? ' · Gen ' + S.gen : '') + '</span></div>' +
       '<div class="hud-id">' + UI.me(S, 'who-av') + '<div class="who-id"><b>' + h(S.id.first + ' ' + S.id.last) + '</b><span>Age ' + S.age + ' · ' + h(G.occupation(S)) + '</span></div><button class="who-bal" data-ui="open" data-a="money" aria-label="Finances"><b class="' + (S.cash < 0 ? 'neg' : '') + '">' + U.money(S.cash) + '</b><span>' + (d && d.cash ? '<i class="' + (d.cash > 0 ? 'up' : 'down') + '">' + (d.cash > 0 ? '+' : '−') + U.short(Math.abs(d.cash)) + ' this year</i>' : 'Balance') + '</span></button></div>' +
       '<div class="rings">' + ring('Happy', 'happy', 'fun', '#ffc857') + ring('Health', 'health', 'heart', '#ff7a8a') + ring('Smarts', 'smarts', 'bulb', '#6cb6ff') + ring('Looks', 'looks', 'eye', '#d29bff') + ring('Fitness', 'fit', 'dumbbell', '#7ee08f') + '</div></header>' +
       '<section class="log" id="log" tabindex="0" aria-label="Life story">' + log + banners.join('') + '</section>' +
@@ -3336,7 +3705,9 @@ var L = { v: 2, A: {}, hooks: {} };
     more() { UI.more = !UI.more; keepScroll(main); },
     look(d) { UI.cfg.look[d.a] = +d.b; UI.cfg.touched = true; keepScroll(main); },
     randlook() { UI.cfg.look = A.random(UI.cfg.id.gender); UI.cfg.touched = true; keepScroll(main); },
-    randall() { UI.cfg = newCfg(); keepScroll(main); },
+    randall() { const keep = UI.challenge; UI.cfg = newCfg(); UI.challenge = keep; keepScroll(main); },
+    rname() { const id = UI.cfg.id, pool = D.pools[D.countries[id.country].pool]; id.first = U.pick(id.gender === 'f' ? pool.f : id.gender === 'm' ? pool.m : pool.m.concat(pool.f)); id.last = U.pick(pool.last); keepScroll(main); },
+    quick() { UI.cfg = newCfg(); UI.challenge = null; ACT.begin(); },
     gender(d) { UI.cfg.id.gender = d.a; if (!UI.cfg.touched) UI.cfg.look = A.random(d.a); keepScroll(main); },
     bg(d) { UI.cfg.id.bg = d.a; keepScroll(main); },
     begin() { const c = UI.cfg, id = Object.assign({}, c.id), pool = D.pools[D.countries[id.country].pool]; id.first = String(id.first || '').trim() || U.pick(pool.m.concat(pool.f)); id.last = String(id.last || '').trim() || U.pick(pool.last); const chal = UI.challenge && L.legend.challenge(UI.challenge); if (chal && chal.setup) chal.setup(id); UI.S = G.newLife({ id, look: Object.assign({}, c.look), traits: (c.traits || []).slice(), challenge: UI.challenge || null }); UI.challenge = null; UI.delta = null; L.save.write(UI.S); UI.screen = 'game'; render(); UI.toast('Welcome to the world, ' + id.first + '.', 'good'); UI.toast('Your bucket list is in Activities.'); },
@@ -3547,8 +3918,8 @@ var L = { v: 2, A: {}, hooks: {} };
   /* active special careers, shown at the top of the Jobs tab with a shortcut into each one */
   function activePaths(S) {
     const ids = Object.keys(PT.DEFS).filter(id => PT.on(S, id) || (id === 'biz' && S.biz.length));
-    const nbOn = S.nba && S.nba.on, po = S.pol, poOn = po && (po.office || po.camp); if (!ids.length && !nbOn && !poOn) return '';
-    return card('My special careers', (poOn ? row('Politician', h(po.office ? L.pol.title(S) : 'Campaigning'), '<button class="btn sm" data-ui="spath" data-a="pol">Manage</button>') : '') + (nbOn ? row('Pro basketball', h((S.nba.team || 'Free agent') + ' · OVR ' + NB.ovr(S)), '<button class="btn sm" data-ui="spath" data-a="nba">Manage</button>') : '') + ids.map(id => row(PT.DEFS[id].name, h(status(S, id)), '<button class="btn sm" data-ui="spath" data-a="' + id + '">Manage</button>')).join(''));
+    const nbOn = S.nba && S.nba.on, po = S.pol, poOn = po && (po.office || po.camp), xs = (L.xpaths || []).filter(x => x.on(S)); if (!ids.length && !nbOn && !poOn && !xs.length) return '';
+    return card('My special careers', xs.map(x => row(x.name, h(x.status(S)), '<button class="btn sm" data-ui="spath" data-a="' + x.id + '">Manage</button>')).join('') + (poOn ? row('Politician', h(po.office ? L.pol.title(S) : 'Campaigning'), '<button class="btn sm" data-ui="spath" data-a="pol">Manage</button>') : '') + (nbOn ? row('Pro basketball', h((S.nba.team || 'Free agent') + ' · OVR ' + NB.ovr(S)), '<button class="btn sm" data-ui="spath" data-a="nba">Manage</button>') : '') + ids.map(id => row(PT.DEFS[id].name, h(status(S, id)), '<button class="btn sm" data-ui="spath" data-a="' + id + '">Manage</button>')).join(''));
   }
 
   /* ================= MONEY ================= */
@@ -3569,7 +3940,7 @@ var L = { v: 2, A: {}, hooks: {} };
       return tabs + creditCard(S) + card('Loans', (loans || empty('I owe nothing.')) + '<hr>' + UI.input('amt', 'Amount, e.g. 5000 or 20k') + kv('The bank will lend up to', M(F.maxLoan(S))) + btns([btn('Take a personal loan', 'fin.loan', ['@n:amt'], { dis: S.age < 18 })]) + note('Type an amount, then take a loan or pay one down. Leave it blank and Pay clears as much as I can afford.')) +
         card('Bankruptcy', '<p class="mute small">Wipes most debts, takes most of what I own and sets my credit score to 300.</p>' + btns([btn('Declare bankruptcy', 'fin.bankrupt', [], { confirm: 1, cls: 'danger', dis: F.debt(S) < 1000 })]));
     }
-    return tabs + (S.age < 16 ? card('', empty('Investing opens at 16.')) : card('Amount', UI.input('amt', 'Amount, e.g. 5000 or 20k') + kv('Cash available', M(S.cash))) + Object.keys(F.KINDS).map(k => { const m = F.KINDS[k]; return card(m[0], kv('Holding', M(S.inv[k])) + '<p class="mute small">' + m[1] + ' · about ' + Math.round(m[2] * 100) + '% a year on average</p>' + btns([btn('Buy', 'fin.invest', [k, '@n:amt'], { cls: 'primary' }), btn('Sell', 'fin.sell', [k, '@n:amt']), btn('Sell all', 'fin.sell', [k, 0], { dis: !S.inv[k] })])); }).join(''));
+    return tabs + (S.age < 16 ? card('', empty('Investing opens at 16.')) : card('Amount', UI.input('amt', 'Amount, e.g. 5000 or 20k') + kv('Cash available', M(S.cash))) + Object.keys(F.KINDS).map(k => { const m = F.KINDS[k]; return card(m[0], kv('Holding', M(S.inv[k])) + (S.invLast && S.invLast[k] != null ? kv('Market last year', '<span class="' + (S.invLast[k] >= 0 ? 'pos' : 'neg') + '">' + (S.invLast[k] >= 0 ? '+' : '') + S.invLast[k] + '%</span>' + (k === 'crypto' && S.mkt ? ' · ' + (S.mkt.bull ? 'bull market' : 'bear market') : '')) : '') + '<p class="mute small">' + m[1] + ' · about ' + Math.round(m[2] * 100) + '% a year on average</p>' + btns([btn('Buy', 'fin.invest', [k, '@n:amt'], { cls: 'primary' }), btn('Sell', 'fin.sell', [k, '@n:amt']), btn('Sell all', 'fin.sell', [k, 0], { dis: !S.inv[k] })])); }).join(''));
   });
 
   /* ================= ASSETS ================= */
@@ -3649,7 +4020,7 @@ var L = { v: 2, A: {}, hooks: {} };
       const tile = (a, b) => '<div><b>' + a + '</b><span>' + b + '</span></div>';
       let o = card(PT.dealerRanks[p.rank], '<div class="tiles">' + tile(SH(p.dirty), 'Dirty money') + tile(Math.round(p.rep), 'Street rep') + tile(S.crime.heat.toFixed(1), 'Police heat') + tile(p.turf.length, 'Territories') + '</div>' +
         bar('Rank', (p.rank + 1) * 20, '#a78bfa', (p.rank + 1) + ' of 5') + (p.rank < 4 ? note('Next rank at about ' + SH(DL.RANKS[p.rank + 1] * L.col(S)) + ' profit in a year.') : '') +
-        (last ? '<h4>Last year</h4>' + kv('Bundles sold', last.units) + kv('Street sales', M(last.rev)) + kv('Crew pay', M(last.wages)) + kv('Profit', '<span class="' + (last.profit < 0 ? 'neg' : 'pos') + '">' + M(last.profit) + '</span>') : note('Buy product, then age up to sell it.')) + kv('Lifetime profit', M(p.earned)));
+        (last ? '<h4>Last year</h4>' + kv('Bundles sold', last.units) + kv('Street sales', M(last.rev)) + kv('Crew pay', M(last.wages)) + kv('Profit', '<span class="' + (last.profit < 0 ? 'neg' : 'pos') + '">' + M(last.profit) + '</span>') : note('Buy product, then age up to sell it.')) + kv('Lifetime profit', M(p.earned)) + (p.owe ? kv('Owed to ' + h(p.oweTo || 'my connect'), '<span class="neg">' + M(p.owe) + ' due next year</span>') : ''));
       // product table
       o += card('Product', kv('Stash', held + ' of ' + cap + ' bundles') + kv('I can sell', DL.sellCap(p) + ' bundles a year') + K.map(k => {
         const d = DL.P[k], su = p.sups[k], lock = p.rank < d.rank, dem = DL.demand(S, p, k), left = su ? su.cap - (S.used['db' + k] || 0) : 0;
@@ -3659,13 +4030,13 @@ var L = { v: 2, A: {}, hooks: {} };
             '<div class="btns">' + (su ? UI.input('dq' + k, 'Bundles') + btn('Buy', 'deal.buy', [k, '@n:dq' + k], { cls: 'sm primary', dis: left <= 0 }) + btn('Fill to demand', 'deal.buy', [k, Math.max(0, dem - p.inv[k])], { cls: 'sm', dis: left <= 0 || dem <= p.inv[k] }) : '') + btn(su ? 'New connect' : 'Find a connect · ' + SH(d.whole * 5 * L.col(S)), 'deal.find', [k], { cls: 'sm' + (su ? '' : ' primary'), dis: !!S.used['dfind' + k] }) + '</div>') + '</div>';
       }).join('') + '<h4>Cutting the product</h4>' + UI.chips('deal.cut', [], DL.CUT.map((x, i) => [i, x[0]]), p.cut) + note('Stretching it turns each bundle into more to sell, but street rep drops every year. Cheap prices pull more customers. Premium pays more per bundle but fewer people buy.'));
       // crew
-      o += card('Crew · ' + M(DL.wages(S, p)) + ' a year', Object.keys(DL.CREW).map(k => { const c = DL.CREW[k]; return row(c.name + ' · ' + p.crew[k], h(c.desc) + ' · ' + SH(c.wage * L.col(S)) + ' a year each', btn('Hire', 'deal.hire', [k], { cls: 'sm', dis: k === 'lt' && p.rank < 2 }) + btn('Let go', 'deal.fire', [k], { cls: 'sm', dis: !p.crew[k] })); }).join('') +
+      o += card('Crew · ' + M(DL.wages(S, p)) + ' a year', Object.keys(DL.CREW).map(k => { const c = DL.CREW[k]; return row(c.name + ' · ' + p.crew[k], h(c.desc) + ' · ' + SH(c.wage * L.col(S)) + ' a year each', btn('Hire', 'deal.hire', [k], { cls: 'sm', dis: k === 'lt' && p.rank < 2 }) + (k !== 'lt' ? btn('Hire 10', 'deal.hireN', [k, 10], { cls: 'sm' }) : '') + btn('Let go', 'deal.fire', [k], { cls: 'sm', dis: !p.crew[k] })); }).join('') +
         (p.turf.length > 3 && p.crew.lt < Math.ceil(p.turf.length / 3) - 1 ? note('Too few lieutenants for this much territory. Sales are slipping.', 'bad') : '') + note('Crew is paid from dirty money first.'));
       // territory
-      const maxT = 3 + p.rank * 2;
-      o += card('Territory · ' + p.turf.length + ' of ' + maxT, DL.TURF.map((t, i) => { const mine = p.turf.find(x => x.i === i); return row(t[0], 'Demand ' + t[1] + '× · police ' + t[2] + '×' + (mine && mine.rival ? ' · <span class="neg">rival crew here</span>' : ''), mine ? (mine.rival ? btn('Push them out', 'deal.clear', [i], { cls: 'sm', dis: !!S.used.dclear }) : '') + btn('Give up', 'deal.drop', [i], { cls: 'sm', confirm: 1, dis: p.turf.length <= 1 }) : btn('Move in · ' + SH(DL.takeCost(S, p, i)), 'deal.take', [i], { cls: 'sm', dis: !!S.used.dtake || p.turf.length >= maxT }), mine ? '' : 'dim'); }).join('') + note('Bigger areas sell more but have more police. Muscle wins turf fights and keeps rivals out.'));
+      const maxT = DL.maxTurf(p);
+      o += card('Territory · ' + p.turf.length + ' of ' + maxT, DL.TURF.map((t, i) => { const mine = p.turf.find(x => x.i === i); return row(t[0], 'Demand ' + t[1] + '× · police ' + t[2] + '×' + (mine && mine.rival ? ' · <span class="neg">rival crew here</span>' : ''), mine ? (mine.rival ? btn('Push them out', 'deal.clear', [i], { cls: 'sm', dis: !!S.used.dclear }) : '') + btn('Give up', 'deal.drop', [i], { cls: 'sm', confirm: 1, dis: p.turf.length <= 1 }) : p.rank < DL.turfRank(i) ? '<span class="pill">' + PT.dealerRanks[DL.turfRank(i)] + '</span>' : btn('Move in · ' + SH(DL.takeCost(S, p, i)), 'deal.take', [i], { cls: 'sm', dis: (S.used.dtake || 0) >= 1 + p.rank || p.turf.length >= maxT }), mine ? '' : 'dim'); }).join('') + note('Bigger areas sell more but have more police. Muscle wins turf fights and keeps rivals out.'));
       // stash and money
-      o += card('Stash houses and money', kv('Stash houses', p.stash + ' of 6') + kv('Storage', cap + ' bundles') + btns([btn('Buy a stash house · ' + SH(DL.stashCost(S, p)), 'deal.stash', [], { cls: 'sm', dis: p.stash >= 6 })]) + note('A raid only hits one stash house, so spreading product out protects it.') +
+      o += card('Stash houses and money', kv('Stash houses', p.stash + ' of ' + DL.MAXSTASH) + kv('Storage', cap + ' bundles') + btns([btn('Buy a stash house · ' + SH(DL.stashCost(S, p)), 'deal.stash', [1], { cls: 'sm', dis: p.stash >= DL.MAXSTASH }), btn('Buy 5', 'deal.stash', [5], { cls: 'sm', dis: p.stash >= DL.MAXSTASH })]) + note('A raid only hits one stash house, so spreading product out protects it.') +
         '<h4>Launder dirty money</h4>' + kv('Dirty money', M(p.dirty)) + kv('Fee', Math.round(DL.fee(S) * 100) + '%' + (S.biz.length ? ' (through my businesses)' : ' (owning a business drops it to 12%)')) + kv('Can clean this year', M(Math.max(0, DL.laundry(S) - (S.used.dlaund || 0)))) + '<div class="btns">' + UI.input('dlaund', 'Amount, e.g. 50k') + btn('Clean it', 'deal.launder', ['@n:dlaund'], { cls: 'sm primary', dis: !p.dirty }) + '</div>' + note('Dirty money can be seized in a raid. Holding a lot of it draws attention.'));
       // heat
       o += card('Heat', '<p>' + (lay ? 'I am laying low this year.' : 'Keep my head down until the year is over.') + '</p>' + btns([btn(lay ? 'Laying low' : 'Lay low this year', 'deal.laylow', [], { cls: 'primary', dis: lay }), btn('Bribe a cop · ' + SH(4000 * (p.rank + 1) * L.col(S)), 'deal.bribe', [], { dis: !!S.used.dbr }), btn('Get out of the game', 'path.quit', ['dealer'], { confirm: 1 })]) + note('Laying low sells only a third as much, halves heat and cuts my arrest risk by about two thirds. Lieutenants keep heat off me too.'));
@@ -3716,10 +4087,11 @@ var L = { v: 2, A: {}, hooks: {} };
   T('special', 'Special careers', S => specialHTML(S));
   function specialHTML(S) {
     const cur = tabOf('special', '');
+    if (UI.xviews && UI.xviews[cur]) return '<button class="link back" data-ui="tab" data-a="special" data-b="">All special careers</button>' + UI.xviews[cur](S);
     if (VIEW[cur]) return '<button class="link back" data-ui="tab" data-a="special" data-b="">All special careers</button>' + VIEW[cur](S);
     const nb = S.nba, nbOn = !!(nb && (nb.on || nb.offer)), nbS = nb && nb.on ? 'Active · ' + (nb.team || 'Free agent') + ' · OVR ' + NB.ovr(S) : nb && nb.retired ? 'Retired' : S.hoops ? 'Skill ' + S.hoops.skill + ' · draft needs 60+' : 'Join a school basketball team to begin';
     const po = S.pol, poOn = !!(po && (po.office || po.camp)), poS = po && po.office ? 'In office · ' + L.pol.title(S) : po && po.camp ? 'Campaigning for ' + L.pol.OFF[po.camp.office].name.toLowerCase() : 'Run for mayor at 25';
-    return '<div class="paths"><button class="path' + (poOn ? ' on' : '') + '" data-ui="tab" data-a="special" data-b="pol"><em>Power</em><b>Politician</b><small>Mayor, then governor, then president. Fame and a degree help.</small><span>' + h(poS) + '</span></button><button class="path' + (nbOn ? ' on' : '') + '" data-ui="tab" data-a="special" data-b="nba"><em>Sport</em><b>Pro basketball</b><small>Get drafted, negotiate contracts and chase rings.</small><span>' + h(nbS) + '</span></button>' + Object.keys(PT.DEFS).map(id => { const d = PT.DEFS[id], on = PT.on(S, id) || (id === 'biz' && S.biz.length); return '<button class="path' + (on ? ' on' : '') + '" data-ui="tab" data-a="special" data-b="' + id + '"><em>' + d.tag + '</em><b>' + d.name + '</b><small>' + d.blurb + '</small><span>' + h(status(S, id)) + '</span></button>'; }).join('') + '</div>' + note('These run alongside the rest of my life and any regular job. The crime paths raise police heat, and a conviction can take everything.');
+    return '<div class="paths">' + (L.xpaths || []).map(x => '<button class="path' + (x.on(S) ? ' on' : '') + '" data-ui="tab" data-a="special" data-b="' + x.id + '"><em>' + x.tag + '</em><b>' + x.name + '</b><small>' + h(x.desc) + '</small><span>' + h(x.status(S)) + '</span></button>').join('') + '<button class="path' + (poOn ? ' on' : '') + '" data-ui="tab" data-a="special" data-b="pol"><em>Power</em><b>Politician</b><small>Mayor, then governor, then president. Fame and a degree help.</small><span>' + h(poS) + '</span></button><button class="path' + (nbOn ? ' on' : '') + '" data-ui="tab" data-a="special" data-b="nba"><em>Sport</em><b>Pro basketball</b><small>Get drafted, negotiate contracts and chase rings.</small><span>' + h(nbS) + '</span></button>' + Object.keys(PT.DEFS).map(id => { const d = PT.DEFS[id], on = PT.on(S, id) || (id === 'biz' && S.biz.length); return '<button class="path' + (on ? ' on' : '') + '" data-ui="tab" data-a="special" data-b="' + id + '"><em>' + d.tag + '</em><b>' + d.name + '</b><small>' + d.blurb + '</small><span>' + h(status(S, id)) + '</span></button>'; }).join('') + '</div>' + note('These run alongside the rest of my life and any regular job. The crime paths raise police heat, and a conviction can take everything.');
   }
 
   /* ================= LIFE STORY ================= */
@@ -3733,6 +4105,61 @@ var L = { v: 2, A: {}, hooks: {} };
   });
 })();
 
+/* ===== screens for the acting and military careers ===== */
+(function () {
+  const U = L.U, UI = L.ui, h = UI.h, M = U.money, SH = U.short, btn = UI.btn, card = UI.card, kv = UI.kv, bar = UI.bar, row = UI.row, note = UI.note, empty = UI.empty, pill = UI.pill;
+  const btns = a => '<div class="btns">' + a.join('') + '</div>';
+  const F = n => SH(n).replace('$', '');
+  UI.xviews = UI.xviews || {};
+
+  /* ---------- acting ---------- */
+  const APPR = [['prep', 'Prepare for weeks'], ['improv', 'Improvise'], ['charm', 'Charm the room'], ['method', 'Go method']];
+  UI.xviews.acting = S => {
+    const AC = L.actor, a = AC.get(S);
+    if (!a.on) {
+      const why = AC.can(S);
+      return card('Actor', '<p>Audition for parts, survive callbacks, sign with bigger agents and get offers that grow with your fame. Win a Golden Reel if you are good enough.</p>' +
+        kv('Acting classes taken', S.lessons.acting || 0) + note('Acting classes, creativity, charisma and looks all give you a head start.') + (a.credits.length ? kv('Past credits', a.credits.length) : '') +
+        (why.length ? note(h(why[0]), 'bad') : btns([btn('Start acting', 'actor.join', [], { cls: 'primary' })])));
+    }
+    const ag = AC.AGENTS[a.agent], left = Math.max(0, ag.auds - (S.used.aud || 0));
+    let o = card(a.wins ? 'Award-winning actor' : a.rep >= 70 ? 'Movie star' : 'Actor', '<div class="tiles"><div><b>' + Math.round(a.skill) + '</b><span>Skill</span></div><div><b>' + Math.round(a.rep) + '</b><span>Industry rep</span></div><div><b>' + F(S.fame.followers) + '</b><span>Followers</span></div><div><b>' + a.credits.length + '</b><span>Credits</span></div></div>' +
+      kv('Agent', h(ag.name) + (ag.cut ? ' · takes ' + Math.round(ag.cut * 100) + '%' : '')) + kv('Pay multiplier from fame', '×' + AC.fameMult(S).toFixed(1)) + kv('Lifetime earnings', M(a.earned)) + (a.wins || a.noms ? kv('Golden Reel', a.wins + ' won · ' + a.noms + ' nominations') : '') + (a.series ? kv('Current series', h(a.series.t) + ' · season ' + a.series.seasons) : ''));
+    if (a.offers.length) o += card('Offers · no audition needed', a.offers.map((x, i) => { const r = AC.role(x.id); return row(h(x.t), h(r.name) + ' · ' + M(AC.payFor(S, r)), btn('Accept', 'actor.offer', [i, 1], { cls: 'sm primary' }) + btn('Pass', 'actor.offer', [i, 0], { cls: 'sm' })); }).join(''), 'goalcard');
+    const full = L.actor.full(S);
+    o += card('Auditions this year · ' + (full ? 'schedule full' : left + ' left'), (a.auds.length ? a.auds.map((x, i) => {
+      const r = AC.role(x.id), lk = AC.locked(S, r), pay = AC.payFor(S, r);
+      const head = '<div class="aud-h"><b>' + h(x.t) + '</b>' + (x.done === 'yes' ? pill('Booked', 'good') : x.done === 'no' ? pill('Passed') : x.done === 'cb' ? pill('Callback') : '') + '</div><small class="mute">' + h(r.name) + ' · pays ' + M(pay) + (r.lead ? ' · lead' : '') + (r.series ? ' · series' : '') + (r.callback ? ' · has a callback round' : '') + '</small>';
+      if (x.done) return '<div class="aud">' + head + '</div>';
+      if (lk) return '<div class="aud">' + head + note(h(lk), 'bad') + '</div>';
+      return '<div class="aud">' + head + '<div class="aud-c">' + APPR.map(ap => btn(h(ap[1]) + ' · ' + Math.round(AC.chance(S, r, ap[0]) * 100) + '%', 'actor.audition', [i, ap[0]], { cls: 'sm', dis: !left || full })).join('') + '</div></div>';
+    }).join('') : empty('No auditions right now. New ones come every year.')) + note('Pick how you approach each audition. Leads and big roles add a callback round before you book them. Bookings pay right away, and the project comes out next year.'));
+    o += card('Get better', btns([btn('Private acting coach · ' + SH(L.price(S, 1500 + a.skill * 60)), 'actor.coach', [], { cls: 'sm', dis: !!S.used.acoach }), btn('Free improv workshop', 'actor.workshop', [], { cls: 'sm', dis: !!S.used.awork }), btn('New headshots · ' + SH(L.price(S, 600)), 'actor.headshots', [], { cls: 'sm', dis: !!S.used.ahead }), btn('Publicity push · ' + SH(5000 + S.fame.followers * .01), 'actor.press', [], { cls: 'sm', dis: !!S.used.apress })]) +
+      '<h4>Representation</h4>' + AC.AGENTS.slice(1).map((t, i) => row(h(t.name), (t.cut * 100) + '% cut · ' + t.auds + ' auditions a year · wants ' + t.rep + ' rep' + (t.fame ? ' and ' + F(t.fame) + ' followers' : ''), a.agent >= i + 1 ? pill('Signed', 'good') : btn('Pitch', 'actor.agent', [i + 1], { cls: 'sm' }))).join(''));
+    if (a.credits.length) o += card('Filmography', a.credits.slice(-12).reverse().map(c => row(h(c.t) + ' <span class="mute">' + c.y + '</span>', h(c.role), '<b class="' + (c.q >= 70 ? 'pos' : c.q < 35 ? 'neg' : '') + '">' + c.q + '%</b>')).join(''));
+    o += btns([btn('Quit acting', 'actor.quit', [], { cls: 'sm danger', confirm: 1 })]);
+    return o;
+  };
+
+  /* ---------- military ---------- */
+  UI.xviews.mil = S => {
+    const MI = L.mil, m = MI.get(S);
+    if (!m.on) {
+      const e = MI.check(S, false), o = MI.check(S, true);
+      return card(m.done ? 'Veteran' : 'Military', (m.done ? kv('Service', U.plural(m.yrs, 'year') + ' · ' + h(MI.rank(S)) + ' · ' + m.done + ' discharge') + (m.pension ? kv('Pension', M(m.pension) + ' a year') : '') : '<p>Serve your country. Climb the ranks, deploy, earn medals and try out for special forces. Veterans get a boost with voters.</p>') +
+        (m.done === 'dishonorable' ? '' : '<h4>Enlist · ages 18 to 35, fitness 40+</h4>' + (e.length ? note(h(e[0]), 'bad') : '<div class="btns">' + Object.keys(MI.BR).map(k => btn(MI.BR[k].name, 'mil.enlist', [k, 0], { cls: 'sm primary' })).join('') + '</div>') +
+          "<h4>Officer · needs a bachelor's degree</h4>" + (o.length ? note(h(o[o.length - 1]), 'bad') : '<div class="btns">' + Object.keys(MI.BR).map(k => btn(MI.BR[k].name + ' officer', 'mil.enlist', [k, 1], { cls: 'sm' })).join('') + '</div>')));
+    }
+    const b = MI.BR[m.branch], ranks = b[m.off ? 'of' : 'en'];
+    return card(h(MI.title(S)), '<div class="tiles"><div><b>' + (m.rank + 1) + '/6</b><span>Rank</span></div><div><b>' + Math.round(m.perf) + '</b><span>Performance</span></div><div><b>' + m.yrs + '</b><span>Years in</span></div><div><b>' + m.deploys + '</b><span>Deployments</span></div></div>' +
+      bar('Performance', m.perf, '#7ee08f') + kv('Pay', M(MI.pay(S)) + ' a year') + kv('Contract', m.term > 0 ? U.plural(m.term, 'year') + ' left' : 'Up this year') + kv('Next rank', m.rank < 5 ? h(ranks[m.rank + 1]) : 'Top of the ladder') + (m.yrs < 20 ? kv('Pension', 'After 20 years (' + (20 - m.yrs) + ' to go)') : kv('Pension', 'Earned')) +
+      '<div class="ladder">' + ranks.map((r, i) => '<span class="' + (i < m.rank ? 'past' : i === m.rank ? 'now' : '') + '">' + h(r) + '</span>').join('') + '</div>') +
+      card('Medals', m.medals.length ? '<div class="ach-row">' + Object.entries(m.medals.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {})).map(([k, n]) => pill(h(MI.MEDALS[k]) + (n > 1 ? ' ×' + n : ''), k === 'gallant' || k === 'valor' ? 'gold' : 'good')).join('') + '</div>' : empty('No medals yet.')) +
+      card('This year', btns([btn('Extra PT', 'mil.pt', [], { cls: 'sm', dis: !!S.used.mpt }), btn('Advanced training school', 'mil.course', [], { cls: 'sm', dis: !!S.used.mcourse }), btn('Volunteer for deployment', 'mil.deploy', [], { cls: 'sm', dis: !!S.used.mdep }), m.sf ? '' : btn('Try out for special forces', 'mil.sf', [], { cls: 'sm primary', dis: !!S.used.msf || m.yrs < 2 || S.st.fit < 70 })]) +
+        note('Promotions come from performance and time in rank. Special forces needs 2 years of service and 70 fitness, and pays 20% more. Deployments can earn medals, but they are dangerous.') +
+        btns([btn(m.term > 0 && m.yrs < 20 ? 'Leave early (general discharge)' : 'Retire with honors', 'mil.leave', [], { cls: 'sm danger', confirm: 1 })]));
+  };
+})();
 (function () {
   // block pinch and double-tap zoom (iOS Safari ignores user-scalable=no in the browser)
   try {

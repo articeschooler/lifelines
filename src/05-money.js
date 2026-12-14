@@ -91,7 +91,12 @@
     if (missed) { S.missed = (S.missed || 0) + 1; F.credit(S, -35); L.say(S, 'I missed a loan payment. My credit score dropped to ' + S.credit + '.', 'bad'); if (S.missed >= 4) F.bankrupt(S, true); }
     else if (a >= 18) { S.missed = Math.max(0, (S.missed || 0) - 1); F.credit(S, (S.loans.length ? 8 : 3) - (S.loans.some(l => l.type === 'card') ? 9 : 0)); }
     /* markets */
-    Object.keys(F.KINDS).forEach(k => { if (S.inv[k] > 0) { const m = F.KINDS[k], sd = m[3] * .8, r = Math.exp(U.gauss(Math.log(1 + m[2]) - sd * sd / 2, sd)) - 1, big = S.inv[k] > 5e8 ? .4 : 1; S.inv[k] = Math.max(0, Math.round(S.inv[k] * (1 + (r > 0 ? r * big : r)))); } });
+    // markets move every year whether or not I own anything; crypto runs in bull and bear cycles that lean upward
+    const mk = S.mkt = S.mkt || { bull: true };
+    mk.run = (mk.run || 0) + 1; if (mk.bull ? U.chance(.3) : (mk.run >= 2 || U.chance(.55))) { mk.bull = !mk.bull; mk.run = 0; } // a crash never lasts more than two years
+    const ret = { index: Math.exp(U.gauss(Math.log(1.07), .12)) - 1, stocks: Math.exp(U.gauss(Math.log(1.09), .22)) - 1, crypto: mk.bull ? U.clamp(U.gauss(.36, .3), .03, 2) : U.clamp(U.gauss(-.32, .15), -.7, .05) };
+    S.invLast = {};
+    Object.keys(F.KINDS).forEach(k => { const r = ret[k]; S.invLast[k] = Math.round(r * 1000) / 10; if (S.inv[k] > 0) { const big = S.inv[k] > 5e8 ? .4 : 1; S.inv[k] = Math.max(0, Math.round(S.inv[k] * (1 + (r > 0 ? r * big : r)))); } });
     const gross = U.sum(Object.values(inc)), spent = U.sum(Object.values(exp));
     S.last = { inc: Object.assign({}, inc), exp: Object.assign({}, exp), gross, spent, net: gross - spent };
     S.netHist.push(F.net(S)); if (S.netHist.length > 90) S.netHist.shift(); S.peak = Math.max(S.peak || 0, F.net(S));

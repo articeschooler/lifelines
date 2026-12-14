@@ -13,9 +13,9 @@ fs.writeFileSync(__dirname + '/host.html', '<!doctype html><meta charset="utf-8"
   await shot('menu');
   await p.click('[data-ui=screen][data-a=challenges]'); await shot('challenges'); await badText('challenges');
   await p.click('[data-ui=challenge][data-a=rags]'); await p.waitForTimeout(100);
-  await p.click('[data-ui=trait][data-a=bookworm]'); await p.click('[data-ui=trait][data-a=lucky]'); await p.click('[data-ui=trait][data-a=charmer]');
+  await p.click('[data-ui=rname]'); await p.click('[data-ui=trait][data-a=bookworm]');
   await p.fill('[data-bind=first]', 'Rosa'); await shot('create1'); await badText('create1');
-  console.log('traits picked:', await p.$$eval('[data-ui=trait].on', e => e.map(x => x.dataset.a).join(',')), 'bg:', await p.$eval('.bg.on', e => e.textContent.slice(0, 12)));
+  console.log('traits picked:', await p.$$eval('[data-ui=trait].on', e => e.map(x => x.dataset.a).join(',')), 'bg:', await p.$eval('.fam-c.on b', e => e.textContent));
   await p.click('.cbtn.next'); await p.click('.cbtn.next'); await p.waitForTimeout(150);
   const S0 = await p.evaluate(() => ({ t: L.ui.S.traits, g: L.ui.S.goals.length, ch: L.ui.S.challenge && L.ui.S.challenge.id, bg: L.ui.S.id.bg }));
   console.log('new life', JSON.stringify(S0));
@@ -29,13 +29,13 @@ fs.writeFileSync(__dirname + '/host.html', '<!doctype html><meta charset="utf-8"
   await p.evaluate(() => { const S = L.ui.S; S.cash = 2e5; S.pending = []; L.ui.modal = null; L.ui.render(); });
   await shot('game'); await badText('game');
   // every sheet, every tab, click every enabled action
-  const sheets = { hub: [null], fun: [null], story: ['history', 'goals', 'ach', 'line', 'menu'], job: ['work', 'college', 'special'], people: ['social', 'family'], money: [null], assets: [null], health: [null], crime: [null], fame: [null] };
+  const sheets = { job: ['special/acting', 'special/mil', 'special/dealer'], hub: [null], fun: [null], story: ['history', 'goals', 'ach', 'line', 'menu'], job: ['work', 'college', 'special', 'special/acting', 'special/mil', 'special/dealer'], people: ['social', 'family'], money: [null], assets: [null], health: [null], crime: [null], fame: [null] };
   let clicks = 0;
   for (const sh of Object.keys(sheets)) for (const tab of sheets[sh]) {
-    await p.evaluate(([sh, tab]) => { L.ui.modal = null; L.ui.sheet = sh; if (tab) L.ui.tab[sh] = tab; L.ui.person = null; L.ui.render(); }, [sh, tab]);
+    await p.evaluate(([sh, tab]) => { const S = L.ui.S; S.used = {}; L.ui.modal = null; L.ui.sheet = sh; if (tab) { const [a, b] = tab.split('/'); L.ui.tab[sh] = a; if (b) { L.ui.tab.special = b; if (b === 'acting') L.run(S, 'actor.join', []); if (b === 'mil') { S.st.fit = 80; L.run(S, 'mil.enlist', ['navy', 0]); S.pending = []; } if (b === 'dealer') { L.run(S, 'path.join', ['dealer']); S.pending = []; } } } L.ui.person = null; L.ui.render(); }, [sh, tab]);
     await p.waitForTimeout(40); await badText(sh + '/' + tab);
     if (sh === 'hub' || sh === 'fun') await shot('sheet-' + sh);
-    if (sh === 'story' && tab === 'goals') await shot('sheet-goals');
+    if (sh === 'story' && tab === 'goals') await shot('sheet-goals'); if (tab && tab.indexOf('/') > 0) await shot('x-' + tab.split('/')[1]);
     const n = await p.$$eval('#sheet [data-do]:not([disabled])', e => e.length);
     for (let i = 0; i < Math.min(n, 40); i++) {
       const el = (await p.$$('#sheet [data-do]:not([disabled])'))[i]; if (!el) break; const nm = await el.getAttribute('data-do'); if (/quit|retire|resign|suicide|emigrate|biz\.sell|sell/.test(nm)) continue;

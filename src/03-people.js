@@ -2,7 +2,8 @@
 (function () {
   const U = L.U, D = L.D, P = L.people = {};
   const pool = S => D.pools[L.country(S).pool];
-  P.name = (S, g) => U.pick(g === 'f' ? pool(S).f : g === 'm' ? pool(S).m : pool(S).m.concat(pool(S).f));
+  // no one in the family shares a first name with me or with a living relative
+  P.name = (S, g) => { const list = g === 'f' ? pool(S).f : g === 'm' ? pool(S).m : pool(S).m.concat(pool(S).f), taken = new Set([S.id && S.id.first].concat((S.people || []).filter(p => p.alive && ['mother', 'father', 'sibling', 'child', 'spouse'].includes(p.role)).map(p => p.first))); const free = list.filter(n => !taken.has(n)); return U.pick(free.length ? free : list); };
   P.last = S => U.pick(pool(S).last);
   P.full = p => p.first + ' ' + p.last;
   P.find = (S, id) => S.people.find(p => p.id === id) || null;

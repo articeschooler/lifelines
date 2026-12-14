@@ -2,7 +2,7 @@
 const fs = require('fs');
 global.localStorage = { _d: {}, getItem(k) { return this._d[k] == null ? null : this._d[k]; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } };
 global.window = {};
-(0, eval)(fs.readdirSync(__dirname).filter(f => /^(0\d|0\db)-.*\.js$/.test(f)).sort().map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n') + ';globalThis.L=L');
+(0, eval)(fs.readdirSync(__dirname).filter(f => /^0\d[a-z]?-.*\.js$/.test(f)).sort().map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n') + ';globalThis.L=L');
 const L = globalThis.L, U = L.U, D = L.D;
 const N = +process.argv[2] || 200;
 const errs = {}, bad = {}, stats = { ages: [], net: [], ribbons: {}, goals: 0, goalsAll: 0, chall: 0, events: {} };
@@ -35,6 +35,12 @@ for (let i = 0; i < N; i++) {
     if (a >= 16 && U.chance(.1)) run(S, 'crime.do', [U.pick(Object.keys(D.crimes || {}))]);
     if (a >= 18 && U.chance(.05)) run(S, 'fin.invest', ['index', Math.round(Math.max(0, S.cash) * .3)]);
     if (a >= 25 && U.chance(.03)) { const po = L.pol.get(S); if (!po.camp) [3, 2, 1].some(o => !L.pol.check(S, o).length && run(S, 'pol.run', [o]).ok !== false); }
+    if (a >= 8 && U.chance(.1)) run(S, 'actor.join');
+    if (S.actor && S.actor.on) { const A = S.actor; A.offers.forEach(() => run(S, 'actor.offer', [0, U.chance(.8) ? 1 : 0])); A.auds.forEach((x, i) => { if (U.chance(.7)) run(S, 'actor.audition', [i, U.pick(['prep', 'improv', 'charm', 'method'])]); }); ['actor.coach', 'actor.workshop', 'actor.headshots', 'actor.press'].forEach(x => { if (U.chance(.5)) run(S, x); }); [3, 2, 1].forEach(t => run(S, 'actor.agent', [t])); }
+    if (a >= 18 && a <= 35 && U.chance(.06)) run(S, 'mil.enlist', [U.pick(Object.keys(L.mil.BR)), U.chance(.3) ? 1 : 0]);
+    if (S.mil && S.mil.on) ['mil.pt', 'mil.course', 'mil.sf', 'mil.deploy'].forEach(x => { if (U.chance(.5)) run(S, x); });
+    if (S.paths.dealer && S.paths.dealer.on) { const d = L.deal.get(S); run(S, 'deal.stash', [U.int(1, 5)]); run(S, 'deal.hireN', ['runner', U.int(1, 10)]); run(S, 'deal.take', [U.int(0, 15)]); }
+    if (a >= 16 && U.chance(.03)) run(S, 'path.join', ['dealer']);
     try { L.game.ageUp(S); } catch (e) { err('ageUp', e); S.pending = []; try { L.game.ageUp(S); } catch (e2) { break; } }
   }
   try { if (S.alive) L.health.die(S, 'old age'); L.game.finish(S); } catch (e) { err('die', e); }
