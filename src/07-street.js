@@ -45,11 +45,12 @@
   DL.whole = (S, p, k) => Math.round(DL.P[k].whole * col(S) * (p.sups[k] ? p.sups[k].price : 1));
   DL.street = (S, p, k) => Math.round(DL.P[k].street * col(S) * DL.PRICE[p.price[k]][1]);
   DL.wages = (S, p) => Math.round(Object.keys(DL.CREW).reduce((t, k) => t + DL.CREW[k].wage * p.crew[k], 0) * col(S));
+  DL.net = p => 1 + .1 * Math.max(0, p.turf.length - 1); // every territory feeds the others: word of mouth, more buyers, bigger network
   DL.demand = (S, p, k) => {
     if (p.rank < DL.P[k].rank) return 0;
     const size = p.turf.reduce((t, x) => t + DL.TURF[x.i][1] * (x.rival ? .6 : 1), 0), rep = .5 + p.rep / 100;
     const ltEff = p.crew.lt >= Math.ceil(p.turf.length / 3) - 1 ? 1 : .7;
-    return Math.round(DL.P[k].demand * size * rep * DL.PRICE[p.price[k]][2] * ltEff * DL.boost(p.rank));
+    return Math.round(DL.P[k].demand * size * rep * DL.PRICE[p.price[k]][2] * ltEff * DL.boost(p.rank) * DL.net(p));
   };
   // money: spend dirty cash first, then clean
   const spend = (S, p, amt) => { if (p.dirty + S.cash < amt) return false; const d = Math.min(p.dirty, amt); p.dirty -= d; S.cash -= amt - d; return true; };
