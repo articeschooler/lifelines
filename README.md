@@ -1,4 +1,4 @@
-# Lifelines II
+# LifeLines
 
 A life simulator game: live one year at a time, from birth to death.
 

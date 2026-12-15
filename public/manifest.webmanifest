@@ -1,6 +1,6 @@
 {
-  "name": "Lifelines II",
-  "short_name": "Lifelines",
+  "name": "LifeLines",
+  "short_name": "LifeLines",
   "description": "Live a whole life one year at a time.",
   "start_url": "/",
   "display": "standalone",

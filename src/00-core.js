@@ -1,4 +1,4 @@
-/* ===== Lifelines II · core: helpers, state plumbing, action registry ===== */
+/* ===== LifeLines · core: helpers, state plumbing, action registry ===== */
 var L = { v: 2, A: {}, hooks: {} };
 (function () {
   const U = L.U = {};

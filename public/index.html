@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Lifelines II</title>
-<meta name="theme-color" content="#0a0a0f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lifelines"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>LifeLines</title>
+<meta name="theme-color" content="#0a0a0f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LifeLines"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <meta name="claude:search" content="A life simulator game where you live a character one year at a time, from birth to death. Make choices in random events, build careers, relationships, businesses or a criminal empire, travel the world, chase a bucket list and earn ribbons for how each life is remembered. Similar to text-based life sim games, with a dark night-journal look.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>/* Lifelines II — "night journal". Warm white serif headings on near-black ink, violet as the single strong accent, each life stat with its own color.
+<style>/* LifeLines — "night journal". Warm white serif headings on near-black ink, violet as the single strong accent, each life stat with its own color.
    Game screen: a HUD on top (identity, balance, five stat rings), a timeline of the life in the middle (one node per age), a floating dock at the bottom (four sections + an Age up pill). */
 :root{--bg:#0a0a0f;--ink:#0f0f16;--panel:#15151e;--raise:#1d1d29;--line:#282836;--line2:#363648;--fg:#f5f1ea;--mute:#9b98a9;--accent:#8f6bff;--accent2:#c4b3ff;--warm:#ffb27a;--good:#5ee6a0;--bad:#ff7a85;--warn:#ffc857;--gold:#f5d06a;--disp:"Fraunces",Georgia,"Times New Roman",serif;--body:"Figtree","Segoe UI",system-ui,sans-serif;--r:20px;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -62,7 +62,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 /* menu */
 .menu{min-height:100%;display:grid;place-items:center;padding-block:32px;background:radial-gradient(600px 420px at 50% 18%,rgba(143,107,255,.16),transparent 70%)}.menu-in{width:100%;max-width:400px;text-align:center}
 .menu-art{width:128px;height:128px;margin:0 auto 22px;border-radius:38%;overflow:hidden;background:linear-gradient(160deg,#352a66,#16141f);box-shadow:0 0 0 1px var(--line2),0 24px 60px rgba(143,107,255,.28);transform:rotate(-4deg)}.menu-art svg{width:100%;height:100%;transform:rotate(4deg) scale(1.06)}
-.menu h1{font-size:54px;letter-spacing:-.035em;font-weight:700}.menu h1 em,.brand em{font-style:italic;color:var(--warm);font-weight:600;margin-left:.15em}
+.menu h1{font-size:54px;letter-spacing:-.035em;font-weight:700}.menu h1 em,.brand em{font-style:normal;color:var(--warm);font-weight:inherit;margin-left:0}
 .tag{color:var(--mute);margin:8px 0 28px;font-style:italic;font-family:var(--disp);font-size:16px}.menu-btns{display:flex;flex-direction:column;gap:10px}
 .btn.big{flex-direction:column;gap:2px;padding:15px;border-radius:20px}.btn.big b{font-family:var(--disp);font-size:18px}.btn.big small{font-weight:400;opacity:.75;font-size:12.5px}
 .menu-meta{color:var(--mute);font-size:12.5px;margin-top:22px}.menu-meta.warn{color:var(--warn)}
@@ -321,7 +321,7 @@ input,select,textarea,.inp,.xcode{font-size:16px!important}
 </style>
 </head><body><div id="app"></div><div id="sheet" hidden></div><div id="modal" hidden></div><div id="toasts" aria-live="polite"></div>
 <script>
-/* ===== Lifelines II · core: helpers, state plumbing, action registry ===== */
+/* ===== LifeLines · core: helpers, state plumbing, action registry ===== */
 var L = { v: 2, A: {}, hooks: {} };
 (function () {
   const U = L.U = {};
@@ -3072,7 +3072,7 @@ var L = { v: 2, A: {}, hooks: {} };
   SV.importCode = async code => {
     code = String(code || '').replace(/\s+/g, ''); let raw;
     if (code.startsWith('LL2Z.')) { if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot open compressed codes.'); raw = await pipe(unb64(code.slice(5)), DecompressionStream); }
-    else if (code.startsWith('LL2.')) raw = unb64(code.slice(4)); else throw new Error('That is not a Lifelines save code.');
+    else if (code.startsWith('LL2.')) raw = unb64(code.slice(4)); else throw new Error('That is not a LifeLines save code.');
     const pack = JSON.parse(new TextDecoder().decode(raw)); if (!pack || (!pack.auto && !pack.manual && !pack.meta)) throw new Error('That code has no save in it.');
     ['auto', 'manual', 'meta'].forEach(k => { if (pack[k]) set('lifelines2-' + k, pack[k]); });
     return !!SV.read();
@@ -3950,7 +3950,7 @@ var L = { v: 2, A: {}, hooks: {} };
     let life = '';
     if (sv) { let net = 0; try { net = F.net(sv); } catch (e) {} life = '<button class="life-c' + (sv.alive ? '' : ' gone') + '" data-ui="continue"><span class="life-av">' + A.render(sv.look, sv.age, { view: '22 8 156 184', mood: sv.alive ? '' : 'sad' }) + '</span><span class="life-t"><small>' + (sv.alive ? 'Continue your life' : 'Your last life') + '</small><b>' + h(sv.id.first + ' ' + sv.id.last) + '</b><span>' + (sv.alive ? 'Age ' + sv.age + ' · ' + h(sv.id.city) : 'Died at ' + sv.age) + ' · ' + U.short(net) + '</span></span>' + icon('arrow') + '</button>'; }
     const tile = (ui, a, ic, t, sub, cls) => '<button class="m-tile ' + (cls || '') + '" data-ui="' + ui + '"' + (a ? ' data-a="' + a + '"' : '') + '><i>' + icon(ic) + '</i><b>' + t + '</b><small>' + sub + '</small></button>';
-    return '<main class="menu"><div class="menu-in"><div class="menu-top"><div class="menu-sun"></div><h1>Lifelines <em>II</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p></div>' + life +
+    return '<main class="menu"><div class="menu-in"><div class="menu-top"><div class="menu-sun"></div><h1>Life<em>Lines</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p></div>' + life +
       '<div class="m-grid">' + tile('new', '', 'plus', 'New life', 'Start from birth', sv ? '' : 'hot') + tile('screen', 'challenges', 'trophy', 'Challenges', Object.keys(m.challenges || {}).length + ' of ' + L.legend.CHALLENGES.length + ' beaten') + tile('screen', 'hall', 'story', 'Hall of lives', Object.keys(m.ribbons || {}).length + ' of ' + L.legend.RIBBONS.length + ' ribbons') + tile('screen', 'transfer', 'arrow', 'Transfer save', 'Move to another device') + '</div>' +
       (m.lives ? '<div class="m-stats"><div><b>' + m.lives + '</b><span>' + (m.lives === 1 ? 'life' : 'lives') + ' lived</span></div><div><b>' + (m.oldest || 0) + '</b><span>oldest age</span></div><div><b>' + U.short(m.richest || 0) + '</b><span>richest</span></div><div><b>' + got + '/' + G.ACH.length + '</b><span>achievements</span></div></div>' : '') +
       (sv ? '<button class="btn ghost" data-ui="wipe" data-confirm="1">Delete saved life</button>' : '') + (L.save.ok ? '' : '<p class="menu-meta warn">This browser is blocking saves. Your life will not survive a refresh.</p>') + '</div></main>';
@@ -4035,7 +4035,7 @@ var L = { v: 2, A: {}, hooks: {} };
     const nb = (sheetName, ic, label, tint) => '<button class="dk" style="--t:' + tint + '" data-ui="open" data-a="' + sheetName + '"><i>' + icon(ic) + '</i><span>' + label + '</span></button>';
     const stage = S.age < 5 ? 'baby' : S.age < 13 ? 'child' : S.age < 18 ? 'teen' : S.age < 30 ? 'young' : S.age < 60 ? 'adult' : 'elder', STG = { baby: 'Baby', child: 'Childhood', teen: 'Teen years', young: 'Young adult', adult: 'Adulthood', elder: 'Golden years' };
     return '<main class="game" data-stage="' + stage + '">' +
-      '<header class="hud"><div class="hud-bar"><button class="ibtn" data-ui="open" data-a="story" aria-label="Menu and life story">' + icon('menu') + '</button><span class="brand">Lifelines<em>II</em></span><span class="hud-when">' + STG[stage] + ' · ' + S.year + (S.gen > 1 ? ' · Gen ' + S.gen : '') + '</span></div>' +
+      '<header class="hud"><div class="hud-bar"><button class="ibtn" data-ui="open" data-a="story" aria-label="Menu and life story">' + icon('menu') + '</button><span class="brand">Life<em>Lines</em></span><span class="hud-when">' + STG[stage] + ' · ' + S.year + (S.gen > 1 ? ' · Gen ' + S.gen : '') + '</span></div>' +
       '<div class="hud-id">' + UI.me(S, 'who-av') + '<div class="who-id"><b>' + h(S.id.first + ' ' + S.id.last) + '</b><span>Age ' + S.age + ' · ' + h(G.occupation(S)) + '</span></div><button class="who-bal" data-ui="open" data-a="money" aria-label="Finances"><b class="' + (S.cash < 0 ? 'neg' : '') + '">' + U.money(S.cash) + '</b><span>' + (d && d.cash ? '<i class="' + (d.cash > 0 ? 'up' : 'down') + '">' + (d.cash > 0 ? '+' : '−') + U.short(Math.abs(d.cash)) + ' this year</i>' : 'Balance') + '</span></button></div>' +
       '<div class="rings">' + ring('Happy', 'happy', 'fun', '#ffc857') + ring('Health', 'health', 'heart', '#ff7a8a') + ring('Smarts', 'smarts', 'bulb', '#6cb6ff') + ring('Looks', 'looks', 'eye', '#d29bff') + ring('Fitness', 'fit', 'dumbbell', '#7ee08f') + '</div></header>' +
       '<section class="log" id="log" tabindex="0" aria-label="Life story">' + log + banners.join('') + '</section>' +

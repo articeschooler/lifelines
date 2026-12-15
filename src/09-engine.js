@@ -161,7 +161,7 @@
   SV.importCode = async code => {
     code = String(code || '').replace(/\s+/g, ''); let raw;
     if (code.startsWith('LL2Z.')) { if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot open compressed codes.'); raw = await pipe(unb64(code.slice(5)), DecompressionStream); }
-    else if (code.startsWith('LL2.')) raw = unb64(code.slice(4)); else throw new Error('That is not a Lifelines save code.');
+    else if (code.startsWith('LL2.')) raw = unb64(code.slice(4)); else throw new Error('That is not a LifeLines save code.');
     const pack = JSON.parse(new TextDecoder().decode(raw)); if (!pack || (!pack.auto && !pack.manual && !pack.meta)) throw new Error('That code has no save in it.');
     ['auto', 'manual', 'meta'].forEach(k => { if (pack[k]) set('lifelines2-' + k, pack[k]); });
     return !!SV.read();
