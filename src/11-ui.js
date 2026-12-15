@@ -27,7 +27,7 @@
   UI.empty = t => '<p class="empty">' + t + '</p>';
   UI.pill = (t, tone) => '<span class="pill ' + (tone || '') + '">' + t + '</span>';
   UI.face = (p, cls) => '<span class="face ' + (cls || '') + (p.alive === false ? ' gone' : '') + '">' + A.render(p.look, p.age, { view: '22 8 156 184', shirt: SHIRTS[hash(p.id || p.first) % SHIRTS.length] }) + '</span>';
-  UI.me = (S, cls, o) => '<span class="face ' + (cls || '') + '">' + A.render(S.look, S.age, Object.assign({ view: '22 8 156 184', mood: S.st.happy < 28 ? 'sad' : S.st.happy > 82 ? 'glad' : '' }, o || {})) + '</span>';
+  UI.me = (S, cls, o) => '<span class="face ' + (cls || '') + '">' + A.render(S.look, S.age, Object.assign({ view: '22 8 156 184', shirt: S.look && S.look.top != null ? A.tops[S.look.top] : undefined, bg: S.look && S.look.bd != null ? A.backdrops[S.look.bd] : undefined, mood: S.st.happy < 28 ? 'sad' : S.st.happy > 82 ? 'glad' : '' }, o || {})) + '</span>';
   UI.amt = s => { const m = String(s == null ? '' : s).trim().replace(/[$,\s]/g, '').match(/^(\d*\.?\d+)([kmb])?$/i); return m ? Math.round(parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[(m[2] || '').toLowerCase()] || 1)) : 0; };
   UI.spark = vals => {
     if (vals.length < 2) return UI.empty('A few more years and a chart will appear here.');
@@ -101,14 +101,15 @@
   }
 
   /* ---------- creator ---------- */
-  const CATS = { skin: ['Skin', 'c'], face: ['Face'], eyes: ['Eyes'], eyeColor: ['Eye color', 'c'], brows: ['Brows'], nose: ['Nose'], mouth: ['Mouth'], hair: ['Hair'], hairColor: ['Hair color', 'c'], beard: ['Beard'], stache: ['Mustache'], glasses: ['Glasses'], piercing: ['Piercings'], freckles: ['Freckles'], scar: ['Scars'], tattoo: ['Tattoos'] };
+  const CATS = { bd: ['Backdrop', 'c'], top: ['Outfit', 'c'], skin: ['Skin', 'c'], face: ['Face'], eyes: ['Eyes'], eyeColor: ['Eye color', 'c'], brows: ['Brows'], nose: ['Nose'], mouth: ['Mouth'], hair: ['Hair'], hairColor: ['Hair color', 'c'], beard: ['Beard'], stache: ['Mustache'], glasses: ['Glasses'], piercing: ['Piercings'], freckles: ['Freckles'], scar: ['Scars'], tattoo: ['Tattoos'] };
   const CHECK = '<svg viewBox="0 0 24 24" class="ck" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   const newCfg = () => { const id = G.identity(); return { id, look: A.random(id.gender), traits: L.legend.randomTraits() }; };
   /* creator, step one: a live preview of the person plus every choice that shapes their start */
   const BG_ICON = { poor: 1, working: 2, middle: 3, upper: 4, rich: 5 };
+  const frameHTML = (look, cls) => '<div class="pf ' + (cls || '') + '"><div class="pf-mat"><div class="pf-art">' + A.render(look, 25, { view: '22 8 156 184', bg: A.backdrops[look.bd || 0], shirt: A.tops[look.top || 0] }) + '</div></div></div>';
   function heroHTML(c, id, look) {
     const tr = (c.traits || []).map(t => L.legend.TRAITS[t] && L.legend.TRAITS[t].name).filter(Boolean), bg = D.backgrounds.find(b => b.id === id.bg);
-    return '<div class="hero"><div class="hero-sky"></div><div class="hero-av">' + A.render(look, 25, { view: '22 8 156 184' }) + '</div><div class="hero-txt"><b id="cname">' + h((id.first || 'Your') + ' ' + (id.last || 'Name')) + '</b><span>Born ' + MONTHS[(id.month || 1) - 1] + ' ' + id.day + ', ' + id.by + '</span><span>' + h(id.city + ', ' + id.country) + '</span><div class="hero-tags">' + (bg ? '<i>' + h(bg.name) + '</i>' : '') + tr.map(t => '<i class="t">' + h(t) + '</i>').join('') + '</div></div></div>';
+    return '<div class="gallery"><div class="g-light"></div>' + frameHTML(look) + '<div class="plate"><b id="cname">' + h((id.first || 'Your') + ' ' + (id.last || 'Name')) + '</b><span>Born ' + MONTHS[(id.month || 1) - 1] + ' ' + id.day + ', ' + id.by + ' · ' + h(id.city + ', ' + id.country) + '</span></div><div class="hero-tags">' + (bg ? '<i>' + h(bg.name) + '</i>' : '') + tr.map(t => '<i class="t">' + h(t) + '</i>').join('') + '</div></div>';
   }
   function step1HTML(c, id, look, chal) {
     const f = (k, label, ph) => '<label class="fld"><span>' + label + '</span><input class="inp" data-bind="' + k + '" value="' + h(id[k] || '') + '" maxlength="20" placeholder="' + ph + '" autocomplete="off"></label>';
@@ -126,19 +127,19 @@
     if (!step1) {
       const row = k => {
         const cat = CATS[k]; let opts;
-        if (cat[1]) { const list = k === 'skin' ? A.skin : k === 'eyeColor' ? A.eyeColors : A.hairColors; opts = list.map((col, i) => '<button class="sw' + (k === 'eyeColor' ? ' eye' : '') + (look[k] === i ? ' on' : '') + '" style="--c:' + col + '" data-ui="look" data-a="' + k + '" data-b="' + i + '" aria-label="' + cat[0] + ' ' + (i + 1) + '" aria-pressed="' + (look[k] === i) + '">' + CHECK + '</button>').join(''); }
+        if (cat[1]) { const list = k === 'skin' ? A.skin : k === 'eyeColor' ? A.eyeColors : k === 'bd' ? A.backdrops : k === 'top' ? A.tops : A.hairColors; opts = list.map((col, i) => '<button class="sw' + (k === 'eyeColor' ? ' eye' : '') + (look[k] === i ? ' on' : '') + '" style="--c:' + col + '" data-ui="look" data-a="' + k + '" data-b="' + i + '" aria-label="' + cat[0] + ' ' + (i + 1) + '" aria-pressed="' + (look[k] === i) + '">' + CHECK + '</button>').join(''); }
         else opts = A.lists[k].map((nm, i) => '<button class="thumb' + (look[k] === i ? ' on' : '') + '" data-ui="look" data-a="' + k + '" data-b="' + i + '" aria-label="' + h(cat[0] + ': ' + nm) + '" aria-pressed="' + (look[k] === i) + '"><span class="t-art">' + A.render(Object.assign({}, look, { [k]: i }), 25, { view: A.crops[k], shirt: '#3b3550' }) + '</span><span class="t-n">' + h(nm) + '</span>' + (look[k] === i ? '<i class="t-ok">' + CHECK + '</i>' : '') + '</button>').join('');
         return '<div class="c-row"><div class="c-lab"><span>' + cat[0] + '</span>' + (cat[1] ? '' : '<em>' + h(A.lists[k][look[k]] || '') + '</em>') + '</div><div class="opts" data-k="' + k + '">' + opts + '</div></div>';
       };
       const sec = (t, keys) => '<section class="c-sec"><h3>' + t + '</h3>' + keys.map(row).join('') + '</section>';
-      body = sec('Face', ['skin', 'face', 'eyes', 'eyeColor', 'brows', 'nose', 'mouth']) + sec('Hair', ['hair', 'hairColor']) + sec('Facial hair', ['beard', 'stache']) + sec('Accessories', ['glasses', 'piercing']) +
+      body = sec('Portrait', ['bd', 'top']) + sec('Face', ['skin', 'face', 'eyes', 'eyeColor', 'brows', 'nose', 'mouth']) + sec('Hair', ['hair', 'hairColor']) + sec('Facial hair', ['beard', 'stache']) + sec('Accessories', ['glasses', 'piercing']) +
         '<section class="c-sec"><button class="c-more" data-ui="more" aria-expanded="' + UI.more + '"><b>More details</b><span>Freckles, scars, tattoos ' + (UI.more ? '−' : '+') + '</span></button>' + (UI.more ? ['freckles', 'scar', 'tattoo'].map(row).join('') : '') + '</section>';
     } else {
       body = step1HTML(c, id, look, chal);
     }
     return '<main class="create"><div class="c-shell"><header class="c-top"><button class="ibtn" data-ui="' + (step1 ? 'menu' : 'step') + '"' + (step1 ? '' : ' data-a="id"') + ' aria-label="Back">' + icon('back') + '</button><div class="c-title"><small>' + (chal ? 'Challenge · ' + h(chal.name) : 'New life') + '</small><h1>' + (step1 ? 'Who are you?' : 'How do you look?') + '</h1></div>' + (step1 && !chal ? '<button class="btn sm quick" data-ui="quick">' + icon('dice') + 'Surprise me</button>' : '') + '</header>' +
       '<div class="c-steps"><button class="c-st' + (step1 ? ' on' : ' done') + '" data-ui="step" data-a="id"><i></i>Name and details</button><button class="c-st' + (step1 ? '' : ' on') + '" data-ui="step" data-a="look"><i></i>Appearance</button></div>' +
-      (step1 ? heroHTML(c, id, look) : '<div class="c-stage"><div class="c-spot"></div><div class="portrait" id="cport">' + A.render(look, 25, {}) + '</div><div class="c-name"><b id="cname">' + h((id.first || 'Your') + ' ' + (id.last || 'Name')) + '</b><span>' + h(id.city + ', ' + id.country) + '</span></div></div>') + body + '</div>' +
+      (step1 ? heroHTML(c, id, look) : '<div class="c-stage"><div class="c-spot"></div>' + frameHTML(look, 'sm') + '<div class="c-name"><b id="cname">' + h((id.first || 'Your') + ' ' + (id.last || 'Name')) + '</b><span>' + h(id.city + ', ' + id.country) + '</span></div></div>') + body + '</div>' +
       '<div class="c-dock"><button class="cbtn rand" data-ui="' + (step1 ? 'randall' : 'randlook') + '" aria-label="Randomize">' + icon('dice') + '<span>Randomize</span></button><button class="cbtn next" data-ui="' + (step1 ? 'step' : 'begin') + '"' + (step1 ? ' data-a="look"' : '') + '>' + (step1 ? 'Next: appearance' : 'Begin life') + icon('arrow') + '</button></div></main>';
   }
 
