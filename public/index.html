@@ -537,7 +537,11 @@ var L = { v: 2, A: {}, hooks: {} };
 
   /* ---------- business ---------- */
   const B = (id, name, cost, rev, margin, emp, vol) => ({ id, name, cost, rev, margin, emp, vol: vol || .16 });
-  D.biz = [B('online', 'Online store', 22000, 95000, .22, 1, .25), B('foodtruck', 'Food truck', 48000, 150000, .18, 2), B('barber', 'Barbershop', 72000, 200000, .2, 3), B('cafe', 'Coffee shop', 135000, 400000, .14, 6), B('tech', 'Tech startup', 210000, 520000, .24, 6, .45), B('gym', 'Fitness gym', 290000, 640000, .2, 8), B('restaurant', 'Restaurant', 390000, 980000, .12, 16), B('club', 'Nightclub', 820000, 2300000, .17, 20, .22), B('dealer', 'Car dealership', 1150000, 4600000, .08, 14)];
+  D.biz = [B('lawn', 'Landscaping company', 15000, 70000, .25, 2), B('online', 'Online store', 22000, 95000, .22, 1, .25), B('foodtruck', 'Food truck', 48000, 150000, .21, 2), B('carwash', 'Car wash', 60000, 170000, .24, 4), B('barber', 'Barbershop', 72000, 200000, .2, 3), B('bakery', 'Bakery', 95000, 260000, .19, 5), B('salon', 'Hair and nail salon', 110000, 300000, .2, 6),
+    B('cafe', 'Coffee shop', 135000, 400000, .18, 6), B('boutique', 'Clothing brand', 180000, 480000, .22, 5, .35), B('tech', 'Tech startup', 210000, 520000, .24, 6, .45), B('gym', 'Fitness gym', 290000, 640000, .23, 8), B('restaurant', 'Restaurant', 390000, 980000, .16, 16), B('bar', 'Sports bar', 450000, 1100000, .18, 12), B('realty', 'Real estate agency', 600000, 1600000, .25, 10, .3), B('club', 'Nightclub', 820000, 2300000, .17, 20, .22), B('dealer', 'Car dealership', 1150000, 4600000, .1, 14),
+    B('construction', 'Construction company', 2500000, 8000000, .15, 60), B('software', 'Software company', 4000000, 12000000, .32, 40, .4), B('hotel', 'Hotel', 6000000, 14000000, .2, 80), B('grocery', 'Supermarket chain', 9000000, 38000000, .07, 120), B('studio', 'Movie studio', 25000000, 60000000, .22, 100, .55), B('pharma', 'Pharmaceutical company', 30000000, 70000000, .27, 150, .45),
+    B('social', 'Social media platform', 40000000, 90000000, .33, 120, .6), B('oil', 'Oil company', 90000000, 320000000, .18, 400), B('airline', 'Airline', 120000000, 420000000, .1, 900), B('bank', 'Private bank', 150000000, 300000000, .29, 300, .3)];
+  D.bizSize = t => t.cost < 150000 ? 'small' : t.cost < 2000000 ? 'mid' : 'big';
 
   /* ---------- crime ---------- */
   const K = (id, name, min, succ, det, lo, hi, sev, stat, o) => Object.assign({ id, name, min, succ, det, earn: [lo, hi], sev, stat }, o || {});
@@ -1451,10 +1455,10 @@ var L = { v: 2, A: {}, hooks: {} };
   /* ================= BUSINESS ================= */
   const B = L.biz = {};
   B.type = id => D.biz.find(t => t.id === id);
-  B.tier = S => { const v = U.sum(S.biz.map(b => b.value)); return !S.biz.length ? 'No business yet' : v < 250000 ? 'Small business owner' : v < 2e6 ? 'Entrepreneur' : v < 2e7 ? 'Business magnate' : 'Tycoon'; };
+  B.tier = S => { const v = U.sum(S.biz.map(b => b.value)); return !S.biz.length ? 'No business yet' : v < 250000 ? 'Small business owner' : v < 2e6 ? 'Entrepreneur' : v < 2e7 ? 'Business magnate' : v < 5e8 ? 'Tycoon' : v < 5e9 ? 'Mogul' : 'Titan of industry'; };
   const mine = (S, uid) => S.biz.find(b => b.uid === uid);
   L.def('biz.start', (S, type, name, mode) => {
-    const t = B.type(type); if (!t) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18.'); if (S.prison) return L.no('Not from prison.'); if (S.biz.length >= 4) return L.no('Four businesses is my limit.');
+    const t = B.type(type); if (!t) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18.'); if (S.prison) return L.no('Not from prison.'); if (S.biz.length >= 6) return L.no('Six companies is all one person can run.');
     const cost = Math.round(t.cost * L.col(S)); let down = cost, loan = 0;
     if (mode === 'loan') { if (!F.can(S, 'business')) return L.no('My credit score (' + S.credit + ') is too low. Banks want ' + F.MIN.business + '.'); down = Math.round(cost * F.down(S, 'business')); loan = cost - down; const cap = F.bizCap(S); if (loan > cap) return L.no('With my credit and income the bank will lend ' + U.money(cap) + ' for a business. This one needs ' + U.money(loan) + '.'); }
     if (S.cash < down) return L.no('I need ' + U.money(down) + ' to launch this.');
@@ -1464,12 +1468,13 @@ var L = { v: 2, A: {}, hooks: {} };
     S.flags.founder = 1; L.mark(S, 'I opened ' + name + '. Before it can make real money I need a researched product and a reliable supplier.', 'good'); return L.note('Open for business! Research a product and find a supplier next.', 'good');
   });
   L.def('biz.hire', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); b.emp++; return L.note(b.name + ' now has ' + b.emp + ' staff.'); });
+  L.def('biz.staff', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); const need = B.type(b.type).emp * b.locs; if (b.emp >= need) return L.no('It is fully staffed.'); const n = need - b.emp; b.emp = need; return L.ok(S, 'I hired ' + U.plural(n, 'new employee') + ' at ' + b.name + '. It is fully staffed.', ''); });
   L.def('biz.cut', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (b.emp <= 1) return L.no('I cannot run it alone.'); b.emp--; b.rep = U.clamp(b.rep - 1); return L.note(b.name + ' now has ' + b.emp + ' staff.'); });
   L.def('biz.market', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (L.used(S, 'mk' + uid)) return L.no('I already ran a campaign this year.'); const c = Math.round(Math.max(3000, B.type(b.type).rev * .03 * b.locs) * L.col(S)); if (!L.pay(S, c, 'Business')) return L.no('A campaign costs ' + U.money(c) + '.'); L.use(S, 'mk' + uid); b.rep = U.clamp(b.rep + U.int(5, 11)); return L.ok(S, 'I ran a marketing campaign for ' + b.name + '.', ''); });
   /* ---- product research, suppliers and factories ---- */
   B.fix = b => { if (b.res == null) { b.res = 1; b.fac = 0; b.offers = []; b.sup = { name: 'Longtime supplier', cost: 1, qual: 8, rel: .9 }; } return b; };
   B.qual = b => U.clamp(25 + b.res * 13 + (b.sup ? b.sup.qual : 0) + b.fac * 3, 0, 100);
-  B.cap = b => 3 + b.fac * 4;
+  B.cap = b => 3 + b.fac * 4; B.FACMAX = 12; B.LOCMAX = 50;
   B.resCost = (S, b) => Math.round(B.type(b.type).cost * L.col(S) * .22 * (b.res + 1));
   B.resChance = (S, b) => Math.round(U.clamp(.6 + (S.st.smarts - 50) / 140 - b.res * .07, .2, .9) * 100);
   B.scoutCost = (S, b) => Math.round(Math.max(1500, B.type(b.type).cost * .05) * L.col(S));
@@ -1480,11 +1485,11 @@ var L = { v: 2, A: {}, hooks: {} };
     b.offers = [0, 1, 2].map(() => { const g = U.gauss((skill - 50) / 25, 1); return { name: U.pick(NM) + ' ' + U.pick(KD), cost: Math.round(U.clamp(U.gauss(1, .14) - g * .03, .72, 1.35) * 100) / 100, qual: Math.round(U.clamp(U.gauss(8, 7) + g * 3, -6, 24)), rel: Math.round(U.clamp(U.gauss(.85, .08) + g * .02, .55, .99) * 100) / 100 }; });
     return L.ok(S, 'I met with suppliers for ' + b.name + ' and came back with three offers.', ''); });
   L.def('biz.supplier', (S, uid, i) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); const o = b.offers && b.offers[i]; if (!o) return L.no('That offer is gone.'); b.sup = o; b.offers = []; return L.ok(S, b.name + ' now buys from ' + o.name + '.', ''); });
-  L.def('biz.factory', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); B.fix(b); if (b.fac >= 5) return L.no('Five factories is the most this company can use.'); if (b.res < 1) return L.no('I need a researched product before building a factory.'); const c = B.facCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A factory costs ' + U.money(c) + '.'); b.fac++; b.spent += c; L.mark(S, 'I bought factory number ' + b.fac + ' for ' + b.name + '.', 'good'); return L.note('Factory bought. Production capacity is now ' + B.cap(b) + ' locations.', 'good'); });
+  L.def('biz.factory', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); B.fix(b); if (b.fac >= B.FACMAX) return L.no(B.FACMAX + ' factories is the most this company can use.'); if (b.res < 1) return L.no('I need a researched product before building a factory.'); const c = B.facCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A factory costs ' + U.money(c) + '.'); b.fac++; b.spent += c; L.mark(S, 'I bought factory number ' + b.fac + ' for ' + b.name + '.', 'good'); return L.note('Factory bought. Production capacity is now ' + B.cap(b) + ' locations.', 'good'); });
   /* owner pay: take every dollar of profit, or set a yearly salary and leave the rest in the company bank to reinvest */
   L.def('biz.pay', (S, uid, amt) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (amt === 'all' || amt == null) { b.draw = null; return L.note('I will take all the profit from ' + b.name + ' each year.'); } amt = Math.round(+amt || 0); if (amt < 0) return L.no('Enter a yearly amount.'); b.draw = amt; return L.note('I will pay myself ' + U.money(amt) + ' a year from ' + b.name + '. The rest stays in the company.'); });
   B.expandCost = (S, b) => Math.round(B.type(b.type).cost * L.col(S) * (.8 + b.locs * .25));
-  L.def('biz.expand', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (b.locs >= 20) return L.no('It is as big as it gets.'); if (b.profit <= 0) return L.no('It needs a profitable year first.'); const c = B.expandCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A new location costs ' + U.money(c) + '.'); b.locs++; b.emp += Math.round(B.type(b.type).emp * .6); b.spent += c; return L.ok(S, 'I opened location number ' + b.locs + ' of ' + b.name + '.'); });
+  L.def('biz.expand', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (b.locs >= B.LOCMAX) return L.no('It is as big as it gets.'); if (b.profit <= 0) return L.no('It needs a profitable year first.'); const c = B.expandCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A new location costs ' + U.money(c) + '.'); b.locs++; b.emp += Math.round(B.type(b.type).emp * .6); b.spent += c; return L.ok(S, 'I opened location number ' + b.locs + ' of ' + b.name + '.'); });
   L.def('biz.sell', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); const v = Math.round(b.value * (1 - (S.bizEq || 0))); S.cash += v + (b.bank || 0); S.yr.tax += Math.max(0, v - b.spent) * .5; S.biz = S.biz.filter(x => x !== b); if (!S.biz.length) S.bizEq = 0; L.mark(S, 'I sold ' + b.name + ' for ' + U.short(v) + '.', 'good'); return L.note('Sold.', 'good'); });
   L.def('biz.pitch', S => { if (!S.biz.length) return L.no('I need a business first.'); if ((S.bizEq || 0) >= .5) return L.no('I have sold as much of the company as I can.'); if (L.used(S, 'pitch')) return L.no('I already pitched investors this year.'); L.use(S, 'pitch'); const v = U.sum(S.biz.map(b => b.value)); if (!U.chance(U.clamp(.3 + S.st.charm / 200 + (U.sum(S.biz.map(b => b.profit)) > 0 ? .2 : -.1), .1, .9))) return L.ok(S, 'I pitched a room of investors. They passed.', 'bad'); const amt = Math.round(v * .25); S.cash += amt; S.bizEq = (S.bizEq || 0) + .1; S.bizRaised = (S.bizRaised || 0) + amt; return L.ok(S, 'Investors put in ' + U.short(amt) + ' for 10% of my companies.'); });
   L.def('biz.buyback', S => { if (!(S.bizEq > 0)) return L.no('I have no investors to buy out.'); const c = Math.round(U.sum(S.biz.map(b => b.value)) * S.bizEq * 1.2); if (!L.pay(S, c, 'Business')) return L.no('Buying them out costs ' + U.money(c) + '.'); S.bizEq = 0; return L.ok(S, 'I bought out my investors. The company is all mine again.'); });
@@ -1496,11 +1501,11 @@ var L = { v: 2, A: {}, hooks: {} };
       let supply = 1, note = '';
       if (!b.sup) { supply = .45; note = 'no supplier'; } else if (b.fac === 0 && !U.chance(b.sup.rel)) { supply = .6; note = 'supplier fell through'; L.say(S, b.sup.name + ' missed deliveries to ' + b.name + ' this year.', 'bad'); }
       const over = b.locs > cap ? cap / b.locs : 1;
-      b.rev = Math.round(t.rev * w * Math.pow(b.locs, .85) * (.45 + b.rep / 160) * staff * mgmt * (.45 + q / 80) * supply * over * Math.max(.3, U.gauss(1, t.vol)));
-      const margin = t.margin * .55 + (b.sup ? (1 - b.sup.cost) * .35 : -.04) + Math.min(.3, b.fac * .06) + b.res * .012 - Math.min(.3, b.locs * .012), upkeep = b.fac * t.rev * w * .05;
+      b.rev = Math.round(t.rev * w * Math.pow(b.locs, .95) * (.45 + b.rep / 160) * staff * mgmt * (.45 + q / 80) * supply * over * Math.max(.3, U.gauss(1, t.vol)));
+      const margin = t.margin * .55 + (b.sup ? (1 - b.sup.cost) * .35 : -.04) + Math.min(.3, b.fac * .06) + b.res * .012 + Math.min(.1, Math.log10(b.locs) * .07) + (D.bizSize(t) === 'big' ? .04 : 0), upkeep = b.fac * t.rev * w * .05;
       b.profit = Math.round(b.rev * margin - upkeep - Math.max(0, b.emp - need) * 28000 * w - (b.yrs === 1 ? t.cost * L.col(S) * .1 : 0));
       b.rep = U.clamp(b.rep + U.gauss(1.5, 4) + (staff < .8 ? -3 : 0) + (q >= 70 ? 2 : q < 35 ? -2 : 0));
-      b.value = Math.max(Math.round(b.spent * .35), Math.round(b.profit * 6 + b.rev * .3 + b.fac * B.type(b.type).cost * L.col(S) * .8));
+      b.value = Math.max(Math.round(b.spent * .35), Math.round(b.profit * (D.bizSize(t) === 'big' ? 10 : 7) + b.rev * .3 + b.fac * B.type(b.type).cost * L.col(S) * .8));
       const mineShare = Math.round(b.profit * (b.profit > 0 ? 1 - (S.bizEq || 0) : 1)); b.red = b.profit < 0 ? b.red + 1 : 0;
       if (b.draw == null) { total += mineShare + (b.bank || 0); b.bank = 0; b.paid = null; }
       else {
@@ -3884,6 +3889,108 @@ var L = { v: 2, A: {}, hooks: {} };
     return L.ok(S, 'I played ' + U.plural(b.played, 'hand') + ' of blackjack and ' + (n > 0 ? 'walked away up ' + U.money(n) : n < 0 ? 'walked away down ' + U.money(-n) : 'broke even') + '.', n > 0 ? 'good' : n < 0 ? 'bad' : '');
   });
 })();
+/* ===== nightlife: the bar, and secretly seeing more than one person at a time ===== */
+(function () {
+  const U = L.U, P = L.people, lib = L.events.lib, Ev = o => { lib[o.id] = o; }, W = (...o) => o;
+  /* ---------- secret partners ---------- */
+  const baseLabel = P.label;
+  P.label = p => p.role === 'side' ? (p.g === 'f' ? 'Secret girlfriend' : p.g === 'm' ? 'Secret boyfriend' : 'Secret partner') : baseLabel(p);
+  if (!P.LOVE.includes('side')) P.LOVE.push('side');
+  P.sides = S => S.people.filter(p => p.alive && p.role === 'side');
+  P.lovers = S => S.people.filter(p => p.alive && ['partner', 'fiance', 'spouse', 'third', 'side'].includes(p.role));
+  const dump = (S, p, msg) => { if (!p || !p.alive) return; if (p.role === 'spouse') P.divorce(S, p, true); else { p.role = 'ex'; if (msg) L.mark(S, msg, 'bad'); } };
+  L.def('rel.secret', (S, id) => {
+    const p = P.find(S, id); if (!p || !p.alive) return L.no('Not found.'); const main = P.partner(S);
+    if (!main) return L.no('I am single. I can just ask them out.'); if (S.age < 18 || p.age < 18) return L.no('We both need to be adults.');
+    if (!['friend', 'ex'].includes(p.role)) return L.no('That is not an option.'); if (L.used(S, 'out' + id)) return L.no('I already made a move this year.');
+    if (P.sides(S).length >= 8) return L.no('I cannot keep track of any more of them.');
+    if (L.used(S, 'secretnew')) return L.no('Starting one secret relationship a year is already pushing my luck.');
+    L.use(S, 'out' + id);
+    const ch = U.clamp(.26 + (p.rel - 40) / 120 + (S.st.looks - 50) / 260 + (S.st.charm - 50) / 260 + (S.fame && S.fame.followers > 1e5 ? .1 : 0), .04, .85);
+    if (!U.chance(ch)) {
+      P.bump(p, -8);
+      if (U.chance(.25)) { P.bump(main, -20); return L.ok(S, p.first + ' turned me down and told ' + main.first + ' I made a pass at them.', 'bad'); }
+      return L.ok(S, p.first + ' turned me down. They know I am seeing someone.', 'bad');
+    }
+    L.use(S, 'secretnew'); p.role = 'side'; p.since = S.age; P.bump(p, 10); S.karma -= 6; L.fx(S, { happy: 5, stress: 5 }); S.flags.cheated = 1;
+    L.mark(S, 'I started secretly seeing ' + P.full(p) + ' behind ' + main.first + '\'s back.', ''); return L.note('It is a secret. For now.', '');
+  });
+  L.def('rel.endSide', (S, id) => { const p = P.find(S, id); if (!p || p.role !== 'side') return L.no('Not my secret partner.'); p.role = 'ex'; P.bump(p, -20); if (U.chance(.15) && P.partner(S)) { P.bump(P.partner(S), -25); return L.ok(S, 'I ended things with ' + p.first + '. They did not take it well and told ' + P.partner(S).first + ' everything.', 'bad'); } return L.ok(S, 'I quietly ended things with ' + p.first + '.', ''); });
+  L.def('rel.official', (S, id) => {
+    const p = P.find(S, id); if (!p || p.role !== 'side') return L.no('Not my secret partner.'); const main = P.partner(S);
+    if (main) dump(S, main, 'I left ' + main.first + ' for ' + p.first + '.');
+    p.role = 'partner'; p.since = S.age; P.bump(p, 15); L.fx(S, { happy: 4, stress: 6 }); return L.ok(S, p.first + ' and I are official now.', '');
+  });
+  // every year the lies get harder to keep straight
+  const baseYear = P.yearly;
+  P.yearly = S => {
+    baseYear(S); if (!S.alive) return; const sides = P.sides(S); if (!sides.length) return;
+    sides.forEach(p => P.bump(p, U.int(-6, 2)));
+    const main = P.partner(S);
+    if (!main) { const top = sides.slice().sort((a, b) => b.rel - a.rel)[0]; top.role = 'partner'; top.since = S.age; L.say(S, top.first + ' is my official partner now. No more sneaking around.'); return; }
+    const n = sides.length, risk = U.clamp(.06 + .09 * n + .025 * n * n - (S.st.charm - 50) / 400 - (S.st.smarts - 50) / 500, .03, .75);
+    if (U.chance(risk)) S.pending.push({ id: 'busted', ctx: { side: U.pick(sides).id, all: n >= 2 && U.chance(.75) } });
+    else { const needy = sides.find(p => p.rel >= 60 && S.age - p.since >= 2 && U.chance(.2)); if (needy) S.pending.push({ id: 'sideUltimatum', ctx: { side: needy.id } }); }
+  };
+  const SP = (S, c) => P.find(S, c.side) || { first: 'someone', role: 'ex' }, MN = S => P.partner(S) || { first: 'your partner' };
+  Ev({ id: 'busted', cat: 'Love', title: 'Busted', dyn: true,
+    text: (S, c) => MN(S).first + ' found the messages between you and ' + SP(S, c).first + '.' + (c.all ? ' Worse, your secret partners found out about each other.' : '') + ' Everyone is waiting to hear what you have to say.',
+    choices: [
+      { label: S => 'Beg ' + MN(S).first + ' for forgiveness', fx: { run: (S, c) => { const m = P.partner(S), sd = SP(S, c); if (c.all) P.sides(S).forEach(p => { if (U.chance(.85)) dump(S, p); }); else dump(S, sd); S.flags.busted = (S.flags.busted || 0) + 1; if (!m) return 'It was too late for apologies.'; P.bump(m, -38); if (m.rel < 28) { dump(S, m, m.first + ' found out I was cheating and left me.'); return m.first + ' did not forgive me. It is over.'; } return m.first + ' is devastated, but gave me one more chance.'; } } },
+      { label: 'Deny everything', fx: { run: (S, c) => { const m = P.partner(S), sd = SP(S, c); if (c.all) P.sides(S).forEach(p => { if (U.chance(.6)) dump(S, p); }); if (m && U.chance(U.clamp(.3 + (S.st.charm - 50) / 120, .08, .6))) { P.bump(m, -10); P.bump(sd, -15); return 'Somehow ' + m.first + ' believed me. ' + sd.first + ' did not appreciate being called a liar.'; } if (sd.role === 'side') dump(S, sd); if (m) dump(S, m, m.first + ' caught me lying about cheating and left.'); S.flags.busted = (S.flags.busted || 0) + 1; return 'The lie fell apart. I lost both of them.'; } } },
+      { label: (S, c) => 'Leave ' + MN(S).first + ' for ' + SP(S, c).first, if: (S, c) => SP(S, c).role === 'side', fx: { run: (S, c) => { const m = P.partner(S), sd = SP(S, c); if (m) dump(S, m, 'I left ' + m.first + ' for ' + sd.first + ' after the affair came out.'); if (c.all) P.sides(S).forEach(p => { if (p !== sd && U.chance(.8)) dump(S, p); }); sd.role = 'partner'; sd.since = S.age; P.bump(sd, 8); return 'I chose ' + sd.first + '. ' + (m ? m.first + ' is gone.' : ''); } } }
+    ] });
+  Ev({ id: 'sideUltimatum', cat: 'Love', title: 'An ultimatum', dyn: true,
+    text: (S, c) => SP(S, c).first + ' is tired of being a secret. "Leave ' + MN(S).first + ', or I am done."',
+    choices: [
+      { label: (S, c) => 'Leave ' + MN(S).first + ' for ' + SP(S, c).first, fx: { run: (S, c) => { const r = L.run(S, 'rel.official', [c.side]); return r.msg; } } },
+      { label: 'End it with them', fx: { run: (S, c) => { const r = L.run(S, 'rel.endSide', [c.side]); return r.msg; } } },
+      { label: 'Keep stringing them along', o: W([.6, 'I made promises I do not plan to keep. They are waiting, for now.', { run: (S, c) => P.bump(SP(S, c), -10) }], [.4, '', { tone: 'bad', run: (S, c) => { const sd = SP(S, c), m = P.partner(S); if (m) { P.bump(m, -40); if (m.rel < 28) dump(S, m, sd.first + ' told ' + m.first + ' about us, and ' + m.first + ' left me.'); } dump(S, sd); return sd.first + ' got tired of waiting and told ' + (m ? m.first : 'everyone') + ' everything.'; } }]) }
+    ] });
+
+  /* ---------- the bar ---------- */
+  L.bar = {};
+  L.bar.age = S => S.id && S.id.country === 'United States' ? 21 : 18;
+  const atBar = (S, key, f) => { if (S.age < L.bar.age(S)) return L.no('I am not old enough to get in.'); if (S.prison) return L.no('Not from prison.'); if (L.used(S, key)) return L.no('Once a year is plenty.'); L.use(S, key); return f(); };
+  L.def('bar.drink', S => atBar(S, 'bardrink', () => {
+    L.pay(S, L.price(S, 45), 'Going out'); L.fx(S, { happy: 4, stress: -6 }); L.stat(S, 'health', -1); S.addict = (S.addict || 0) + .4;
+    if (U.chance(.08) && lib.barFight) { S.pending.push({ id: 'barFight', ctx: {} }); return L.ok(S, 'I had a few drinks at the bar. Then someone spilled theirs on me.', ''); }
+    return L.ok(S, U.pick(['I had a few drinks at the bar and forgot about my week.', 'I closed out the bar with a group of strangers who felt like old friends.', 'The bartender knows my order now.']), '');
+  }));
+  L.def('bar.flirt', S => atBar(S, 'barflirt', () => {
+    const ch = U.clamp(.35 + (S.st.looks - 50) / 160 + (S.st.charm - 50) / 160, .08, .9);
+    if (!U.chance(ch)) { L.fx(S, { happy: -2 }); return L.ok(S, U.pick(['I tried my best line at the bar. It did not land.', 'I bought someone a drink. They took it back to their friends.']), 'bad'); }
+    const a = S.age, p = P.add(S, { age: U.int(Math.max(L.bar.age(S), a - 8), a + 8), rel: U.int(48, 66) }); p.met = S.age; p.barMet = 1;
+    return L.ok(S, 'I hit it off with ' + P.full(p) + ' at the bar. We swapped numbers.' + (P.partner(S) ? ' I did not mention ' + P.partner(S).first + '.' : ''), 'good');
+  }));
+  L.def('bar.round', S => atBar(S, 'barround', () => {
+    const c = L.price(S, S.cash > 5e5 ? 2500 : 350); if (!L.pay(S, c, 'Going out')) return L.no('A round for the house costs ' + U.money(c) + '.');
+    L.fx(S, { happy: 6 }); const n = U.int(1, 2); for (let i = 0; i < n; i++) P.meet(S, 'social', true);
+    if (S.fame) S.fame.followers = Math.round((S.fame.followers || 0) * 1.01 + 20);
+    return L.ok(S, 'I bought a round for the whole bar. The place erupted, and I left with ' + U.plural(n, 'new friend') + '.', 'good');
+  }));
+  L.def('bar.pool', (S, bet) => atBar(S, 'barpool', () => {
+    bet = Math.round(+bet || L.price(S, 100)); if (!L.pay(S, bet, 'Going out')) { S.used.barpool = 0; return L.no('I do not have ' + U.money(bet) + ' to put on the table.'); }
+    const win = U.chance(U.clamp(.45 + (S.st.smarts - 50) / 300 + (S.st.luck - 50) / 400, .2, .7));
+    if (win) { S.cash += bet * 2; L.stat(S, 'happy', 3); return L.ok(S, 'I ran the table and won ' + U.money(bet) + ' at pool.', 'good'); }
+    return L.ok(S, 'I scratched on the eight ball and lost ' + U.money(bet) + '.', 'bad');
+  }));
+  L.def('bar.karaoke', S => atBar(S, 'barkaraoke', () => {
+    const good = U.chance(U.clamp(.3 + (S.st.art || 50) / 200 + (S.st.charm - 50) / 300, .1, .85)); L.fx(S, { happy: good ? 6 : 2, stress: -3 });
+    if (good && U.chance(.15) && S.fame) { S.fame.followers = Math.round((S.fame.followers || 0) + U.int(200, 5000)); return L.ok(S, 'My karaoke performance went viral. Strangers were filming it.', 'good'); }
+    return L.ok(S, good ? 'I crushed karaoke night. The whole bar sang along.' : 'I sang karaoke badly and loudly. Nobody will forget it.', '');
+  }));
+
+  /* ---------- life goal: be a player ---------- */
+  const LG = L.legend; if (LG) {
+    const n5 = S => P.lovers(S).length >= 5;
+    LG.GOALS.push({ id: 'player', text: 'Be a player with 5 girlfriends at once', test: n5, w: S => S.id && S.id.gender === 'm' ? .9 : 0 },
+      { id: 'playerf', text: 'Be a player with 5 boyfriends at once', test: n5, w: S => S.id && S.id.gender === 'f' ? .9 : 0 },
+      { id: 'playernb', text: 'Be a player with 5 partners at once', test: n5, w: S => S.id && S.id.gender !== 'm' && S.id.gender !== 'f' ? .9 : 0 });
+    LG.RIBBONS.splice(LG.RIBBONS.length - 1, 0, { id: 'player', name: 'The Player', desc: 'Juggled five partners at once.', test: S => S.flags && S.flags.maxLovers >= 5 });
+    const baseCheck = LG.checkGoals; LG.checkGoals = S => { S.flags = S.flags || {}; S.flags.maxLovers = Math.max(S.flags.maxLovers || 0, P.lovers(S).length); return baseCheck(S); };
+  }
+})();
 /* ===== illustrations for the marketplace, and line icons ===== */
 (function () {
   const U = L.U, A = L.art = {};
@@ -4322,6 +4429,7 @@ var L = { v: 2, A: {}, hooks: {} };
       (les.length ? card('Lessons', '<p class="mute small">Acting and dance lessons help with an acting career. Music lessons give a head start as an artist. Martial arts helps in the cage.</p>' + les.map(line).join('')) : '') +
       (lic.length ? card('Licenses', lic.join('')) : '') +
       (S.age >= 21 ? card('Casino', UI.input('stake', 'Stake, e.g. 500 or 2k') + btns(['<button class="btn primary" data-ui="bjsit"' + ((S.used.casino || 0) >= 3 ? ' disabled' : '') + '>Play blackjack</button>', btn('Play the slots', 'act.casino', ['@n:stake'], { dis: (S.used.casino || 0) >= 3 })]) + note('Blackjack is a real table: hit, stand, double and split, and blackjack pays 3 to 2. The slots are one pull: about a 40% chance to double and a small chance at ten times. Up to three casino nights a year.')) : '') +
+      (S.age >= L.bar.age(S) ? card('The bar', '<p class="mute small">Drinks, strangers and bad decisions. Each once a year.</p>' + [['bar.drink', 'Have a few drinks', 'Happiness · less stress · a little health', L.price(S, 45), 'bardrink'], ['bar.flirt', 'Flirt with a stranger', 'Looks and charm help · might meet someone' + (P.partner(S) ? ' (you could see them secretly)' : ''), 0, 'barflirt'], ['bar.round', 'Buy a round for the house', 'Make friends fast', L.price(S, S.cash > 5e5 ? 2500 : 350), 'barround'], ['bar.pool', 'Shoot pool for money', 'Double or nothing · ' + U.money(L.price(S, 100)) + ' bet', L.price(S, 100), 'barpool'], ['bar.karaoke', 'Karaoke night', 'Creativity helps · might go viral', 0, 'barkaraoke']].map(x => row(x[1], x[2], '<span class="mute">' + (x[3] ? cost(x[3]) : 'Free') + '</span>' + btn(S.used[x[4]] ? 'Done' : 'Go', x[0], [], { cls: 'sm', dis: !!S.used[x[4]] }))).join('')) : '') +
       (S.age >= 18 ? card('Lottery', row('Buy a ticket', 'Tiny chance at a jackpot worth millions · up to 5 a year · ' + (5 - (S.used.lotto || 0)) + ' left', '<span class="mute">$20</span>' + btn('Buy', 'act.lottery', [], { cls: 'sm', dis: (S.used.lotto || 0) >= 5 }))) : '') +
       travelCard(S) + (D.thrills.some(a => S.age >= a.min) ? card('Adventures', '<p class="mute small">Big thrills with a real chance of getting hurt.</p>' + D.thrills.filter(a => S.age >= a.min).map(a => { const used = S.used['act' + a.id], c = L.price(S, a.cost); return row(a.name, fxText(a.fx) + (a.hurt ? ' · <span class="neg">' + Math.round(a.hurt * 100) + '% injury risk</span>' : '') + (a.need === 'license' ? ' · needs license' : ''), '<span class="mute">' + cost(c) + '</span>' + btn(used ? 'Done' : 'Go', 'act.do', [a.id], { cls: 'sm', dis: !!used || (a.need === 'license' && !S.flags.license) })); }).join('')) : '') +
       (S.pet ? card('My ' + S.pet.kind + ' · ' + h(S.pet.name), kv('Age', S.pet.age) + bar('Bond', S.pet.love == null ? 60 : S.pet.love, '#ff8fb8') + bar('Health', S.pet.hp == null ? 85 : S.pet.hp, '#5ee6a0') + btns([btn('Play together', 'pet.play', [], { cls: 'sm', dis: !!S.used.petplay }), btn('Vet checkup · ' + cost(L.price(S, S.pet.kind === 'horse' ? 1500 : 250)), 'pet.vet', [], { cls: 'sm', dis: !!S.used.petvet }), btn('Rehome', 'pet.rehome', [], { cls: 'sm danger', confirm: 1 })]) + note('Costs about ' + M(700 * L.col(S)) + ' a year. A strong bond makes me happier, and vet visits keep them healthy longer.'))
@@ -4350,10 +4458,13 @@ var L = { v: 2, A: {}, hooks: {} };
     if (['partner', 'fiance', 'spouse'].includes(p.role) && S.age >= 18) r.push(btn('Try for a baby', 'rel.baby', [], { dis: !!S.used.baby || !!S.flags.preg }), btn('Cheat', 'rel.cheat', [], { confirm: 1, dis: !!S.used.cheat }));
     if (p.role === 'spouse') r.push(btn('Divorce', 'rel.divorce', [id], { confirm: 1, cls: 'danger' }));
     if (p.role === 'third') r.push(btn('End things', 'love.endThird', [id], { confirm: 1, cls: 'danger' }));
+    if (['friend', 'ex'].includes(p.role) && P.partner(S) && S.age >= 18 && p.age >= 18) r.push(btn('Secretly date ' + h(p.first), 'rel.secret', [id], { confirm: 1, dis: !!S.used['out' + id] || !!S.used.secretnew }));
+    if (p.role === 'side') r.push(btn('Make it official', 'rel.official', [id], { confirm: 1, cls: 'primary' }), btn('End the affair', 'rel.endSide', [id], { confirm: 1, cls: 'danger' }));
+    if (p.role === 'side' && P.partner(S)) r.push('<p class="note small">' + h(P.partner(S).first) + ' does not know. Every secret partner raises the chance of getting caught each year: about ' + Math.round(Math.min(.75, .06 + .09 * P.sides(S).length + .025 * Math.pow(P.sides(S).length, 2)) * 100) + '% right now.</p>');
     if (r.length) out += card('Romance', btns(r));
     if (love) {
       let d = P.datesFor(S, p).map(x => row(x.name, h(x.desc) + ' · ' + cost(L.price(S, x.cost)), btn(S.used['lv' + x.id + id] ? 'Done' : 'Do it', 'love.do', [id, x.id], { cls: 'sm', dis: !!S.used['lv' + x.id + id] || (x.id === 'movein' && p.lives) || (x.id === 'pet' && !!S.pet) }))).join('');
-      if (p.role !== 'third' && S.age >= 18 && p.age >= 18) {
+      if (p.role !== 'third' && p.role !== 'side' && S.age >= 18 && p.age >= 18) {
         const t = P.third(S), yrs = S.age - p.since, ready = p.rel >= P.THIRD_MIN && yrs >= P.THIRD_YEARS, cool = p.thirdNo != null && S.age - p.thirdNo < 5;
         d += '<div class="third"><b>Ask for a third partner</b><p class="small">' + (t ? 'We are already a throuple with ' + h(t.first) + '.' : 'Only a near-perfect relationship survives this question. It takes a relationship of ' + P.THIRD_MIN + '+ (ours is ' + p.rel + ') and ' + P.THIRD_YEARS + ' years together (we have ' + yrs + '). ' + (cool ? h(p.first) + ' will not discuss it again yet.' : ready ? 'Chance of a yes: about ' + Math.round(P.thirdChance(S, p) * 100) + '%.' : 'Asking now would almost certainly blow up.')) + '</p>' + bar('How close we are to ready', Math.min(100, p.rel / P.THIRD_MIN * 100), ready ? '#4ade80' : '#f87171', p.rel + ' / ' + P.THIRD_MIN) + btns([btn('Ask ' + h(p.first), 'love.third', [id], { cls: ready ? 'primary' : 'danger', confirm: 1, dis: !!t || cool || !!S.used['third' + id] })]) + '</div>';
       }
@@ -4371,7 +4482,7 @@ var L = { v: 2, A: {}, hooks: {} };
         card('My children', plist(by(['child']).filter(p => p.alive), 'No children.') + (S.age >= 21 ? btns([btn('Adopt a child · ' + M(9000 * L.col(S)), 'rel.adopt', [], { confirm: 1 })]) : '') + (by(['child']).some(p => p.alive) ? note('Open a child to spend time with them, or to carry on the story as them.') : '')) + (dead.length ? card('Gone but not forgotten', plist(dead)) : '');
     }
     const places = Object.keys(P.places).map(k => btn(U.cap(P.places[k][0]), 'rel.meet', [k], { dis: !P.places[k][1](S) || !!S.used['meet' + k] || !!S.prison }));
-    return tabs + card(UI.status(S), '<p class="mute small">Meet new people</p>' + btns(places)) + card('Partner', plist(by(P.LOVE).filter(p => p.alive), 'I am not seeing anyone.')) + card('Friends', plist(by(['friend']).filter(p => p.alive).sort((a, b) => b.rel - a.rel), 'No friends yet. Meet some people above.')) + (by(['ex', 'enemy']).filter(p => p.alive).length ? card('Exes and enemies', plist(by(['ex', 'enemy']).filter(p => p.alive))) : '');
+    return tabs + card(UI.status(S), '<p class="mute small">Meet new people</p>' + btns(places)) + card('Love life', plist(by(P.LOVE).filter(p => p.alive), 'I am not seeing anyone.')) + card('Friends', plist(by(['friend']).filter(p => p.alive).sort((a, b) => b.rel - a.rel), 'No friends yet. Meet some people above.')) + (by(['ex', 'enemy']).filter(p => p.alive).length ? card('Exes and enemies', plist(by(['ex', 'enemy']).filter(p => p.alive))) : '');
   });
 
   /* ================= SCHOOL ================= */
@@ -4505,7 +4616,7 @@ var L = { v: 2, A: {}, hooks: {} };
     if (tab === 'home') return tabs + homesTab(S);
     const sel = L.biz.type(UI.inp.btype) || D.biz[0], c = Math.round(sel.cost * L.col(S)), can = F.can(S, 'business');
     return tabs + (S.biz.length ? S.biz.map(b => bizCard(S, b)).join('') : card('', empty('I do not own a business yet.'))) +
-      card('Start a business', UI.pick('btype', D.biz.map(t => [t.id, t.name]), sel.id) + kv('Startup cost', M(c)) + kv('Typical revenue', M(sel.rev * L.wage(S)) + ' a year') + kv('Typical margin', Math.round(sel.margin * 100) + '%') + UI.input('bname', 'Business name', true) + btns([btn('Launch with cash', 'biz.start', [sel.id, '@s:bname', 'cash'], { cls: 'primary', dis: S.age < 18 }), btn(can ? 'Launch with a loan · ' + Math.round(F.down(S, 'business') * 100) + '% down · ' + pct(F.rate(S, 'business')) : 'Loan denied · credit ' + S.credit, 'biz.start', [sel.id, '@s:bname', 'loan'], { dis: S.age < 18 || !can })]) + (S.age >= 18 ? note('At my credit score the bank will lend up to ' + M(F.bizCap(S)) + ' for a business.') : ''));
+      card('Start a business', [['small', 'Small business'], ['mid', 'Growing company'], ['big', 'Big business']].map(g => '<h4>' + g[1] + '</h4>' + UI.pick('btype', D.biz.filter(t => D.bizSize(t) === g[0]).map(t => [t.id, t.name + ' · ' + SH(t.cost * L.col(S))]), sel.id)).join('') + kv('Startup cost', M(c)) + kv('Typical revenue', M(sel.rev * L.wage(S)) + ' a year') + kv('Typical margin', Math.round(sel.margin * 100) + '%') + UI.input('bname', 'Business name', true) + btns([btn('Launch with cash', 'biz.start', [sel.id, '@s:bname', 'cash'], { cls: 'primary', dis: S.age < 18 }), btn(can ? 'Launch with a loan · ' + Math.round(F.down(S, 'business') * 100) + '% down · ' + pct(F.rate(S, 'business')) : 'Loan denied · credit ' + S.credit, 'biz.start', [sel.id, '@s:bname', 'loan'], { dis: S.age < 18 || !can })]) + (S.age >= 18 ? note('At my credit score the bank will lend up to ' + M(F.bizCap(S)) + ' for a business.') : ''));
   });
 
   /* ================= CRIME ================= */
@@ -4551,9 +4662,9 @@ var L = { v: 2, A: {}, hooks: {} };
       kv('Type', t.name) + kv('Revenue last year', M(b.rev)) + kv('Profit last year', '<span class="' + (b.profit < 0 ? 'neg' : 'pos') + '">' + M(b.profit) + '</span>') + kv('Value', M(b.value)) + bar('Product quality', q, '#5fd4c4') + bar('Reputation', b.rep, '#a78bfa') +
       '<h4>Product research</h4>' + kv('Product level', stars(b.res)) + (b.res < 5 ? btns([btn(S.used['rs' + b.uid] ? 'Researched this year' : 'Research · ' + SH(B.resCost(S, b)) + ' · ' + B.resChance(S, b) + '% success', 'biz.research', [b.uid], { cls: 'sm' + (b.res ? '' : ' primary'), dis: !!S.used['rs' + b.uid] })]) : '') +
       '<h4>Supply chain</h4>' + sup + btns([btn(S.used['sc' + b.uid] ? 'Searched this year' : 'Find suppliers · ' + SH(B.scoutCost(S, b)), 'biz.scout', [b.uid], { cls: 'sm' + (b.sup ? '' : ' primary'), dis: !!S.used['sc' + b.uid] })]) + offers +
-      '<h4>Factories</h4>' + kv('Factories', b.fac + ' of 5') + kv('Capacity', b.locs + ' of ' + cap + ' locations' + (b.locs > cap ? ' · over capacity' : '')) + (b.fac < 5 ? btns([btn('Buy a factory · ' + SH(B.facCost(S, b)), 'biz.factory', [b.uid], { cls: 'sm', dis: b.res < 1 })]) : '') +
+      '<h4>Factories</h4>' + kv('Factories', b.fac + ' of ' + B.FACMAX) + kv('Capacity', b.locs + ' of ' + cap + ' locations' + (b.locs > cap ? ' · over capacity' : '')) + (b.fac < B.FACMAX ? btns([btn('Buy a factory · ' + SH(B.facCost(S, b)), 'biz.factory', [b.uid], { cls: 'sm', dis: b.res < 1 })]) : '') +
       '<h4>My pay</h4>' + kv('Pay plan', b.draw == null ? 'Take all profit' : M(b.draw) + ' a year') + (b.draw != null ? kv('Company bank', M(b.bank || 0)) + (b.paid != null ? kv('Paid me last year', M(b.paid)) : '') : '') + UI.input('bpay' + b.uid, 'Yearly salary, e.g. 80k') + btns([btn('Set my salary', 'biz.pay', [b.uid, '@n:bpay' + b.uid], { cls: 'sm primary' }), btn('Take all profit', 'biz.pay', [b.uid, 'all'], { cls: 'sm', dis: b.draw == null })]) + note('Money I leave in the company builds its bank, adds to its value and slowly lifts its reputation. Losses come out of the bank first. Switching back to all profit pays the bank out to me.') +
-      '<h4>Running it</h4>' + kv('Locations', b.locs) + kv('Staff', b.emp + ' (needs ' + t.emp * b.locs + ')') + btns([btn('Hire', 'biz.hire', [b.uid], { cls: 'sm' }), btn('Cut staff', 'biz.cut', [b.uid], { cls: 'sm' }), btn('Marketing', 'biz.market', [b.uid], { cls: 'sm', dis: !!S.used['mk' + b.uid] }), btn('New location · ' + SH(L.biz.expandCost(S, b)), 'biz.expand', [b.uid], { cls: 'sm' }), btn('Sell', 'biz.sell', [b.uid], { cls: 'sm danger', confirm: 1 })]) +
+      '<h4>Running it</h4>' + kv('Locations', b.locs) + kv('Staff', b.emp + ' (needs ' + t.emp * b.locs + ')') + btns([btn('Fully staff', 'biz.staff', [b.uid], { cls: 'sm primary', dis: b.emp >= t.emp * b.locs }), btn('Hire', 'biz.hire', [b.uid], { cls: 'sm' }), btn('Cut staff', 'biz.cut', [b.uid], { cls: 'sm' }), btn('Marketing', 'biz.market', [b.uid], { cls: 'sm', dis: !!S.used['mk' + b.uid] }), btn('New location · ' + SH(L.biz.expandCost(S, b)), 'biz.expand', [b.uid], { cls: 'sm' }), btn('Sell', 'biz.sell', [b.uid], { cls: 'sm danger', confirm: 1 })]) +
       note('Better research and suppliers raise quality and margins. Factories make my own goods: bigger margins, no missed deliveries, and room for 4 more locations each.'));
   }
 

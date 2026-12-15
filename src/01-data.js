@@ -128,7 +128,11 @@
 
   /* ---------- business ---------- */
   const B = (id, name, cost, rev, margin, emp, vol) => ({ id, name, cost, rev, margin, emp, vol: vol || .16 });
-  D.biz = [B('online', 'Online store', 22000, 95000, .22, 1, .25), B('foodtruck', 'Food truck', 48000, 150000, .18, 2), B('barber', 'Barbershop', 72000, 200000, .2, 3), B('cafe', 'Coffee shop', 135000, 400000, .14, 6), B('tech', 'Tech startup', 210000, 520000, .24, 6, .45), B('gym', 'Fitness gym', 290000, 640000, .2, 8), B('restaurant', 'Restaurant', 390000, 980000, .12, 16), B('club', 'Nightclub', 820000, 2300000, .17, 20, .22), B('dealer', 'Car dealership', 1150000, 4600000, .08, 14)];
+  D.biz = [B('lawn', 'Landscaping company', 15000, 70000, .25, 2), B('online', 'Online store', 22000, 95000, .22, 1, .25), B('foodtruck', 'Food truck', 48000, 150000, .21, 2), B('carwash', 'Car wash', 60000, 170000, .24, 4), B('barber', 'Barbershop', 72000, 200000, .2, 3), B('bakery', 'Bakery', 95000, 260000, .19, 5), B('salon', 'Hair and nail salon', 110000, 300000, .2, 6),
+    B('cafe', 'Coffee shop', 135000, 400000, .18, 6), B('boutique', 'Clothing brand', 180000, 480000, .22, 5, .35), B('tech', 'Tech startup', 210000, 520000, .24, 6, .45), B('gym', 'Fitness gym', 290000, 640000, .23, 8), B('restaurant', 'Restaurant', 390000, 980000, .16, 16), B('bar', 'Sports bar', 450000, 1100000, .18, 12), B('realty', 'Real estate agency', 600000, 1600000, .25, 10, .3), B('club', 'Nightclub', 820000, 2300000, .17, 20, .22), B('dealer', 'Car dealership', 1150000, 4600000, .1, 14),
+    B('construction', 'Construction company', 2500000, 8000000, .15, 60), B('software', 'Software company', 4000000, 12000000, .32, 40, .4), B('hotel', 'Hotel', 6000000, 14000000, .2, 80), B('grocery', 'Supermarket chain', 9000000, 38000000, .07, 120), B('studio', 'Movie studio', 25000000, 60000000, .22, 100, .55), B('pharma', 'Pharmaceutical company', 30000000, 70000000, .27, 150, .45),
+    B('social', 'Social media platform', 40000000, 90000000, .33, 120, .6), B('oil', 'Oil company', 90000000, 320000000, .18, 400), B('airline', 'Airline', 120000000, 420000000, .1, 900), B('bank', 'Private bank', 150000000, 300000000, .29, 300, .3)];
+  D.bizSize = t => t.cost < 150000 ? 'small' : t.cost < 2000000 ? 'mid' : 'big';
 
   /* ---------- crime ---------- */
   const K = (id, name, min, succ, det, lo, hi, sev, stat, o) => Object.assign({ id, name, min, succ, det, earn: [lo, hi], sev, stat }, o || {});

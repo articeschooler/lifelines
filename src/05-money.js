@@ -150,10 +150,10 @@
   /* ================= BUSINESS ================= */
   const B = L.biz = {};
   B.type = id => D.biz.find(t => t.id === id);
-  B.tier = S => { const v = U.sum(S.biz.map(b => b.value)); return !S.biz.length ? 'No business yet' : v < 250000 ? 'Small business owner' : v < 2e6 ? 'Entrepreneur' : v < 2e7 ? 'Business magnate' : 'Tycoon'; };
+  B.tier = S => { const v = U.sum(S.biz.map(b => b.value)); return !S.biz.length ? 'No business yet' : v < 250000 ? 'Small business owner' : v < 2e6 ? 'Entrepreneur' : v < 2e7 ? 'Business magnate' : v < 5e8 ? 'Tycoon' : v < 5e9 ? 'Mogul' : 'Titan of industry'; };
   const mine = (S, uid) => S.biz.find(b => b.uid === uid);
   L.def('biz.start', (S, type, name, mode) => {
-    const t = B.type(type); if (!t) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18.'); if (S.prison) return L.no('Not from prison.'); if (S.biz.length >= 4) return L.no('Four businesses is my limit.');
+    const t = B.type(type); if (!t) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18.'); if (S.prison) return L.no('Not from prison.'); if (S.biz.length >= 6) return L.no('Six companies is all one person can run.');
     const cost = Math.round(t.cost * L.col(S)); let down = cost, loan = 0;
     if (mode === 'loan') { if (!F.can(S, 'business')) return L.no('My credit score (' + S.credit + ') is too low. Banks want ' + F.MIN.business + '.'); down = Math.round(cost * F.down(S, 'business')); loan = cost - down; const cap = F.bizCap(S); if (loan > cap) return L.no('With my credit and income the bank will lend ' + U.money(cap) + ' for a business. This one needs ' + U.money(loan) + '.'); }
     if (S.cash < down) return L.no('I need ' + U.money(down) + ' to launch this.');
@@ -163,12 +163,13 @@
     S.flags.founder = 1; L.mark(S, 'I opened ' + name + '. Before it can make real money I need a researched product and a reliable supplier.', 'good'); return L.note('Open for business! Research a product and find a supplier next.', 'good');
   });
   L.def('biz.hire', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); b.emp++; return L.note(b.name + ' now has ' + b.emp + ' staff.'); });
+  L.def('biz.staff', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); const need = B.type(b.type).emp * b.locs; if (b.emp >= need) return L.no('It is fully staffed.'); const n = need - b.emp; b.emp = need; return L.ok(S, 'I hired ' + U.plural(n, 'new employee') + ' at ' + b.name + '. It is fully staffed.', ''); });
   L.def('biz.cut', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (b.emp <= 1) return L.no('I cannot run it alone.'); b.emp--; b.rep = U.clamp(b.rep - 1); return L.note(b.name + ' now has ' + b.emp + ' staff.'); });
   L.def('biz.market', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (L.used(S, 'mk' + uid)) return L.no('I already ran a campaign this year.'); const c = Math.round(Math.max(3000, B.type(b.type).rev * .03 * b.locs) * L.col(S)); if (!L.pay(S, c, 'Business')) return L.no('A campaign costs ' + U.money(c) + '.'); L.use(S, 'mk' + uid); b.rep = U.clamp(b.rep + U.int(5, 11)); return L.ok(S, 'I ran a marketing campaign for ' + b.name + '.', ''); });
   /* ---- product research, suppliers and factories ---- */
   B.fix = b => { if (b.res == null) { b.res = 1; b.fac = 0; b.offers = []; b.sup = { name: 'Longtime supplier', cost: 1, qual: 8, rel: .9 }; } return b; };
   B.qual = b => U.clamp(25 + b.res * 13 + (b.sup ? b.sup.qual : 0) + b.fac * 3, 0, 100);
-  B.cap = b => 3 + b.fac * 4;
+  B.cap = b => 3 + b.fac * 4; B.FACMAX = 12; B.LOCMAX = 50;
   B.resCost = (S, b) => Math.round(B.type(b.type).cost * L.col(S) * .22 * (b.res + 1));
   B.resChance = (S, b) => Math.round(U.clamp(.6 + (S.st.smarts - 50) / 140 - b.res * .07, .2, .9) * 100);
   B.scoutCost = (S, b) => Math.round(Math.max(1500, B.type(b.type).cost * .05) * L.col(S));
@@ -179,11 +180,11 @@
     b.offers = [0, 1, 2].map(() => { const g = U.gauss((skill - 50) / 25, 1); return { name: U.pick(NM) + ' ' + U.pick(KD), cost: Math.round(U.clamp(U.gauss(1, .14) - g * .03, .72, 1.35) * 100) / 100, qual: Math.round(U.clamp(U.gauss(8, 7) + g * 3, -6, 24)), rel: Math.round(U.clamp(U.gauss(.85, .08) + g * .02, .55, .99) * 100) / 100 }; });
     return L.ok(S, 'I met with suppliers for ' + b.name + ' and came back with three offers.', ''); });
   L.def('biz.supplier', (S, uid, i) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); const o = b.offers && b.offers[i]; if (!o) return L.no('That offer is gone.'); b.sup = o; b.offers = []; return L.ok(S, b.name + ' now buys from ' + o.name + '.', ''); });
-  L.def('biz.factory', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); B.fix(b); if (b.fac >= 5) return L.no('Five factories is the most this company can use.'); if (b.res < 1) return L.no('I need a researched product before building a factory.'); const c = B.facCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A factory costs ' + U.money(c) + '.'); b.fac++; b.spent += c; L.mark(S, 'I bought factory number ' + b.fac + ' for ' + b.name + '.', 'good'); return L.note('Factory bought. Production capacity is now ' + B.cap(b) + ' locations.', 'good'); });
+  L.def('biz.factory', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); B.fix(b); if (b.fac >= B.FACMAX) return L.no(B.FACMAX + ' factories is the most this company can use.'); if (b.res < 1) return L.no('I need a researched product before building a factory.'); const c = B.facCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A factory costs ' + U.money(c) + '.'); b.fac++; b.spent += c; L.mark(S, 'I bought factory number ' + b.fac + ' for ' + b.name + '.', 'good'); return L.note('Factory bought. Production capacity is now ' + B.cap(b) + ' locations.', 'good'); });
   /* owner pay: take every dollar of profit, or set a yearly salary and leave the rest in the company bank to reinvest */
   L.def('biz.pay', (S, uid, amt) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (amt === 'all' || amt == null) { b.draw = null; return L.note('I will take all the profit from ' + b.name + ' each year.'); } amt = Math.round(+amt || 0); if (amt < 0) return L.no('Enter a yearly amount.'); b.draw = amt; return L.note('I will pay myself ' + U.money(amt) + ' a year from ' + b.name + '. The rest stays in the company.'); });
   B.expandCost = (S, b) => Math.round(B.type(b.type).cost * L.col(S) * (.8 + b.locs * .25));
-  L.def('biz.expand', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (b.locs >= 20) return L.no('It is as big as it gets.'); if (b.profit <= 0) return L.no('It needs a profitable year first.'); const c = B.expandCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A new location costs ' + U.money(c) + '.'); b.locs++; b.emp += Math.round(B.type(b.type).emp * .6); b.spent += c; return L.ok(S, 'I opened location number ' + b.locs + ' of ' + b.name + '.'); });
+  L.def('biz.expand', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); if (b.locs >= B.LOCMAX) return L.no('It is as big as it gets.'); if (b.profit <= 0) return L.no('It needs a profitable year first.'); const c = B.expandCost(S, b); if (!L.pay(S, c, 'Business')) return L.no('A new location costs ' + U.money(c) + '.'); b.locs++; b.emp += Math.round(B.type(b.type).emp * .6); b.spent += c; return L.ok(S, 'I opened location number ' + b.locs + ' of ' + b.name + '.'); });
   L.def('biz.sell', (S, uid) => { const b = mine(S, uid); if (!b) return L.no('Not found.'); const v = Math.round(b.value * (1 - (S.bizEq || 0))); S.cash += v + (b.bank || 0); S.yr.tax += Math.max(0, v - b.spent) * .5; S.biz = S.biz.filter(x => x !== b); if (!S.biz.length) S.bizEq = 0; L.mark(S, 'I sold ' + b.name + ' for ' + U.short(v) + '.', 'good'); return L.note('Sold.', 'good'); });
   L.def('biz.pitch', S => { if (!S.biz.length) return L.no('I need a business first.'); if ((S.bizEq || 0) >= .5) return L.no('I have sold as much of the company as I can.'); if (L.used(S, 'pitch')) return L.no('I already pitched investors this year.'); L.use(S, 'pitch'); const v = U.sum(S.biz.map(b => b.value)); if (!U.chance(U.clamp(.3 + S.st.charm / 200 + (U.sum(S.biz.map(b => b.profit)) > 0 ? .2 : -.1), .1, .9))) return L.ok(S, 'I pitched a room of investors. They passed.', 'bad'); const amt = Math.round(v * .25); S.cash += amt; S.bizEq = (S.bizEq || 0) + .1; S.bizRaised = (S.bizRaised || 0) + amt; return L.ok(S, 'Investors put in ' + U.short(amt) + ' for 10% of my companies.'); });
   L.def('biz.buyback', S => { if (!(S.bizEq > 0)) return L.no('I have no investors to buy out.'); const c = Math.round(U.sum(S.biz.map(b => b.value)) * S.bizEq * 1.2); if (!L.pay(S, c, 'Business')) return L.no('Buying them out costs ' + U.money(c) + '.'); S.bizEq = 0; return L.ok(S, 'I bought out my investors. The company is all mine again.'); });
@@ -195,11 +196,11 @@
       let supply = 1, note = '';
       if (!b.sup) { supply = .45; note = 'no supplier'; } else if (b.fac === 0 && !U.chance(b.sup.rel)) { supply = .6; note = 'supplier fell through'; L.say(S, b.sup.name + ' missed deliveries to ' + b.name + ' this year.', 'bad'); }
       const over = b.locs > cap ? cap / b.locs : 1;
-      b.rev = Math.round(t.rev * w * Math.pow(b.locs, .85) * (.45 + b.rep / 160) * staff * mgmt * (.45 + q / 80) * supply * over * Math.max(.3, U.gauss(1, t.vol)));
-      const margin = t.margin * .55 + (b.sup ? (1 - b.sup.cost) * .35 : -.04) + Math.min(.3, b.fac * .06) + b.res * .012 - Math.min(.3, b.locs * .012), upkeep = b.fac * t.rev * w * .05;
+      b.rev = Math.round(t.rev * w * Math.pow(b.locs, .95) * (.45 + b.rep / 160) * staff * mgmt * (.45 + q / 80) * supply * over * Math.max(.3, U.gauss(1, t.vol)));
+      const margin = t.margin * .55 + (b.sup ? (1 - b.sup.cost) * .35 : -.04) + Math.min(.3, b.fac * .06) + b.res * .012 + Math.min(.1, Math.log10(b.locs) * .07) + (D.bizSize(t) === 'big' ? .04 : 0), upkeep = b.fac * t.rev * w * .05;
       b.profit = Math.round(b.rev * margin - upkeep - Math.max(0, b.emp - need) * 28000 * w - (b.yrs === 1 ? t.cost * L.col(S) * .1 : 0));
       b.rep = U.clamp(b.rep + U.gauss(1.5, 4) + (staff < .8 ? -3 : 0) + (q >= 70 ? 2 : q < 35 ? -2 : 0));
-      b.value = Math.max(Math.round(b.spent * .35), Math.round(b.profit * 6 + b.rev * .3 + b.fac * B.type(b.type).cost * L.col(S) * .8));
+      b.value = Math.max(Math.round(b.spent * .35), Math.round(b.profit * (D.bizSize(t) === 'big' ? 10 : 7) + b.rev * .3 + b.fac * B.type(b.type).cost * L.col(S) * .8));
       const mineShare = Math.round(b.profit * (b.profit > 0 ? 1 - (S.bizEq || 0) : 1)); b.red = b.profit < 0 ? b.red + 1 : 0;
       if (b.draw == null) { total += mineShare + (b.bank || 0); b.bank = 0; b.paid = null; }
       else {
