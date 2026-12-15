@@ -23,8 +23,11 @@
   MB.CUT = [['Generous', .45, 6], ['Fair', .6, 1], ['Greedy', .8, -7]]; // my share of profit, loyalty change per year
   MB.DISTRICTS = [['Little Italy', 2], ['The Docks', 3], ['Downtown', 3], ['Chinatown', 2], ['Southside', 1], ['The Heights', 2], ['Riverfront', 1], ['Uptown', 3], ['Old Port', 2]];
   MB.NAMES = ['Moretti', 'Calderone', 'Ventresca', 'Kovac', 'Ortega', 'Delacroix', 'Sorrentino', 'Mancuso', 'Volkonsky', 'Reyes'];
-  MB.TIERS = ['Small crew', 'Neighborhood outfit', 'Crime family', 'Syndicate', 'The Commission'];
-  MB.tier = m => MB.TIERS[m.respect < 20 ? 0 : m.respect < 40 ? 1 : m.respect < 65 ? 2 : m.respect < 85 ? 3 : 4];
+  MB.TIERS = ['Street crew', 'Small crew', 'Neighborhood outfit', 'Borough outfit', 'Crime family', 'Major family', 'Syndicate', 'The Commission'];
+  MB.TIER_AT = [0, 10, 20, 32, 45, 60, 75, 90];
+  MB.rank = m => MB.TIER_AT.filter(v => m.respect >= v).length - 1;
+  MB.tier = m => MB.TIERS[MB.rank(m)];
+  MB.boost = m => { const r = MB.rank(m); return 1 + .1 * r + .035 * r * r; }; // demand for the family's rackets: x1 for a street crew, about x3.4 for the Commission
 
   MB.get = S => {
     const m = PT.st(S, 'mafia');
@@ -47,7 +50,7 @@
   MB.menNeed = m => Object.keys(m.biz).reduce((t, k) => t + m.biz[k] * MB.RACKETS[k].men, 0);
   MB.caposNeed = m => Math.ceil(Object.keys(m.biz).filter(k => m.biz[k] > 0).length / 2);
   MB.eff = m => U.clamp(Math.min(1, m.soldiers / Math.max(1, MB.menNeed(m))) * (m.capos >= MB.caposNeed(m) ? 1 : .65 + .35 * m.capos / Math.max(1, MB.caposNeed(m))), .15, 1);
-  MB.rev = (S, m, k) => { const r = MB.RACKETS[k], lv = m.biz[k]; if (!lv) return 0; const turf = .75 + .2 * MB.turfValue(m) * (k === 'protection' ? 1.6 : 1); return Math.round(r.rev * lv * Math.pow(1.15, lv - 1) * wg(S) * turf * MB.eff(m) * (.8 + m.respect / 250)); };
+  MB.rev = (S, m, k) => { const r = MB.RACKETS[k], lv = m.biz[k]; if (!lv) return 0; const turf = .7 + .08 * MB.turfValue(m) * (k === 'protection' ? 1.6 : 1); return Math.round(r.rev * lv * wg(S) * turf * MB.eff(m) * MB.boost(m)); };
   MB.wages = (S, m) => Math.round((m.soldiers * 8000 + m.capos * 50000 + m.consig * 90000 + m.lawyers * 45000) * L.wage(S));
   MB.wash = m => Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].wash : 0), 0);
   MB.heatCut = m => Math.max(.25, 1 - Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].heat : 0), 0) - m.lawyers * .1 - m.consig * .08);
@@ -60,7 +63,7 @@
     const r = MB.RACKETS[k]; if (!r) return L.no('Unknown.'); if (m.biz[k] >= 5) return L.no('That racket is as big as it gets.');
     if (m.respect < r.resp) return L.no('The other families would not allow it. I need ' + r.resp + ' respect.');
     const c = MB.upCost(S, m, k); if (!spend(S, m, c)) return L.no('That costs ' + U.money(c) + '.');
-    m.biz[k]++; m.respect = U.clamp(m.respect + 2); return L.ok(S, (m.biz[k] === 1 ? 'I started ' : 'I expanded ') + r.name.toLowerCase() + ' (level ' + m.biz[k] + ').', '');
+    m.biz[k]++; m.respect = U.clamp(m.respect + 1); return L.ok(S, (m.biz[k] === 1 ? 'I started ' : 'I expanded ') + r.name.toLowerCase() + ' (level ' + m.biz[k] + ').', '');
   }));
   L.def('mob.front', (S, k) => on(S, m => { const f = MB.FRONTS[k]; if (!f) return L.no('Unknown.'); if (m.fronts[k]) return L.no('I already own one.'); const c = Math.round(f.cost * col(S)); if (!spend(S, m, c)) return L.no('That costs ' + U.money(c) + '.'); m.fronts[k] = 1; L.mark(S, 'I bought a ' + f.name.toLowerCase() + ' as a front for the family.', 'good'); return L.note('Cleaner money and less heat.', 'good'); }));
   L.def('mob.hire', (S, k, n) => on(S, m => {
@@ -148,8 +151,10 @@
     // a family that hates its boss falls apart
     if (m.loyalty <= 5) { m.soldiers = Math.round(m.soldiers * .6); m.capos = Math.max(0, m.capos - 1); m.loyalty = 25; L.mark(S, 'Half my crew walked out on me. Loyalty had hit rock bottom.', 'bad'); }
   };
-  MB.seize = S => { const m = MB.get(S); m.dirty = 0; m.soldiers = Math.max(2, Math.round(m.soldiers * .5)); m.capos = Math.max(0, m.capos - 1); Object.keys(m.biz).forEach(k => { m.biz[k] = Math.max(0, m.biz[k] - 1); }); m.respect = U.clamp(m.respect - 15); m.war = null; };
+  // a conviction hurts, but the family survives: capos run things until I get out
+  MB.seize = S => { const m = MB.get(S); m.dirty = Math.round(m.dirty * .5); m.soldiers = Math.max(2, Math.round(m.soldiers * (m.capos ? .85 : .7))); const top = Object.keys(m.biz).filter(k => m.biz[k] > 1).sort((a, b) => m.biz[b] - m.biz[a])[0]; if (top) m.biz[top]--; m.respect = U.clamp(m.respect - 6); m.war = null; };
 
+  PT.mafiaTier = m => m.v2 ? MB.tier(m) : MB.TIERS[MB.TIER_AT.filter(v => (m.respect || 0) >= v).length - 1];
   // take over the old mafia handling
   const baseYearly = PT.yearly;
   PT.yearly = S => { const m = S.paths.mafia, was = !!(m && m.on); if (was) m.on = false; try { baseYearly(S); } finally { if (was) m.on = true; } if (was) MB.yearly(S); };

@@ -12,7 +12,8 @@
     }
     const m = MB.get(S), l = m.last, w = m.war, wr = w && MB.rival(m, w.id), cut = MB.CUT[m.cut];
     const tile = (a, b) => '<div><b>' + a + '</b><span>' + b + '</span></div>';
-    let o = card(MB.tier(m), '<div class="tiles">' + tile(Math.round(m.respect), 'Respect') + tile(Math.round(m.loyalty), 'Loyalty') + tile(MB.power(m), 'Power') + tile(MB.mine(m) + '/9', 'Districts') + '</div>' +
+    const rk = MB.rank(m), nx = MB.TIER_AT[rk + 1];
+    let o = card(MB.tier(m), bar('Rank', Math.round((rk + 1) / MB.TIERS.length * 100), '#a78bfa', (rk + 1) + ' of ' + MB.TIERS.length) + kv('Demand from rank', '×' + MB.boost(m).toFixed(1)) + (nx ? note('Next rank, ' + MB.TIERS[rk + 1] + ', at ' + nx + ' respect.') : '') + '<div class="tiles">' + tile(Math.round(m.respect), 'Respect') + tile(Math.round(m.loyalty), 'Loyalty') + tile(MB.power(m), 'Power') + tile(MB.mine(m) + '/9', 'Districts') + '</div>' +
       kv('Dirty money', M(m.dirty)) + kv('Police heat', S.crime.heat.toFixed(1)) +
       (l ? '<h4>Last year</h4>' + kv('Rackets brought in', M(l.rev)) + kv('Crew pay', M(l.wages)) + kv('My cut (' + Math.round(cut[1] * 100) + '%)', '<span class="' + (l.mine < 0 ? 'neg' : 'pos') + '">' + M(l.mine) + '</span>') + (l.legit ? kv('Legit business income', M(l.legit)) : '') + (l.wash ? kv('Cleaned through fronts', M(l.wash)) : '') : note('Rackets pay out when you age up.')) +
       '<h4>My cut of the profit</h4>' + UI.chips('mob.cut', [], MB.CUT.map((c, i) => [i, c[0] + ' ' + Math.round(c[1] * 100) + '%']), m.cut) + note('A bigger cut means more money for me and less loyalty. Disloyal crews talk to the feds and walk out.'));

@@ -41,7 +41,7 @@ for (let i = 0; i < N; i++) {
     if (a >= 21 && U.chance(.05) && S.cash > 120000) { S.crime.xp = S.crime.xp || {}; S.crime.xp.racket = Math.max(S.crime.xp.racket || 0, 40); run(S, 'path.join', ['mafia']); }
     if (S.paths && S.paths.mafia && S.paths.mafia.on && L.mob) { const m = L.mob.get(S); run(S, 'mob.racket', [U.pick(Object.keys(L.mob.RACKETS))]); run(S, 'mob.hire', [U.pick(['soldiers', 'capos', 'consig', 'lawyers']), U.int(1, 5)]); if (U.chance(.3)) run(S, 'mob.front', [U.pick(Object.keys(L.mob.FRONTS))]); run(S, 'mob.cut', [U.int(0, 2)]); ['mob.bribe', 'mob.party', 'mob.hit', 'mob.peace'].forEach(x => { if (U.chance(.4)) run(S, x); }); run(S, 'mob.launder', [U.int(1, 9e5)]); run(S, 'mob.gift', [U.int(0, 2)]); if (U.chance(.06)) run(S, 'mob.war', [U.int(0, 2)]); if (m.war) run(S, 'mob.raid', [U.int(0, 8)]); if (U.chance(.1)) run(S, 'mob.fire', ['soldiers']); }
     if (S.mil && S.mil.on) ['mil.pt', 'mil.course', 'mil.sf', 'mil.deploy'].forEach(x => { if (U.chance(.5)) run(S, x); });
-    if (S.paths.dealer && S.paths.dealer.on) { const d = L.deal.get(S); run(S, 'deal.stash', [U.int(1, 5)]); run(S, 'deal.hireN', ['runner', U.int(1, 10)]); run(S, 'deal.take', [U.int(0, 15)]); }
+    if (S.paths.dealer && S.paths.dealer.on) { const d = L.deal.get(S); run(S, 'deal.stash', [U.int(1, 5)]); run(S, 'deal.lab', [U.pick(['weed','meth','coke'])]); run(S, 'deal.hireN', ['runner', U.int(1, 10)]); run(S, 'deal.take', [U.int(0, 15)]); }
     if (a >= 16 && U.chance(.03)) run(S, 'path.join', ['dealer']);
     try { L.game.ageUp(S); } catch (e) { err('ageUp', e); S.pending = []; try { L.game.ageUp(S); } catch (e2) { break; } }
   }

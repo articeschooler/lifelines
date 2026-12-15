@@ -24,7 +24,7 @@
     coke: { name: 'Coke', pay: 3.2, heat: 1.9, buy: 45000, find: .4, sting: .1, minRank: 2, desc: 'Most expensive to get into. Pays the most, draws the most attention.' }
   };
   PT.dfix = p => { if (p.prod === undefined) { p.prod = 'weed'; p.sup = p.on ? { name: 'An old connect', cut: 1, rel: .85, sting: .03 } : null; } return p; };
-  PT.dealerRanks = ['Corner runner', 'Street dealer', 'Supplier', 'Distributor', 'Kingpin']; PT.dealerPay = [9000, 28000, 90000, 300000, 1100000];
+  PT.dealerRanks = ['Corner runner', 'Street dealer', 'Plug', 'Supplier', 'Distributor', 'Trafficker', 'Kingpin', 'Cartel boss']; PT.dealerPay = [9000, 28000, 60000, 90000, 300000, 600000, 1100000, 2500000];
   PT.ufcRanks = ['Amateur', 'Prospect', 'Contender', 'Top five', 'Champion']; PT.ufcPurse = [3000, 25000, 120000, 600000, 2500000];
   PT.musicRanks = ['Bedroom artist', 'Local act', 'Signed artist', 'Chart topper', 'Global superstar']; PT.genres = ['Pop', 'Hip-hop', 'Rock', 'EDM', 'Country', 'Indie', 'R&B'];
   PT.musicSkills = { write: ['Songwriting', 'Songwriting workshop'], vocals: ['Vocals', 'Vocal coach'], prod: ['Production', 'Production course'], stage: ['Stage presence', 'Stage rehearsals'] };
@@ -122,7 +122,7 @@
     }
     return L.no('That is not available.');
   });
-  PT.bust = S => { const r = S.crime.record[S.crime.record.length - 1]; if (!r || !r.convicted) return; const d = S.paths.dealer, m = S.paths.mafia; if (d && d.on && r.crime === 'Drug dealing') { d.on = false; if (L.deal) L.deal.seize(S); L.say(S, 'My dealing operation is finished.', 'bad'); } if (m && m.on && r.crime === 'Racketeering') { m.crew = Math.max(2, Math.round(m.crew * .5)); Object.keys(m.rackets).forEach(k => { m.rackets[k] = Math.max(0, m.rackets[k] - 1); }); m.respect = U.clamp(m.respect - 15); L.say(S, 'The indictment gutted my organization.', 'bad'); } };
+  PT.bust = S => { const r = S.crime.record[S.crime.record.length - 1]; if (!r || !r.convicted) return; const d = S.paths.dealer, m = S.paths.mafia; if (d && d.on && r.crime === 'Drug dealing') { if (L.deal && d.v2) { L.deal.seize(S); L.say(S, 'Police seized my product, half my cash and some of my territory. My people will hold the rest until I get out.', 'bad'); } else { d.on = false; L.say(S, 'My dealing operation is finished.', 'bad'); } } if (m && m.on && r.crime === 'Racketeering') { m.crew = Math.max(2, Math.round(m.crew * .5)); Object.keys(m.rackets).forEach(k => { m.rackets[k] = Math.max(0, m.rackets[k] - 1); }); m.respect = U.clamp(m.respect - 15); L.say(S, 'The indictment gutted my organization.', 'bad'); } };
   PT.yearly = S => {
     const jail = !!S.prison, w = Math.sqrt(L.wage(S)); let p = S.paths.dealer;
     if (p && p.on && !jail) L.deal.yearly(S);
