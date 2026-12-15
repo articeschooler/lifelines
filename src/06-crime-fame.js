@@ -5,9 +5,11 @@
   K.skill = (S, id) => { const xp = S.crime.xp, tot = U.sum(Object.values(xp)); return U.clamp(((xp[id] || 0) + tot * .25) / 14, 0, 1); };
   K.rank = sk => D.crimeRanks[Math.min(5, Math.floor(sk * 5.999))];
   K.overall = S => U.clamp(U.sum(Object.values(S.crime.xp)) / 30, 0, 1);
+  // the Hothead trait makes every crime skill and stat bump 50% bigger
+  K.bump = (S, b) => b > 0 && S.traits && S.traits.includes('hothead') ? b * 1.5 : b;
   K.odds = (S, c) => {
     const st = S.st, sk = K.skill(S, c.id), h = S.crime.heat;
-    return { sk, succ: U.clamp(c.succ + (st[c.stat] - 50) / 250 + (st.luck - 50) / 500 - h * .01 + sk * .28, .08, .97), det: U.clamp((c.det - (st.smarts - 50) / 400 + h * .02 + (S.crime.record.length ? .04 : 0)) * (1 - sk * .6), .03, .9) };
+    return { sk, succ: U.clamp(c.succ + K.bump(S, (st[c.stat] - 50) / 250 + (st.luck - 50) / 500 + sk * .28) - h * .01, .08, .97), det: U.clamp((c.det - (st.smarts - 50) / 400 + h * .02 + (S.crime.record.length ? .04 : 0)) * (1 - sk * .6), .03, .9) };
   };
   K.learn = (S, id, n) => { const before = K.rank(K.skill(S, id)); S.crime.xp[id] = (S.crime.xp[id] || 0) + n; const after = K.rank(K.skill(S, id)); if (after !== before) L.say(S, 'I am getting better at ' + D.crime[id].name.toLowerCase() + '. I would call myself ' + after.toLowerCase() + ' now.', 'good'); };
   K.arrest = (S, cid, red) => { if (S.prison || S.pending.some(p => p.id === 'court')) return; const c = D.crime[cid]; L.mark(S, 'I was arrested for ' + c.name.toLowerCase() + '.', 'bad'); S.crime.heat *= .3; L.fx(S, { happy: -8, stress: 12 }); L.events.queue(S, 'court', { cid, red: red ? 1 : 0 }); };

@@ -16,7 +16,7 @@
     lucky: { name: 'Lucky', desc: 'Better lottery odds and the occasional lucky break.', start: { happy: 4 } },
     kind: { name: 'Big-hearted', desc: 'Starts with good karma. Doing good feels even better.', start: { happy: 3 }, karma: 15 },
     frugal: { name: 'Frugal', desc: 'Budgets well. Gets back 8% of yearly spending.', start: { grit: 4 } },
-    hothead: { name: 'Hothead', desc: 'Tough and fearless, but trouble finds them.', start: { grit: 6, charm: -6 } },
+    hothead: { name: 'Hothead', desc: 'Tough and fearless. Crime skill pays off 50% more, but trouble finds them.', start: { grit: 6, charm: -6 } },
     wild: { name: 'Free spirit', desc: 'Happier and braver, less disciplined. Life is an adventure.', start: { happy: 8, grit: -6 }, boost: { happy: 1.2 } }
   };
   LG.has = (S, t) => !!(S.traits && S.traits.includes(t));
