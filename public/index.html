@@ -343,6 +343,10 @@ input,select,textarea,.inp,.xcode{font-size:16px!important}
 .tog{flex:none;width:54px;height:32px;border-radius:99px;border:0;background:#3a3748;position:relative;cursor:pointer;transition:background .2s}.tog i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .2s}.tog.on{background:#22c55e}.tog.on i{transform:translateX(22px)}
 /* tab rows with many tabs shrink to fit instead of scrolling off screen */
 .tabs .tab:first-child:nth-last-child(n+6),.tabs .tab:first-child:nth-last-child(n+6)~.tab{padding:10px 4px;font-size:13.5px;min-width:0}
+.m-discord{display:flex;align-items:center;gap:14px;margin:12px 0 4px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#5865f2,#4752c4);color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(88,101,242,.35),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .15s}
+.m-discord:active{transform:scale(.98)}.m-discord i{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}.m-discord i svg{width:24px;height:24px}
+.m-discord span{flex:1;min-width:0;text-align:left}.m-discord b{display:block;font-size:15.5px}.m-discord small{display:block;font-size:12.5px;opacity:.85;margin-top:1px}
+.m-discord em{font-style:normal;font-weight:800;font-size:13px;background:#fff;color:#4752c4;padding:7px 14px;border-radius:99px}
 </style>
 </head><body><div id="app"></div><div id="sheet" hidden></div><div id="modal" hidden></div><div id="toasts" aria-live="polite"></div>
 <script>
@@ -4497,6 +4501,7 @@ var L = { v: 2, A: {}, hooks: {} };
   UI.empty = t => '<p class="empty">' + t + '</p>';
   UI.pill = (t, tone) => '<span class="pill ' + (tone || '') + '">' + t + '</span>';
   UI.face = (p, cls) => '<span class="face ' + (cls || '') + (p.alive === false ? ' gone' : '') + '">' + A.render(p.look, p.age, { view: '22 8 156 184', sex: p.g, shirt: SHIRTS[hash(p.id || p.first) % SHIRTS.length] }) + '</span>';
+  UI.DISCORD = 'https://discord.gg/mtnXyDs4P';
   UI.me = (S, cls, o) => '<span class="face ' + (cls || '') + '">' + A.render(S.look, S.age, Object.assign({ view: '22 8 156 184', sex: S.id && S.id.gender, shirt: S.look && S.look.top != null ? A.tops[S.look.top] : undefined, bg: S.look && S.look.bd != null ? A.backdrops[S.look.bd] : undefined, mood: S.st.happy < 28 ? 'sad' : S.st.happy > 82 ? 'glad' : '' }, o || {})) + '</span>';
   UI.amt = s => { const m = String(s == null ? '' : s).trim().replace(/[$,\s]/g, '').match(/^(\d*\.?\d+)([kmb])?$/i); return m ? Math.round(parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[(m[2] || '').toLowerCase()] || 1)) : 0; };
   UI.spark = vals => {
@@ -4563,6 +4568,7 @@ var L = { v: 2, A: {}, hooks: {} };
     const tile = (ui, a, ic, t, sub, cls) => '<button class="m-tile ' + (cls || '') + '" data-ui="' + ui + '"' + (a ? ' data-a="' + a + '"' : '') + '><i>' + icon(ic) + '</i><b>' + t + '</b><small>' + sub + '</small></button>';
     return '<main class="menu"><div class="menu-in"><div class="menu-top"><div class="menu-sun"></div><h1>Life<em>Lines</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p></div>' + life +
       '<div class="m-grid">' + tile('new', '', 'plus', 'New life', 'Start from birth', sv ? '' : 'hot') + tile('screen', 'challenges', 'trophy', 'Challenges', Object.keys(m.challenges || {}).length + ' of ' + L.legend.CHALLENGES.length + ' beaten') + tile('screen', 'hall', 'story', 'Hall of lives', Object.keys(m.ribbons || {}).length + ' of ' + L.legend.RIBBONS.length + ' ribbons') + tile('screen', 'transfer', 'arrow', 'Transfer save', 'Move to another device') + '</div>' +
+      '<a class="m-discord" href="' + UI.DISCORD + '" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor"/><circle cx="15" cy="9.5" r="1.3" fill="currentColor"/></svg></i><span><b>Join the LifeLines Discord</b><small>Share your wildest lives, report bugs, suggest features</small></span><em>Join</em></a>' +
       (m.lives ? '<div class="m-stats"><div><b>' + m.lives + '</b><span>' + (m.lives === 1 ? 'life' : 'lives') + ' lived</span></div><div><b>' + (m.oldest || 0) + '</b><span>oldest age</span></div><div><b>' + U.short(m.richest || 0) + '</b><span>richest</span></div><div><b>' + got + '/' + G.ACH.length + '</b><span>achievements</span></div></div>' : '') +
       (sv ? '<button class="btn ghost" data-ui="wipe" data-confirm="1">Delete saved life</button>' : '') + (L.save.ok ? '' : '<p class="menu-meta warn">This browser is blocking saves. Your life will not survive a refresh.</p>') + '</div></main>';
   }

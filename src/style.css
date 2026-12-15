@@ -334,3 +334,7 @@ input,select,textarea,.inp,.xcode{font-size:16px!important}
 .tog{flex:none;width:54px;height:32px;border-radius:99px;border:0;background:#3a3748;position:relative;cursor:pointer;transition:background .2s}.tog i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .2s}.tog.on{background:#22c55e}.tog.on i{transform:translateX(22px)}
 /* tab rows with many tabs shrink to fit instead of scrolling off screen */
 .tabs .tab:first-child:nth-last-child(n+6),.tabs .tab:first-child:nth-last-child(n+6)~.tab{padding:10px 4px;font-size:13.5px;min-width:0}
+.m-discord{display:flex;align-items:center;gap:14px;margin:12px 0 4px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#5865f2,#4752c4);color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(88,101,242,.35),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .15s}
+.m-discord:active{transform:scale(.98)}.m-discord i{flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}.m-discord i svg{width:24px;height:24px}
+.m-discord span{flex:1;min-width:0;text-align:left}.m-discord b{display:block;font-size:15.5px}.m-discord small{display:block;font-size:12.5px;opacity:.85;margin-top:1px}
+.m-discord em{font-style:normal;font-weight:800;font-size:13px;background:#fff;color:#4752c4;padding:7px 14px;border-radius:99px}
