@@ -34,7 +34,7 @@
       Object.assign(p, { v2: 1, sups: old, inv: { weed: 0, meth: 0, coke: 0 }, price: { weed: 1, meth: 1, coke: 1 }, cut: 0, crew: { runner: 0, muscle: 0, lt: 0 }, turf: [], stash: 0, dirty: 0, rep: 40, last: null, bought: {} });
       for (let i = 0; i < Math.max(1, p.terr || 1); i++) p.turf.push({ i, rival: 0 });
     }
-    p.labs = p.labs || { weed: 0, meth: 0, coke: 0 };
+    p.labs = p.labs || { weed: 0, meth: 0, coke: 0 }; Object.keys(p.labs).forEach(k => { if (p.labs[k] && p.sups[k]) p.sups[k] = null; });
     if (!p.r8) { p.r8 = 1; p.rank = [0, 1, 3, 4, 6][p.rank || 0] || 0; }
     return p;
   };
@@ -57,7 +57,7 @@
 
   /* ---- suppliers ---- */
   L.def('deal.find', (S, k) => on(S, p => {
-    const d = DL.P[k]; if (!d) return L.no('Unknown.'); if (p.rank < d.rank) return L.no('Nobody moving ' + d.name.toLowerCase() + ' deals with a ' + PT.dealerRanks[p.rank].toLowerCase() + '. I need to move up first.');
+    const d = DL.P[k]; if (!d) return L.no('Unknown.'); if (p.labs && p.labs[k]) return L.no('I make my own ' + d.name.toLowerCase() + ' now. I do not need a connect.'); if (p.rank < d.rank) return L.no('Nobody moving ' + d.name.toLowerCase() + ' deals with a ' + PT.dealerRanks[p.rank].toLowerCase() + '. I need to move up first.');
     if (L.used(S, 'dfind' + k)) return L.no('I already looked for a ' + d.name.toLowerCase() + ' connect this year.'); L.use(S, 'dfind' + k);
     const fee = Math.round(d.whole * 5 * col(S)); if (!spend(S, p, fee)) return L.no('Meeting a new connect takes ' + U.money(fee) + ' to show I am serious.');
     S.crime.heat += .4; const sk = L.crime.overall(S);
@@ -67,7 +67,7 @@
     return L.ok(S, 'I found a ' + d.name.toLowerCase() + ' connect: ' + p.sups[k].name + '.', 'good');
   }));
   L.def('deal.buy', (S, k, qty) => on(S, p => {
-    const d = DL.P[k], s = p.sups[k]; if (!d) return L.no('Unknown.'); if (!s) return L.no('I need a ' + d.name.toLowerCase() + ' supplier first.');
+    const d = DL.P[k], s = p.sups[k]; if (!d) return L.no('Unknown.'); if (p.labs && p.labs[k]) return L.no('My ' + DL.LABS[k].name.toLowerCase() + ' supplies all my ' + d.name.toLowerCase() + '.'); if (!s) return L.no('I need a ' + d.name.toLowerCase() + ' supplier first.');
     qty = Math.floor(+qty || 0); if (qty <= 0) return L.no('Enter how many bundles to buy.');
     const left = s.cap - (S.used['db' + k] || 0); if (left <= 0) return L.no(s.name + ' has nothing more for me this year.');
     const room = DL.cap(p) - DL.held(p); if (room <= 0) return L.no('My stash is full. I need another stash house.');
@@ -92,7 +92,7 @@
     if ((p.labs[k] || 0) >= DL.LAB_MAX) return L.no('It is as big as it can get without the whole country noticing.');
     const c = DL.labCost(S, p, k); if (!spend(S, p, c)) return L.no('That costs ' + U.money(c) + '.');
     p.labs[k] = (p.labs[k] || 0) + 1; S.crime.heat += 1;
-    if (p.labs[k] === 1) L.mark(S, 'I set up my own ' + b.name.toLowerCase() + '. I am the connect now.', 'good');
+    if (p.labs[k] === 1) { const old = p.sups[k]; p.sups[k] = null; L.mark(S, 'I set up my own ' + b.name.toLowerCase() + '. I am the connect now' + (old ? ', so I cut ties with ' + old.name : '') + '.', 'good'); }
     return L.ok(S, 'My ' + b.name.toLowerCase() + ' is level ' + p.labs[k] + ' and makes about ' + DL.labOut(p, k) + ' bundles a year.', 'good');
   }));
   L.def('deal.auto', S => { const p = DL.get(S); if (!p.on) return L.no('I am not dealing.'); p.auto = !p.auto; return L.note(p.auto ? 'Auto-fill is on. Every year my people restock from my connects to meet demand before the street opens.' : 'Auto-fill is off. I will buy product myself.', p.auto ? 'good' : ''); });
@@ -143,7 +143,7 @@
     Object.keys(DL.LABS).forEach(k => { const lv = p.labs[k] || 0; if (!lv) return;
       const made = Math.round(DL.labOut(p, k) * (lay ? .5 : 1) * U.gauss(1, .1)), unit = Math.round(DL.P[k].whole * col(S) * DL.LAB_UNIT), room = Math.max(0, DL.cap(p) - DL.held(p)), keep = Math.min(made, room), extra = made - keep;
       p.inv[k] += keep; out.lab += made; out.labCost += made * unit;
-      const ws = Math.round(extra * DL.P[k].whole * col(S) * 1.4); out.whole += ws;
+      const ws = Math.round(extra * unit * 1.1); out.whole += ws; // overflow goes wholesale at a 10% markup on what it cost to make
       S.crime.heat += made * DL.P[k].heat * .12 / DL.boost(p.rank);
       if (U.chance(Math.min(.25, .025 * lv * (1 + S.crime.heat / 12) * Math.max(.5, 1 - p.crew.lt * .05)))) { p.labs[k] = Math.max(0, lv - 2); S.crime.heat += 5; L.mark(S, 'The DEA raided my ' + DL.LABS[k].name.toLowerCase() + ' and tore it apart.', 'bad'); }
     });

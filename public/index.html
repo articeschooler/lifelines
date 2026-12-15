@@ -656,22 +656,38 @@ var L = { v: 2, A: {}, hooks: {} };
   };
   A.child = (a, b) => { const l = A.defaults(); Object.keys(l).forEach(k => { l[k] = (U.chance(.5) ? a : b)[k]; }); l.skin = Math.round((a.skin + b.skin) / 2 + U.pick([0, 0, 0, 1, -1])); l.skin = U.clamp(l.skin, 0, 7);     l.beard = l.stache = l.glasses = l.tattoo = l.piercing = l.scar = 0; l.bd = U.int(0, A.backdrops.length - 1); l.top = U.int(0, A.tops.length - 1); return l; };
 
-  function hair(st, c, cd, cl) {
-    const cap = 'M50 100C44 60 68 36 100 36C132 36 156 60 150 100C146 80 138 66 124 62C108 70 80 70 66 62C58 70 52 84 50 100Z';
-    const sheen = '<path d="M70 52C82 42 104 40 120 46" stroke="' + cl + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".35"/>';
-    const F = d => '<path d="' + d + '" fill="' + c + '"/>';
+  // hair is built from the head's own outline, scaled up for volume and cut to a hairline, so it fits every face shape
+  const HW = [48, 52, 48, 44, 50], HT = [44, 46, 44, 40, 44];
+  const MASK = {
+    std: 'M-20 -20H220V106H153C150 84 142 70 128 63C112 71 88 71 72 63C58 70 50 84 47 106H-20Z',
+    side: 'M-20 -20H220V106H153C150 82 144 70 134 64C116 74 92 70 64 60C56 70 50 84 47 106H-20Z',
+    center: 'M-20 -20H220V112H154C152 88 146 72 134 64C120 63 107 56 100 49C93 56 80 63 66 64C54 72 48 88 46 112H-20Z',
+    bangs: 'M-20 -20H220V112H154C153 98 151 88 146 80Q100 84 54 80C49 88 47 98 46 112H-20Z',
+    high: 'M-20 -20H220V100H151C148 80 140 66 126 58C110 64 90 64 74 58C60 66 52 80 49 100H-20Z'
+  };
+  function hair(st, c, cd, cl, fi, id) {
+    const face = FACE[fi] || FACE[0], w = HW[fi] || 48, top = HT[fi] || 44, F = d => '<path d="' + d + '" fill="' + c + '"/>';
+    const cap = (sc, op) => '<path d="' + face + '" transform="translate(100 104) scale(' + sc + ') translate(-100 -104)" fill="' + c + '"' + (op ? ' opacity="' + op + '"' : '') + '/>';
+    let k = 0; const cut = (mask, inner) => { const cid = id + 'm' + (++k); return '<clipPath id="' + cid + '"><path d="' + MASK[mask] + '"/></clipPath><g clip-path="url(#' + cid + ')">' + inner + '</g>'; };
+    const ln = (d, col, wd, op) => '<path d="' + d + '" stroke="' + col + '" stroke-width="' + (wd || 1.6) + '" fill="none" stroke-linecap="round" opacity="' + (op || .55) + '"/>';
+    const y0 = 104 - (104 - top) * 1.09, sheen = ln('M' + (100 - w * .55) + ' ' + (y0 + 14) + 'Q' + (100 - w * .1) + ' ' + (y0 + 3) + ' ' + (100 + w * .4) + ' ' + (y0 + 8), cl, 4, .3);
+    const strands = ln('M' + (100 - w * .7) + ' ' + (y0 + 22) + 'Q' + (100 - w * .3) + ' ' + (y0 + 9) + ' ' + (100 + w * .15) + ' ' + (y0 + 8), cd, 1.4, .5) + ln('M' + (100 - w * .25) + ' ' + (y0 + 20) + 'Q' + (100 + w * .2) + ' ' + (y0 + 10) + ' ' + (100 + w * .7) + ' ' + (y0 + 20), cd, 1.4, .45);
     switch (st) {
-      case 1: return ['', '<path d="M52 96C50 62 70 42 100 42C130 42 150 62 148 96C140 72 124 60 100 60C76 60 60 72 52 96Z" fill="' + c + '" opacity=".82"/>'];
-      case 2: return ['', F(cap) + sheen];
-      case 3: return ['', F('M50 102C42 58 70 34 104 36C136 38 158 62 150 102C146 84 140 70 130 62C110 74 82 72 62 58C54 70 52 86 50 102Z') + '<path d="M62 58C70 48 82 42 96 40" stroke="' + cd + '" stroke-width="2" fill="none"/>' + sheen];
-      case 4: { let s = ''; [[58, 74, 15], [70, 54, 16], [88, 42, 16], [108, 40, 16], [126, 48, 16], [140, 64, 15], [146, 84, 12], [54, 92, 11], [100, 52, 14], [80, 60, 12], [120, 60, 12]].forEach((p, i) => { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + (i % 3 === 2 ? cd : c) + '"/>' + (i % 2 ? '' : '<circle cx="' + (p[0] - p[2] * .3) + '" cy="' + (p[1] - p[2] * .35) + '" r="' + p[2] * .3 + '" fill="' + cl + '" opacity=".22"/>'); }); return ['', s]; }
-      case 5: return [F('M44 100C38 50 70 30 100 30C130 30 162 50 156 100L162 178C142 186 128 172 126 150L74 150C72 172 58 186 38 178Z'), F('M50 100C46 62 70 38 100 38C130 38 154 62 150 100C140 76 122 62 100 64C78 62 60 76 50 100Z') + sheen];
-      case 6: return ['<circle cx="100" cy="26" r="17" fill="' + c + '"/><circle cx="96" cy="21" r="5" fill="' + cl + '" opacity=".3"/>', F(cap) + sheen];
-      case 7: return ['<circle cx="100" cy="76" r="62" fill="' + c + '"/><circle cx="74" cy="42" r="14" fill="' + cl + '" opacity=".18"/>', '<path d="M54 92C56 70 72 56 100 56C128 56 144 70 146 92C136 76 120 68 100 68C80 68 64 76 54 92Z" fill="' + c + '"/>'];
-      case 8: return ['', '<path d="M52 96C50 62 70 42 100 42C130 42 150 62 148 96C140 72 124 60 100 60C76 60 60 72 52 96Z" fill="' + c + '" opacity=".35"/>' + F('M88 64C84 30 92 12 100 10C108 12 116 30 112 64Z') + '<path d="M96 22C98 34 98 48 97 58" stroke="' + cl + '" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/>'];
-      case 9: return [F('M144 66C178 72 182 132 162 166C160 134 152 104 140 90Z'), F(cap) + sheen + '<circle cx="146" cy="72" r="5" fill="' + cd + '"/>'];
-      case 10: return [F('M44 100C38 50 70 30 100 30C130 30 162 50 156 100L158 138C146 148 132 142 128 126L72 126C68 142 54 148 42 138Z'), F('M50 98C46 60 70 36 100 36C130 36 154 60 150 98C150 88 146 80 142 76L58 76C54 80 50 88 50 98Z') + sheen];
-      case 11: { let b = ''; [44, 156].forEach(x => { for (let y = 112; y <= 182; y += 14) b += '<ellipse cx="' + x + '" cy="' + y + '" rx="8" ry="9" fill="' + ((y / 14 | 0) % 2 ? c : cd) + '"/>'; b += '<circle cx="' + x + '" cy="192" r="4" fill="' + cl + '"/>'; }); return [b, F('M50 102C42 58 70 34 100 36C130 34 158 58 150 102C146 84 138 70 126 64C110 70 90 70 74 64C62 70 54 84 50 102Z') + '<path d="M100 38V66" stroke="' + cd + '" stroke-width="2"/>' + sheen]; }
+      case 1: return ['', cut('high', cap(1.035, .8))];
+      case 2: return ['', cut('std', cap(1.09) + strands) + sheen];
+      case 3: return ['', cut('side', cap(1.1) + ln('M' + (100 - w * .72) + ' ' + (y0 + 20) + 'C' + (100 - w * .5) + ' ' + (y0 + 8) + ' ' + (100 - w * .2) + ' ' + (y0 + 3) + ' ' + (100 + w * .1) + ' ' + (y0 + 2), cd, 2.2, .7) + strands) + sheen];
+      case 4: { // curls hug the head outline instead of floating around it
+        let cs = ''; for (let a = 188; a <= 352; a += 14) { const r = a * Math.PI / 180, x = 100 + Math.cos(r) * (w + 6), y = 98 + Math.sin(r) * (98 - top + 10); cs += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="10.5" fill="' + c + '"/>'; }
+        let tex = ''; for (let yy = top - 2, row = 0; yy < 100; yy += 13, row++) for (let xx = 100 - w - 2 + (row % 2) * 8; xx < 100 + w + 6; xx += 16) if (Math.pow((xx - 100) / (w + 2), 2) + Math.pow((yy - 100) / (100 - top + 2), 2) < 1) tex += '<circle cx="' + xx + '" cy="' + yy + '" r="8.5" fill="' + (row % 2 ? cd : c) + '" opacity=".4"/><circle cx="' + (xx - 2) + '" cy="' + (yy - 2.5) + '" r="2.4" fill="' + cl + '" opacity=".22"/>';
+        return ['', cut('std', cap(1.12) + cs + tex)];
+      }
+      case 5: return [F('M' + (100 - w - 6) + ' 100C' + (100 - w - 10) + ' 50 70 ' + (top - 12) + ' 100 ' + (top - 12) + 'C130 ' + (top - 12) + ' ' + (100 + w + 10) + ' 50 ' + (100 + w + 6) + ' 100L' + (100 + w + 12) + ' 178C142 186 128 172 126 150L74 150C72 172 58 186 ' + (100 - w - 12) + ' 178Z'), cut('center', cap(1.1) + ln('M100 ' + (y0 + 2) + 'L100 ' + (y0 + 12), cd, 1.6, .6) + strands) + sheen];
+      case 6: return ['<circle cx="100" cy="' + (top - 16) + '" r="17" fill="' + c + '"/><circle cx="95" cy="' + (top - 21) + '" r="5" fill="' + cl + '" opacity=".3"/>', cut('high', cap(1.08) + ln('M' + (100 - w * .6) + ' ' + (y0 + 20) + 'Q100 ' + (y0 + 2) + ' ' + (100 + w * .6) + ' ' + (y0 + 20), cd, 1.3, .45)) + sheen];
+      case 7: return ['<ellipse cx="100" cy="' + (top + 34) + '" rx="' + (w + 20) + '" ry="' + Math.min(w + 16, 104 - top + 8) + '" fill="' + c + '"/><circle cx="' + (100 - w * .5) + '" cy="' + (top - 2) + '" r="14" fill="' + cl + '" opacity=".16"/>', cut('std', cap(1.15))];
+      case 8: return ['', cut('high', cap(1.03, .32)) + F('M88 ' + (top + 22) + 'C84 ' + (top - 12) + ' 92 ' + (top - 32) + ' 100 ' + (top - 34) + 'C108 ' + (top - 32) + ' 116 ' + (top - 12) + ' 112 ' + (top + 22) + 'Z') + ln('M97 ' + (top - 22) + 'C99 ' + (top - 10) + ' 99 ' + (top + 4) + ' 98 ' + (top + 14), cl, 3, .35)];
+      case 9: return [F('M' + (100 + w - 4) + ' 66C' + (100 + w + 30) + ' 72 ' + (100 + w + 34) + ' 132 ' + (100 + w + 14) + ' 166C' + (100 + w + 12) + ' 134 ' + (100 + w + 4) + ' 104 ' + (100 + w - 8) + ' 90Z'), cut('high', cap(1.08) + ln('M' + (100 - w * .7) + ' ' + (y0 + 24) + 'Q' + (100 + w * .2) + ' ' + (y0 + 4) + ' ' + (100 + w * .85) + ' ' + (y0 + 26), cd, 1.3, .45)) + sheen + '<circle cx="' + (100 + w - 2) + '" cy="72" r="5" fill="' + cd + '"/>'];
+      case 10: return [F('M' + (100 - w - 6) + ' 100C' + (100 - w - 10) + ' 50 70 ' + (top - 12) + ' 100 ' + (top - 12) + 'C130 ' + (top - 12) + ' ' + (100 + w + 10) + ' 50 ' + (100 + w + 6) + ' 100L' + (100 + w + 8) + ' 138C' + (100 + w - 4) + ' 148 132 142 128 126L72 126C68 142 ' + (100 - w + 4) + ' 148 ' + (100 - w - 8) + ' 138Z'), cut('bangs', cap(1.1) + ln('M' + (100 - w * .6) + ' 80V' + (y0 + 16) + 'M' + (100 - w * .1) + ' 81V' + (y0 + 8) + 'M' + (100 + w * .45) + ' 80V' + (y0 + 14), cd, 1.2, .35)) + sheen];
+      case 11: { let b = ''; [100 - w - 6, 100 + w + 6].forEach(x => { for (let y = 108; y <= 178; y += 14) b += '<ellipse cx="' + x + '" cy="' + y + '" rx="8" ry="9" fill="' + ((y / 14 | 0) % 2 ? c : cd) + '"/>'; b += '<circle cx="' + x + '" cy="188" r="4" fill="' + cl + '"/>'; }); return [b, cut('center', cap(1.08) + ln('M100 ' + (y0 + 2) + 'L100 ' + (y0 + 14), cd, 1.6, .6) + ln('M' + (100 - w * .8) + ' ' + (y0 + 26) + 'Q' + (100 - w * .4) + ' ' + (y0 + 8) + ' 100 ' + (y0 + 4) + 'Q' + (100 + w * .4) + ' ' + (y0 + 8) + ' ' + (100 + w * .8) + ' ' + (y0 + 26), cd, 1.2, .4)) + sheen]; }
     }
     return ['', ''];
   }
@@ -713,7 +729,7 @@ var L = { v: 2, A: {}, hooks: {} };
     const shirt = o.shirt || '#7c5cf0', kid = age < 13, sc = age < 2 ? .72 : age < 5 ? .8 : age < 9 ? .87 : age < 13 ? .92 : age < 17 ? .97 : 1;
     const face = FACE[look.face] || FACE[0], sad = o.mood === 'sad', glad = o.mood === 'glad';
     let hs = age < 2 && look.hair > 1 ? 1 : look.hair; if (age >= 70 && U.chance(0)) hs = 0;
-    const hp = hair(hs, 'url(#' + id + 'h)', hcd, hcl);
+    const hp = hair(hs, 'url(#' + id + 'h)', hcd, hcl, look.face, id);
     let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (o.view || '0 0 200 220') + '" role="img" aria-label="Portrait"><defs><clipPath id="' + id + '"><path d="' + face + '"/></clipPath><linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + U.shade(shirt, .12) + '"/><stop offset="1" stop-color="' + U.shade(shirt, -.3) + '"/></linearGradient>' +
       '<radialGradient id="' + id + 'f" cx=".4" cy=".36" r=".78"><stop offset="0" stop-color="' + U.shade(skin, .07) + '"/><stop offset=".55" stop-color="' + skin + '"/><stop offset="1" stop-color="' + U.shade(skin, -.16) + '"/></radialGradient>' +
       '<linearGradient id="' + id + 'h" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="' + U.shade(hc, .2) + '"/><stop offset=".45" stop-color="' + hc + '"/><stop offset="1" stop-color="' + U.shade(hc, -.28) + '"/></linearGradient>' +
@@ -2167,7 +2183,7 @@ var L = { v: 2, A: {}, hooks: {} };
       Object.assign(p, { v2: 1, sups: old, inv: { weed: 0, meth: 0, coke: 0 }, price: { weed: 1, meth: 1, coke: 1 }, cut: 0, crew: { runner: 0, muscle: 0, lt: 0 }, turf: [], stash: 0, dirty: 0, rep: 40, last: null, bought: {} });
       for (let i = 0; i < Math.max(1, p.terr || 1); i++) p.turf.push({ i, rival: 0 });
     }
-    p.labs = p.labs || { weed: 0, meth: 0, coke: 0 };
+    p.labs = p.labs || { weed: 0, meth: 0, coke: 0 }; Object.keys(p.labs).forEach(k => { if (p.labs[k] && p.sups[k]) p.sups[k] = null; });
     if (!p.r8) { p.r8 = 1; p.rank = [0, 1, 3, 4, 6][p.rank || 0] || 0; }
     return p;
   };
@@ -2190,7 +2206,7 @@ var L = { v: 2, A: {}, hooks: {} };
 
   /* ---- suppliers ---- */
   L.def('deal.find', (S, k) => on(S, p => {
-    const d = DL.P[k]; if (!d) return L.no('Unknown.'); if (p.rank < d.rank) return L.no('Nobody moving ' + d.name.toLowerCase() + ' deals with a ' + PT.dealerRanks[p.rank].toLowerCase() + '. I need to move up first.');
+    const d = DL.P[k]; if (!d) return L.no('Unknown.'); if (p.labs && p.labs[k]) return L.no('I make my own ' + d.name.toLowerCase() + ' now. I do not need a connect.'); if (p.rank < d.rank) return L.no('Nobody moving ' + d.name.toLowerCase() + ' deals with a ' + PT.dealerRanks[p.rank].toLowerCase() + '. I need to move up first.');
     if (L.used(S, 'dfind' + k)) return L.no('I already looked for a ' + d.name.toLowerCase() + ' connect this year.'); L.use(S, 'dfind' + k);
     const fee = Math.round(d.whole * 5 * col(S)); if (!spend(S, p, fee)) return L.no('Meeting a new connect takes ' + U.money(fee) + ' to show I am serious.');
     S.crime.heat += .4; const sk = L.crime.overall(S);
@@ -2200,7 +2216,7 @@ var L = { v: 2, A: {}, hooks: {} };
     return L.ok(S, 'I found a ' + d.name.toLowerCase() + ' connect: ' + p.sups[k].name + '.', 'good');
   }));
   L.def('deal.buy', (S, k, qty) => on(S, p => {
-    const d = DL.P[k], s = p.sups[k]; if (!d) return L.no('Unknown.'); if (!s) return L.no('I need a ' + d.name.toLowerCase() + ' supplier first.');
+    const d = DL.P[k], s = p.sups[k]; if (!d) return L.no('Unknown.'); if (p.labs && p.labs[k]) return L.no('My ' + DL.LABS[k].name.toLowerCase() + ' supplies all my ' + d.name.toLowerCase() + '.'); if (!s) return L.no('I need a ' + d.name.toLowerCase() + ' supplier first.');
     qty = Math.floor(+qty || 0); if (qty <= 0) return L.no('Enter how many bundles to buy.');
     const left = s.cap - (S.used['db' + k] || 0); if (left <= 0) return L.no(s.name + ' has nothing more for me this year.');
     const room = DL.cap(p) - DL.held(p); if (room <= 0) return L.no('My stash is full. I need another stash house.');
@@ -2225,7 +2241,7 @@ var L = { v: 2, A: {}, hooks: {} };
     if ((p.labs[k] || 0) >= DL.LAB_MAX) return L.no('It is as big as it can get without the whole country noticing.');
     const c = DL.labCost(S, p, k); if (!spend(S, p, c)) return L.no('That costs ' + U.money(c) + '.');
     p.labs[k] = (p.labs[k] || 0) + 1; S.crime.heat += 1;
-    if (p.labs[k] === 1) L.mark(S, 'I set up my own ' + b.name.toLowerCase() + '. I am the connect now.', 'good');
+    if (p.labs[k] === 1) { const old = p.sups[k]; p.sups[k] = null; L.mark(S, 'I set up my own ' + b.name.toLowerCase() + '. I am the connect now' + (old ? ', so I cut ties with ' + old.name : '') + '.', 'good'); }
     return L.ok(S, 'My ' + b.name.toLowerCase() + ' is level ' + p.labs[k] + ' and makes about ' + DL.labOut(p, k) + ' bundles a year.', 'good');
   }));
   L.def('deal.auto', S => { const p = DL.get(S); if (!p.on) return L.no('I am not dealing.'); p.auto = !p.auto; return L.note(p.auto ? 'Auto-fill is on. Every year my people restock from my connects to meet demand before the street opens.' : 'Auto-fill is off. I will buy product myself.', p.auto ? 'good' : ''); });
@@ -2276,7 +2292,7 @@ var L = { v: 2, A: {}, hooks: {} };
     Object.keys(DL.LABS).forEach(k => { const lv = p.labs[k] || 0; if (!lv) return;
       const made = Math.round(DL.labOut(p, k) * (lay ? .5 : 1) * U.gauss(1, .1)), unit = Math.round(DL.P[k].whole * col(S) * DL.LAB_UNIT), room = Math.max(0, DL.cap(p) - DL.held(p)), keep = Math.min(made, room), extra = made - keep;
       p.inv[k] += keep; out.lab += made; out.labCost += made * unit;
-      const ws = Math.round(extra * DL.P[k].whole * col(S) * 1.4); out.whole += ws;
+      const ws = Math.round(extra * unit * 1.1); out.whole += ws; // overflow goes wholesale at a 10% markup on what it cost to make
       S.crime.heat += made * DL.P[k].heat * .12 / DL.boost(p.rank);
       if (U.chance(Math.min(.25, .025 * lv * (1 + S.crime.heat / 12) * Math.max(.5, 1 - p.crew.lt * .05)))) { p.labs[k] = Math.max(0, lv - 2); S.crime.heat += 5; L.mark(S, 'The DEA raided my ' + DL.LABS[k].name.toLowerCase() + ' and tore it apart.', 'bad'); }
     });
@@ -4548,12 +4564,12 @@ var L = { v: 2, A: {}, hooks: {} };
       o += card('Product', '<div class="tog-row"><div><b>Auto-fill to demand</b><small>Each year my people restock every drug from my connects up to demand, before sales. Uses only money I have.</small></div><button class="tog' + (p.auto ? ' on' : '') + '" data-do="deal.auto" data-args="[]" role="switch" aria-checked="' + !!p.auto + '" aria-label="Auto-fill to demand"><i></i></button></div>' + kv('Stash', held + ' of ' + cap + ' bundles') + kv('I can sell', DL.sellCap(p) + ' bundles a year') + K.map(k => {
         const d = DL.P[k], su = p.sups[k], lock = p.rank < d.rank, dem = DL.demand(S, p, k), left = su ? su.cap - (S.used['db' + k] || 0) : 0;
         return '<div class="prod"><div class="prod-h"><b>' + d.name + '</b>' + (lock ? '<span class="pill">Unlocks at ' + PT.dealerRanks[d.rank] + '</span>' : '<span class="pill' + (p.inv[k] ? ' good' : '') + '">' + p.inv[k] + ' in stash</span>') + '</div>' +
-          (lock ? '' : (su ? kv('Connect', h(su.name) + ' · ' + Math.round(su.rel * 100) + '% reliable · ' + (su.sting < .04 ? 'solid' : su.sting < .08 ? 'uneasy' : '<span class="neg">feels off</span>')) + kv('Buy at', M(DL.whole(S, p, k)) + ' · ' + left + ' left this year') : (p.labs && p.labs[k] ? note('No connect needed. My ' + DL.LABS[k].name.toLowerCase() + ' makes about ' + DL.labOut(p, k) + ' a year.', 'good') : note('No ' + d.name.toLowerCase() + ' connect.', 'bad'))) +
+          (lock ? '' : (su ? kv('Connect', h(su.name) + ' · ' + Math.round(su.rel * 100) + '% reliable · ' + (su.sting < .04 ? 'solid' : su.sting < .08 ? 'uneasy' : '<span class="neg">feels off</span>')) + kv('Buy at', M(DL.whole(S, p, k)) + ' · ' + left + ' left this year') : (p.labs && p.labs[k] ? note('No connect needed. My ' + DL.LABS[k].name.toLowerCase() + ' makes about ' + DL.labOut(p, k) + ' a year and fills my stash automatically.', 'good') : note('No ' + d.name.toLowerCase() + ' connect.', 'bad'))) +
             kv('Sell at', M(DL.street(S, p, k)) + ' · demand ' + dem + ' a year') + UI.chips('deal.price', [k], DL.PRICE.map((x, i) => [i, x[0]]), p.price[k]) +
-            '<div class="btns">' + (su ? UI.input('dq' + k, 'Bundles') + btn('Buy', 'deal.buy', [k, '@n:dq' + k], { cls: 'sm primary', dis: left <= 0 }) + btn('Fill to demand', 'deal.buy', [k, Math.max(0, dem - p.inv[k])], { cls: 'sm', dis: left <= 0 || dem <= p.inv[k] }) : '') + btn(su ? 'New connect' : 'Find a connect · ' + SH(d.whole * 5 * L.col(S)), 'deal.find', [k], { cls: 'sm' + (su ? '' : ' primary'), dis: !!S.used['dfind' + k] }) + '</div>') + '</div>';
+            '<div class="btns">' + (su ? UI.input('dq' + k, 'Bundles') + btn('Buy', 'deal.buy', [k, '@n:dq' + k], { cls: 'sm primary', dis: left <= 0 }) + btn('Fill to demand', 'deal.buy', [k, Math.max(0, dem - p.inv[k])], { cls: 'sm', dis: left <= 0 || dem <= p.inv[k] }) : '') + (p.labs && p.labs[k] ? '' : btn(su ? 'New connect' : 'Find a connect · ' + SH(d.whole * 5 * L.col(S)), 'deal.find', [k], { cls: 'sm' + (su ? '' : ' primary'), dis: !!S.used['dfind' + k] })) + '</div>') + '</div>';
       }).join('') + '<h4>Cutting the product</h4>' + UI.chips('deal.cut', [], DL.CUT.map((x, i) => [i, x[0]]), p.cut) + note('Stretching it turns each bundle into more to sell, but street rep drops every year. Cheap prices pull more customers. Premium pays more per bundle but fewer people buy.'));
       // crew
-      o += card('Labs · be your own connect', Object.keys(DL.LABS).map(k => { const b = DL.LABS[k], lv = p.labs[k] || 0, lock = p.rank < b.rank; return row(b.name + (lv ? ' ' + UI.pill('Level ' + lv, 'good') : ''), h(b.desc) + (lv ? ' · makes about ' + DL.labOut(p, k) + ' a year at ' + SH(DL.P[k].whole * L.col(S) * DL.LAB_UNIT) + ' each' : ''), lock ? UI.pill('Needs ' + PT.dealerRanks[b.rank]) : lv >= DL.LAB_MAX ? '' : btn((lv ? 'Expand' : 'Build') + ' · ' + SH(DL.labCost(S, p, k)), 'deal.lab', [k], { cls: 'sm' + (lv ? '' : ' primary') })); }).join('') + (p.last && p.last.lab ? kv('Labs made last year', p.last.lab + ' bundles') + (p.last.whole ? kv('Sold wholesale to other crews', M(p.last.whole)) : '') : '') + UI.note('Labs fill your stash every year without a supplier. Anything that will not fit gets sold wholesale to other crews at a markup. The DEA raids big labs, so keep lieutenants and heat in check.'));
+      o += card('Labs · be your own connect', Object.keys(DL.LABS).map(k => { const b = DL.LABS[k], lv = p.labs[k] || 0, lock = p.rank < b.rank; return row(b.name + (lv ? ' ' + UI.pill('Level ' + lv, 'good') : ''), h(b.desc) + (lv ? ' · makes about ' + DL.labOut(p, k) + ' a year at ' + SH(DL.P[k].whole * L.col(S) * DL.LAB_UNIT) + ' each' : ''), lock ? UI.pill('Needs ' + PT.dealerRanks[b.rank]) : lv >= DL.LAB_MAX ? '' : btn((lv ? 'Expand' : 'Build') + ' · ' + SH(DL.labCost(S, p, k)), 'deal.lab', [k], { cls: 'sm' + (lv ? '' : ' primary') })); }).join('') + (p.last && p.last.lab ? kv('Labs made last year', p.last.lab + ' bundles') + (p.last.whole ? kv('Sold wholesale to other crews', M(p.last.whole)) : '') : '') + UI.note('A lab replaces your connect for that drug: it fills your stash automatically every year. When the stash is full, the extra goes wholesale to other crews for a 10% markup, so add stash houses to sell more on the street. The DEA raids big labs, so keep lieutenants and heat in check.'));
       o += card('Crew · ' + M(DL.wages(S, p)) + ' a year', Object.keys(DL.CREW).map(k => { const c = DL.CREW[k]; return row(c.name + ' · ' + p.crew[k], h(c.desc) + ' · ' + SH(c.wage * L.col(S)) + ' a year each', btn('Hire', 'deal.hire', [k], { cls: 'sm', dis: k === 'lt' && p.rank < 3 }) + (k !== 'lt' ? btn('Hire 10', 'deal.hireN', [k, 10], { cls: 'sm' }) : '') + btn('Let go', 'deal.fire', [k], { cls: 'sm', dis: !p.crew[k] })); }).join('') +
         (p.turf.length > 3 && p.crew.lt < Math.ceil(p.turf.length / 3) - 1 ? note('Too few lieutenants for this much territory. Sales are slipping.', 'bad') : '') + note('Crew is paid from dirty money first.'));
       // territory
