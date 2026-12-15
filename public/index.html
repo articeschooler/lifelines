@@ -4083,11 +4083,13 @@ var L = { v: 2, A: {}, hooks: {} };
   });
 
   /* ---------- directing ---------- */
+  // a first-time director gets paid like one; the fee only climbs with more films and a reputation for good ones
+  AC.dirFee = S => { const a = A(S); if (a.dirRep == null) a.dirRep = 10; return Math.round(60000 * Math.pow(1.35, Math.min(a.dirCredits, 15)) * (.6 + a.dirRep / 60) * L.col(S) / 1000) * 1000; };
   L.def('actor.direct', S => {
     const a = A(S); if (!a.on) return L.no('I am not acting.'); if (a.credits.length < 8 || a.skill < 60) return L.no('Studios want 8 credits and 60 skill before they hand me the director\'s chair.');
     if (L.used(S, 'adirect')) return L.no('Directing one film a year is plenty.'); if (AC.full(S)) return L.no('My schedule is full this year.');
     L.use(S, 'adirect'); if (!a.dir) a.dir = Math.round(20 + a.skill / 3 + (S.st.smarts - 50) / 5 + (S.st.art - 50) / 5);
-    const fee = Math.round((400000 + AC.power(S) * 30000) * L.col(S)), t = AC.title(S); L.earn(S, fee, 'Acting', true); a.earned += fee; a.proj.push({ id: 'drama', t, pay: fee, dir: 1 });
+    const fee = AC.dirFee(S), t = AC.title(S); L.earn(S, fee, 'Acting', true); a.earned += fee; a.proj.push({ id: 'drama', t, pay: fee, dir: 1 });
     L.mark(S, 'I signed on to direct ' + t + ' for ' + U.short(fee) + '.', 'good'); return L.note('Behind the camera for once.', 'good');
   });
 
@@ -4100,7 +4102,7 @@ var L = { v: 2, A: {}, hooks: {} };
     const fresh = a.credits.slice(before), sp = AC.power(S); let night = null;
     fresh.forEach((c, k) => {
       const pj = projs[k] || {}, r = AC.role(pj.id) || {};
-      if (pj.dir) { a.dirCredits++; c.role = 'Director'; a.dir = Math.min(100, a.dir + U.int(2, 5)); c.q = Math.round(U.clamp(a.dir * .7 + U.gauss(25, 14), 5, 100)); if (c.q >= 88 && U.chance(.2)) { a.noms++; if (U.chance(.35)) { a.wins++; c.award = 'Best Director'; L.mark(S, 'I won the Golden Reel for Best Director for ' + c.t + '!', 'gold'); night = { t: c.t, won: 1, cat: 'Best Director' }; } else night = night || { t: c.t, won: 0, cat: 'Best Director' }; } }
+      if (pj.dir) { a.dirCredits++; c.role = 'Director'; a.dir = Math.min(100, a.dir + U.int(2, 5)); c.q = Math.round(U.clamp(a.dir * .7 + U.gauss(25, 14), 5, 100)); a.dirRep = U.clamp((a.dirRep == null ? 10 : a.dirRep) + (c.q - 55) / 6 + 2); L.say(S, 'As a director, ' + c.t + ' earned ' + c.q + '% from critics. ' + (c.q >= 70 ? 'Studios are taking me more seriously behind the camera.' : c.q < 40 ? 'Studios are not rushing to hire me again.' : 'A solid outing.'), c.q >= 70 ? 'good' : c.q < 40 ? 'bad' : ''); if (c.q >= 88 && U.chance(.2)) { a.noms++; if (U.chance(.35)) { a.wins++; c.award = 'Best Director'; L.mark(S, 'I won the Golden Reel for Best Director for ' + c.t + '!', 'gold'); night = { t: c.t, won: 1, cat: 'Best Director' }; } else night = night || { t: c.t, won: 0, cat: 'Best Director' }; } }
       if (c.kind === 'film' || pj.own || pj.dir) {
         const budget = pj.own ? (a.prods.find(p => p.t === c.t) || {}).budget || 0 : Math.max(2e6, (pj.pay || r.pay || 1e5) * U.int(8, 18));
         const gross = Math.round(budget * Math.max(.05, (.15 + c.q / 55) * (.6 + sp / 160) * Math.exp(U.gauss(0, .5))));
@@ -4971,7 +4973,7 @@ var L = { v: 2, A: {}, hooks: {} };
     o += card('Get better', btns([btn('Private acting coach · ' + SH(L.price(S, 1500 + a.skill * 60)), 'actor.coach', [], { cls: 'sm', dis: !!S.used.acoach }), btn('Free improv workshop', 'actor.workshop', [], { cls: 'sm', dis: !!S.used.awork }), btn('New headshots · ' + SH(L.price(S, 600)), 'actor.headshots', [], { cls: 'sm', dis: !!S.used.ahead }), btn('Publicity push · ' + SH(5000 + S.fame.followers * .01), 'actor.press', [], { cls: 'sm', dis: !!S.used.apress })]) +
       '<h4>Representation</h4>' + AC.AGENTS.slice(1).map((t, i) => row(h(t.name), (t.cut * 100) + '% cut · ' + t.auds + ' auditions a year · wants ' + t.rep + ' rep' + (t.fame ? ' and ' + F(t.fame) + ' followers' : ''), a.agent >= i + 1 ? pill('Signed', 'good') : btn('Pitch', 'actor.agent', [i + 1], { cls: 'sm' }))).join(''));
     o += card('Hollywood power moves', row('Brand deal', ti >= 2 ? 'Be the face of a big brand · about ' + M(AC.brandPay(S)) : 'Brands want rising stars and up', btn(S.used.aendorse ? 'Done' : 'Sign', 'actor.endorse', [], { cls: 'sm', dis: ti < 2 || !!S.used.aendorse })) +
-      row('Direct a film', a.credits.length >= 8 && a.skill >= 60 ? 'A studio pays me to direct · director skill ' + (a.dir || 'new') + (a.dirCredits ? ' · ' + a.dirCredits + ' directed' : '') : 'Needs 8 credits and 60 skill', btn(S.used.adirect ? 'Done' : 'Direct', 'actor.direct', [], { cls: 'sm', dis: a.credits.length < 8 || a.skill < 60 || !!S.used.adirect })) +
+      row('Direct a film', a.credits.length >= 8 && a.skill >= 60 ? (a.dirCredits ? a.dirCredits + ' directed · director rep ' + Math.round(a.dirRep || 10) + ' · ' : 'My first film behind the camera · ') + 'pays ' + M(AC.dirFee(S)) : 'Needs 8 credits and 60 skill', btn(S.used.adirect ? 'Done' : 'Direct', 'actor.direct', [], { cls: 'sm', dis: a.credits.length < 8 || a.skill < 60 || !!S.used.adirect })) +
       (a.co ? '<h4>' + h(a.co) + '</h4><p class="mute small">Fund a movie and keep half of what it grosses. Starring in it uses a spot in my schedule and adds my star power.</p>' + AC.PROD.map((p, i) => row(p[0], h(p[2]) + ' · budget ' + M(p[1] * L.col(S)), btn('Make it', 'actor.produce', [i, 0], { cls: 'sm', dis: !!S.used.aprod }) + btn('Star in it', 'actor.produce', [i, 1], { cls: 'sm primary', dis: !!S.used.aprod || L.actor.full(S) }))).join('') + (a.bp ? kv('Best Picture wins', a.bp) : '')
         : row('Start a production company', ti >= 3 ? 'Make my own movies · ' + M(1000000 * L.col(S)) : 'Needs Leading actor tier', btn('Found it', 'actor.prodco', [], { cls: 'sm', dis: ti < 3 }))));
     if (a.credits.length) o += card('Filmography · ' + a.credits.length + ' credits', a.credits.slice(-14).reverse().map(c => row(h(c.t) + ' <span class="mute">' + c.y + '</span>' + (c.award ? ' ' + pill('🏆 ' + h(c.award), 'good') : c.hit ? ' ' + pill('Hit', 'good') : ''), h(c.role) + (c.bo ? ' · ' + SH(c.bo) + ' box office' : c.views ? ' · ' + c.views + 'M viewers' : ''), '<b class="' + (c.q >= 70 ? 'pos' : c.q < 35 ? 'neg' : '') + '">' + c.q + '%</b>')).join(''));

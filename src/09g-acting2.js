@@ -63,11 +63,13 @@
   });
 
   /* ---------- directing ---------- */
+  // a first-time director gets paid like one; the fee only climbs with more films and a reputation for good ones
+  AC.dirFee = S => { const a = A(S); if (a.dirRep == null) a.dirRep = 10; return Math.round(60000 * Math.pow(1.35, Math.min(a.dirCredits, 15)) * (.6 + a.dirRep / 60) * L.col(S) / 1000) * 1000; };
   L.def('actor.direct', S => {
     const a = A(S); if (!a.on) return L.no('I am not acting.'); if (a.credits.length < 8 || a.skill < 60) return L.no('Studios want 8 credits and 60 skill before they hand me the director\'s chair.');
     if (L.used(S, 'adirect')) return L.no('Directing one film a year is plenty.'); if (AC.full(S)) return L.no('My schedule is full this year.');
     L.use(S, 'adirect'); if (!a.dir) a.dir = Math.round(20 + a.skill / 3 + (S.st.smarts - 50) / 5 + (S.st.art - 50) / 5);
-    const fee = Math.round((400000 + AC.power(S) * 30000) * L.col(S)), t = AC.title(S); L.earn(S, fee, 'Acting', true); a.earned += fee; a.proj.push({ id: 'drama', t, pay: fee, dir: 1 });
+    const fee = AC.dirFee(S), t = AC.title(S); L.earn(S, fee, 'Acting', true); a.earned += fee; a.proj.push({ id: 'drama', t, pay: fee, dir: 1 });
     L.mark(S, 'I signed on to direct ' + t + ' for ' + U.short(fee) + '.', 'good'); return L.note('Behind the camera for once.', 'good');
   });
 
@@ -80,7 +82,7 @@
     const fresh = a.credits.slice(before), sp = AC.power(S); let night = null;
     fresh.forEach((c, k) => {
       const pj = projs[k] || {}, r = AC.role(pj.id) || {};
-      if (pj.dir) { a.dirCredits++; c.role = 'Director'; a.dir = Math.min(100, a.dir + U.int(2, 5)); c.q = Math.round(U.clamp(a.dir * .7 + U.gauss(25, 14), 5, 100)); if (c.q >= 88 && U.chance(.2)) { a.noms++; if (U.chance(.35)) { a.wins++; c.award = 'Best Director'; L.mark(S, 'I won the Golden Reel for Best Director for ' + c.t + '!', 'gold'); night = { t: c.t, won: 1, cat: 'Best Director' }; } else night = night || { t: c.t, won: 0, cat: 'Best Director' }; } }
+      if (pj.dir) { a.dirCredits++; c.role = 'Director'; a.dir = Math.min(100, a.dir + U.int(2, 5)); c.q = Math.round(U.clamp(a.dir * .7 + U.gauss(25, 14), 5, 100)); a.dirRep = U.clamp((a.dirRep == null ? 10 : a.dirRep) + (c.q - 55) / 6 + 2); L.say(S, 'As a director, ' + c.t + ' earned ' + c.q + '% from critics. ' + (c.q >= 70 ? 'Studios are taking me more seriously behind the camera.' : c.q < 40 ? 'Studios are not rushing to hire me again.' : 'A solid outing.'), c.q >= 70 ? 'good' : c.q < 40 ? 'bad' : ''); if (c.q >= 88 && U.chance(.2)) { a.noms++; if (U.chance(.35)) { a.wins++; c.award = 'Best Director'; L.mark(S, 'I won the Golden Reel for Best Director for ' + c.t + '!', 'gold'); night = { t: c.t, won: 1, cat: 'Best Director' }; } else night = night || { t: c.t, won: 0, cat: 'Best Director' }; } }
       if (c.kind === 'film' || pj.own || pj.dir) {
         const budget = pj.own ? (a.prods.find(p => p.t === c.t) || {}).budget || 0 : Math.max(2e6, (pj.pay || r.pay || 1e5) * U.int(8, 18));
         const gross = Math.round(budget * Math.max(.05, (.15 + c.q / 55) * (.6 + sp / 160) * Math.exp(U.gauss(0, .5))));
