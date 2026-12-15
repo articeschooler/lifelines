@@ -121,12 +121,12 @@
   L.def('deal.stash', (S, n) => on(S, p => { if (p.stash >= DL.MAXSTASH) return L.no(DL.MAXSTASH + ' stash houses is the most one operation can run.'); n = Math.max(1, Math.min(+n || 1, DL.MAXSTASH - p.stash)); let got = 0; while (got < n) { const c = DL.stashCost(S, p); if (!spend(S, p, c)) break; p.stash++; got++; } if (!got) return L.no('A stash house costs ' + U.money(DL.stashCost(S, p)) + '.'); return L.ok(S, 'I set up ' + (got > 1 ? got + ' new stash houses' : 'stash house number ' + p.stash) + '. Storage is now ' + DL.cap(p) + ' bundles.', ''); }));
   L.def('deal.hireN', (S, k, n) => { let r; for (let i = 0; i < (+n || 1); i++) { r = L.run(S, 'deal.hire', [k]); if (!r || r.ok === false) break; } return r; });
   DL.laundry = S => { const p = S.paths.dealer || {}; return Math.round(250000 * col(S) * Math.pow(DL.boost(p.rank), 1.3) * (1 + (p.stash || 0) * .05) + U.sum(S.biz.map(b => b.value)) * .5); };
-  DL.fee = S => S.biz.length ? .12 : .35;
+  DL.fee = S => S.biz.length ? 0 : .35; // my own business cleans it for free; the yearly cap still limits how much
   L.def('deal.launder', (S, amt) => on(S, p => {
     amt = Math.round(+amt || 0); if (amt <= 0) return L.no('Enter an amount to clean.'); amt = Math.min(amt, p.dirty); if (amt <= 0) return L.no('I have no dirty money.');
     const left = DL.laundry(S) - (S.used.dlaund || 0); if (left <= 0) return L.no('I cannot clean any more this year without drawing attention.'); amt = Math.min(amt, left);
     const fee = DL.fee(S), clean = Math.round(amt * (1 - fee)); p.dirty -= amt; S.used.dlaund = (S.used.dlaund || 0) + amt; S.cash += clean; L.ledger(S, 'inc', 'Laundered money', clean);
-    return L.ok(S, 'I cleaned ' + U.short(amt) + ' ' + (S.biz.length ? 'through my businesses' : 'through a launderer') + ' and kept ' + U.short(clean) + '.', 'good');
+    return L.ok(S, (S.biz.length ? 'I ran ' + U.short(amt) + ' through my own business books. No fee, every dollar came out clean.' : 'I cleaned ' + U.short(amt) + ' through a launderer and kept ' + U.short(clean) + '.'), 'good');
   }));
   L.def('deal.laylow', S => on(S, p => { if (L.used(S, 'dlay')) return L.no('I am already laying low this year.'); L.use(S, 'dlay'); return L.ok(S, 'I decided to lay low for the rest of the year.', ''); }));
   L.def('deal.bribe', S => on(S, p => { if (L.used(S, 'dbr')) return L.no('I already paid someone off this year.'); L.use(S, 'dbr'); const c = Math.round(4000 * (p.rank + 1) * col(S)); if (!spend(S, p, c)) { S.used.dbr = 0; return L.no('That takes ' + U.money(c) + '.'); } S.crime.heat *= .55; return L.ok(S, 'I paid a cop to look the other way.', ''); }));
