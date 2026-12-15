@@ -296,6 +296,11 @@ input,select,textarea,.inp,.xcode{font-size:16px!important}
 .legend-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--mute);align-items:center}.legend-row i{width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:-6px}
 .rk{border-top:1px dashed var(--line2);padding:11px 0 6px}.rk:first-of-type{border-top:0}.rk-h{display:flex;justify-content:space-between;align-items:center}.rk-h b{font-family:var(--disp);font-size:16px}.rk small{display:block;margin:2px 0 4px}
 .card.warcard{border-color:#5a2a33;background:linear-gradient(160deg,#2a1419,var(--panel) 70%)}
+.lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:6px 0 14px}
+.lot{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;padding:0;color:inherit;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.lot:hover{border-color:var(--accent,#a78bfa);transform:translateY(-2px)}.lot:active{transform:scale(.99)}
+.lot .art{aspect-ratio:5/2.4;overflow:hidden}.lot .art svg{width:100%;height:auto;display:block;margin-top:-6%}
+.lot-t{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}.lot-t em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.lot-t b{font-family:var(--disp);font-size:19px}.lot-t small{color:var(--mute);font-size:13px;line-height:1.4}.lot-t span{margin-top:6px;font-size:13px;font-weight:700;color:#c4b5fd}
 </style>
 </head><body><div id="app"></div><div id="sheet" hidden></div><div id="modal" hidden></div><div id="toasts" aria-live="polite"></div>
 <script>
@@ -1324,10 +1329,14 @@ var L = { v: 2, A: {}, hooks: {} };
 
   /* ================= PROPERTY ================= */
   const PR = L.prop = {};
-  PR.own = (S, it) => ({ uid: U.uid(), id: it.id, name: it.name, type: it.type, price: it.price, value: it.price, up: it.up, appr: it.appr, art: it.art, cond: 100, loan: null, got: S.age });
+  PR.nm = a => a.keep ? (a.type === 'house' ? a.name[0].toLowerCase() + a.name.slice(1) : a.name) : a.name.toLowerCase();
+  PR.own = (S, it) => Object.assign({ uid: U.uid(), id: it.id, name: it.name, type: it.type, price: it.price, value: it.price, up: it.up, appr: it.appr, art: it.art, cond: it.cond || 100, loan: null, got: S.age }, it.keep ? { keep: 1, meta: it.meta } : {});
   PR.terms = (S, it) => { const lt = it.type === 'house' || it.type === 'vacation' ? 'mortgage' : 'auto'; return { lt, ok: F.can(S, lt) && it.price >= 15000, down: F.down(S, lt), rate: F.rate(S, lt) }; };
   L.def('prop.buy', (S, id, mode) => {
-    const it = D.item[id]; if (!it) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18 to buy that.'); if (S.prison) return L.no('Not from prison.');
+    const it = D.item[id]; if (!it) return L.no('Unknown.'); return PR.purchase(S, it, mode);
+  });
+  PR.purchase = (S, it, mode) => { const id = it.id;
+    if (S.age < 18) return L.no('I must be 18 to buy that.'); if (S.prison) return L.no('Not from prison.');
     if (it.type === 'car' && !S.flags.license) return L.no('I need a driver license first. That is in Activities.'); if (id === 'prop' && !S.flags.pilot) return L.no('I need a pilot license first.');
     let down = it.price, loan = 0; const t = PR.terms(S, it);
     if (mode === 'loan') {
@@ -1340,18 +1349,18 @@ var L = { v: 2, A: {}, hooks: {} };
     if (loan) a.loan = F.addLoan(S, { type: t.lt, name: (t.lt === 'mortgage' ? 'Mortgage: ' : 'Loan: ') + it.name, bal: loan, rate: t.rate, pm: t.lt === 'mortgage' ? .055 : .2 }).id;
     S.assets.push(a); L.stat(S, 'happy', it.price > 500000 ? 8 : 4);
     if (it.type === 'house' && S.home.type !== 'own') { a.home = true; S.home = { type: 'own', uid: a.uid }; }
-    L.mark(S, 'I bought a ' + it.name.toLowerCase() + ' for ' + U.short(it.price) + (loan ? ' with ' + Math.round(t.down * 100) + '% down.' : '.'), 'good'); return L.note('It is mine.', 'good');
-  });
+    L.mark(S, 'I bought a ' + PR.nm(it) + ' for ' + U.short(it.price) + (loan ? ' with ' + Math.round(t.down * 100) + '% down.' : '.'), 'good'); const r = L.note('It is mine.', 'good'); r.asset = a; return r;
+  };
   L.def('prop.sell', (S, uid) => {
     const a = S.assets.find(x => x.uid === uid); if (!a) return L.no('Not found.'); const l = S.loans.find(x => x.id === a.loan), net = Math.round(a.value * .95) - (l ? l.bal : 0);
     if (l) S.loans = S.loans.filter(x => x !== l); S.cash += net; S.assets = S.assets.filter(x => x !== a);
     if (a.home) { const other = S.assets.find(x => x.type === 'house'); if (other) { other.home = true; S.home = { type: 'own', uid: other.uid }; } else { S.home = { type: 'rent', tier: 'studio' }; L.say(S, 'With the house sold, I moved into a rented studio.'); } }
-    return L.ok(S, 'I sold my ' + a.name.toLowerCase() + ' and walked away with ' + U.money(net) + '.', '');
+    return L.ok(S, 'I sold my ' + PR.nm(a) + ' and walked away with ' + U.money(net) + '.', '');
   });
   PR.fixCost = a => Math.round(a.price * (100 - a.cond) / 100 * .12);
-  L.def('prop.repair', (S, uid) => { const a = S.assets.find(x => x.uid === uid); if (!a) return L.no('Not found.'); if (a.cond >= 96) return L.no('It is in great shape already.'); const c = PR.fixCost(a); if (!L.pay(S, c, 'Repairs')) return L.no('Repairs cost ' + U.money(c) + '.'); a.cond = 100; return L.ok(S, 'I had my ' + a.name.toLowerCase() + ' fully repaired.', ''); });
+  L.def('prop.repair', (S, uid) => { const a = S.assets.find(x => x.uid === uid); if (!a) return L.no('Not found.'); if (a.cond >= 96) return L.no('It is in great shape already.'); const c = PR.fixCost(a); if (!L.pay(S, c, 'Repairs')) return L.no('Repairs cost ' + U.money(c) + '.'); a.cond = 100; return L.ok(S, 'I had my ' + PR.nm(a) + ' fully repaired.', ''); });
   L.def('prop.rent', (S, tier) => { const r = D.rent.find(x => x.id === tier); if (!r) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18 to sign a lease.'); if (S.prison) return L.no('Not from prison.'); S.assets.forEach(a => { a.home = false; }); S.home = { type: 'rent', tier }; if (!S.flags.movedOut) { S.flags.movedOut = 1; L.mark(S, 'I moved out on my own into a ' + r.name.toLowerCase() + '.', 'good'); return L.note('My own place.', 'good'); } return L.ok(S, 'I moved into a ' + r.name.toLowerCase() + '.', ''); });
-  L.def('prop.home', (S, uid) => { const a = S.assets.find(x => x.uid === uid && x.type === 'house'); if (!a) return L.no('Not found.'); S.assets.forEach(x => { x.home = false; }); a.home = true; S.home = { type: 'own', uid }; return L.ok(S, 'I moved into my ' + a.name.toLowerCase() + '.', ''); });
+  L.def('prop.home', (S, uid) => { const a = S.assets.find(x => x.uid === uid && x.type === 'house'); if (!a) return L.no('Not found.'); S.assets.forEach(x => { x.home = false; }); a.home = true; S.home = { type: 'own', uid }; return L.ok(S, 'I moved into my ' + PR.nm(a) + '.', ''); });
   L.def('prop.family', S => { if (!P.of(S, ['mother', 'father']).length) return L.no('I have no family home to go back to.'); if (S.age > 30) return L.no('I am too old to move back in.'); S.assets.forEach(x => { x.home = false; }); S.home = { type: 'family' }; return L.ok(S, 'I moved back in with my family.', ''); });
   PR.yearly = S => {
     S.assets.forEach(a => {
@@ -1431,6 +1440,108 @@ var L = { v: 2, A: {}, hooks: {} };
   };
 })();
 
+/* ===== car dealerships and the housing market: real models, model years, condition, mileage, listings ===== */
+(function () {
+  const U = L.U, PR = L.prop, MK = L.market = {};
+  // make, model, price new, art, class, first model year, last model year
+  const C = (make, model, msrp, art, cls, from, to) => ({ make, model, msrp, art, cls, from: from || 1990, to: to || 9999 });
+  MK.CARS = [
+    // everyday cars
+    C('Nissan', 'Versa', 18500, 'sedan', 'eco', 2007), C('Mitsubishi', 'Mirage', 17500, 'hatch', 'eco', 2014), C('Kia', 'Rio', 18500, 'hatch', 'eco', 2001, 2023), C('Honda', 'Fit', 18500, 'hatch', 'eco', 2007, 2020),
+    C('Ford', 'Focus', 20500, 'hatch', 'eco', 2000, 2018), C('Chevrolet', 'Cruze', 21500, 'sedan', 'eco', 2011, 2019), C('Hyundai', 'Elantra', 22500, 'sedan', 'eco'), C('Toyota', 'Corolla', 23000, 'sedan', 'eco'),
+    C('Honda', 'Civic', 25000, 'sedan', 'eco'), C('Chevrolet', 'Malibu', 26000, 'sedan', 'eco', 1997, 2025), C('Nissan', 'Altima', 27500, 'sedan', 'eco'), C('Kawasaki', 'Ninja 400', 5500, 'moto', 'eco', 2018),
+    C('Toyota', 'Camry', 29000, 'sedan', 'mid'), C('Honda', 'Accord', 30000, 'sedan', 'mid'), C('Tesla', 'Model 3', 42000, 'sedan', 'mid', 2017), C('Toyota', 'RAV4', 32000, 'suv', 'mid'),
+    C('Honda', 'CR-V', 32000, 'suv', 'mid', 1997), C('Subaru', 'Outback', 32000, 'suv', 'mid'), C('Jeep', 'Wrangler', 38000, 'suv', 'mid'), C('Ford', 'Explorer', 40000, 'suv', 'mid'),
+    C('Toyota', 'Tacoma', 36000, 'truck', 'mid', 1995), C('Ford', 'F-150', 45000, 'truck', 'mid'), C('Chevrolet', 'Silverado 1500', 47000, 'truck', 'mid', 1999), C('Ram', '1500', 46000, 'truck', 'mid', 2011),
+    C('Ford', 'Mustang GT', 45000, 'muscle', 'mid'), C('Chevrolet', 'Camaro SS', 44000, 'muscle', 'mid', 1993, 2024), C('Dodge', 'Challenger R/T', 42000, 'muscle', 'mid', 2008, 2023), C('Dodge', 'Charger', 41000, 'muscle', 'mid', 2006),
+    C('Harley-Davidson', 'Street Glide', 30000, 'moto', 'mid', 2006), C('Honda', 'CBR600RR', 13000, 'moto', 'mid', 2003),
+    // luxury and exotic
+    C('BMW', '5 Series', 60000, 'sedan', 'lux'), C('Mercedes-Benz', 'E-Class', 63000, 'sedan', 'lux'), C('Audi', 'Q7', 62000, 'suv', 'lux', 2007), C('BMW', 'X5', 68000, 'suv', 'lux', 2000),
+    C('Chevrolet', 'Corvette Stingray', 70000, 'sport', 'lux'), C('Tesla', 'Model S Plaid', 90000, 'sedan', 'lux', 2021), C('Cadillac', 'Escalade', 95000, 'suv', 'lux'), C('Land Rover', 'Range Rover', 110000, 'suv', 'lux'),
+    C('BMW', 'M5', 120000, 'sedan', 'lux'), C('Mercedes-Benz', 'S-Class', 120000, 'sedan', 'lux'), C('Porsche', '911 Carrera', 125000, 'sport', 'lux'), C('Mercedes-AMG', 'G 63', 185000, 'suv', 'lux', 2002),
+    C('Bentley', 'Continental GT', 240000, 'sport', 'lux', 2003), C('Lamborghini', 'Huracán', 250000, 'super', 'lux', 2014), C('Ferrari', '296 GTB', 330000, 'super', 'lux', 2022), C('McLaren', '750S', 330000, 'super', 'lux', 2024),
+    C('Rolls-Royce', 'Cullinan', 400000, 'suv', 'lux', 2019), C('Lamborghini', 'Revuelto', 610000, 'super', 'lux', 2024), C('Bugatti', 'Chiron', 3000000, 'super', 'lux', 2016)
+  ];
+  // collector classics have a fixed year and gain value over time
+  MK.CLASSICS = [
+    ['1957', 'Chevrolet', 'Bel Air', 75000], ['1965', 'Ford', 'Mustang', 60000], ['1967', 'Ford', 'Mustang Fastback', 95000], ['1969', 'Chevrolet', 'Camaro SS', 90000],
+    ['1970', 'Dodge', 'Challenger R/T', 110000], ['1970', 'Chevrolet', 'Chevelle SS', 85000], ['1963', 'Chevrolet', 'Corvette Split-Window', 160000], ['1973', 'Porsche', '911 Carrera RS', 900000]
+  ];
+  const PAINT = { eco: ['#94a3b8', '#e5e7eb', '#1f2937', '#3b82f6', '#b91c1c', '#9ca3af', '#64748b', '#0f766e'], mid: ['#111827', '#f8fafc', '#dc2626', '#2563eb', '#475569', '#ca8a04', '#15803d', '#7c3aed'], lux: ['#0b0b10', '#f8fafc', '#1e3a8a', '#991b1b', '#9ca3af', '#a16207', '#16a34a', '#f97316', '#7e22ce'] };
+  // how fast each kind of car loses value per year after the first
+  const KEEP = { hatch: .86, sedan: .87, suv: .88, truck: .9, muscle: .9, sport: .9, super: .92, moto: .88, classic: 1.035 };
+
+  MK.LOTS = {
+    low: { name: 'Second Chance Auto', tag: 'Used cars, cash deals, no questions', blurb: 'Older cars that still run. Cheap to buy, cheap to insure, and something always needs fixing.', cls: ['eco', 'mid'], age: [5, 22], n: 10 },
+    mid: { name: 'Midtown Motors', tag: 'New and nearly new', blurb: 'This year’s models plus low-mileage trade-ins, with financing for any credit.', cls: ['eco', 'mid'], age: [0, 4], n: 10 },
+    lux: { name: 'Prestige Motor Gallery', tag: 'Luxury, exotics and classics', blurb: 'Champagne in the lobby. German sedans, Italian supercars and the occasional museum piece.', cls: ['lux'], age: [0, 3], n: 9 }
+  };
+  const fit = (m, yr) => yr >= m.from && yr <= m.to;
+  MK.carPrice = (m, age, cond) => { const k = KEEP[m.art] || .87, base = age === 0 ? m.msrp : m.msrp * (m.art === 'super' ? .88 : .8) * Math.pow(k, age - 1); return Math.max(1200, Math.round(Math.max(base, m.msrp * .05 + 1500) * (.62 + .38 * cond / 100) / 50) * 50); };
+  MK.carListing = (S, lot, m, age) => {
+    const year = S.year - age, cond = age === 0 ? 100 : Math.round(U.clamp(U.gauss(97 - age * 3.4, 7), 18, 98)), miles = age === 0 ? U.int(3, 40) : Math.round(age * U.clamp(U.gauss(11500, 3200), 4000, 22000) / 100) * 100;
+    const paint = U.pick(PAINT[m.cls] || PAINT.mid);
+    return { lid: U.uid(), id: 'car', make: m.make, model: m.model, year, age, cond, miles, art: m.art + '@' + paint, price: MK.carPrice(m, age, cond), cls: m.cls, msrp: m.msrp };
+  };
+  MK.classicListing = S => { const c = U.pick(MK.CLASSICS), cond = U.int(55, 98); return { lid: U.uid(), id: 'car', make: c[1], model: c[2], year: +c[0], age: S.year - +c[0], cond, miles: U.int(30, 140) * 1000, art: 'classic@' + U.pick(['#14b8a6', '#dc2626', '#f8fafc', '#1d4ed8', '#ca8a04', '#111827']), price: Math.round(c[3] * (.5 + .5 * cond / 100) * Math.pow(1.035, Math.max(0, S.year - 2026)) / 100) * 100, cls: 'classic', classic: 1 }; };
+  MK.genLot = (S, key) => {
+    const lot = MK.LOTS[key], out = [];
+    for (let i = 0; i < lot.n * 3 && out.length < lot.n; i++) {
+      const age = key === 'mid' && U.chance(.55) ? 0 : U.int(lot.age[0], lot.age[1]), yr = S.year - age;
+      let pool = MK.CARS.filter(m => lot.cls.includes(m.cls) && fit(m, yr)); if (pool.length < 4) pool = MK.CARS.filter(m => lot.cls.includes(m.cls));
+      if (key === 'lux') pool = pool.filter(m => m.msrp < 1e6 || U.chance(.25));
+      const m = U.pick(pool); if (out.some(x => x.model === m.model && x.year === yr)) continue; out.push(MK.carListing(S, lot, m, age));
+    }
+    if (key === 'lux') { out.push(MK.classicListing(S)); if (U.chance(.5)) out.push(MK.classicListing(S)); }
+    return out.sort((a, b) => a.price - b.price);
+  };
+
+  /* ---------- homes ---------- */
+  const Hm = (id, name, base, beds, baths, sqft, art, tier, maxAge, appr) => ({ id, name, base, beds, baths, sqft, art, tier, maxAge, appr });
+  MK.HOMES = [
+    Hm('trailer', 'Single-wide trailer', 48000, 2, 1, [650, 1000], 'trailer', 'low', 45, -.01), Hm('dwide', 'Double-wide mobile home', 95000, 3, 2, [1200, 1800], 'dwide', 'low', 40, .005),
+    Hm('studio', 'Studio condo', 125000, 0, 1, [420, 650], 'condo', 'low', 60, .025), Hm('onebed', 'One-bedroom condo', 195000, 1, 1, [650, 900], 'apt', 'low', 70, .027),
+    Hm('bungalow', 'Starter bungalow', 245000, 2, 1, [850, 1250], 'house1', 'low', 95, .03),
+    Hm('town', 'Townhouse', 330000, 3, 2.5, [1400, 2000], 'town', 'mid', 50, .032), Hm('ranch', 'Ranch house', 385000, 3, 2, [1500, 2300], 'house1', 'mid', 70, .032),
+    Hm('family', 'Family home', 490000, 4, 3, [2200, 3100], 'house2', 'mid', 60, .034), Hm('colonial', 'Colonial', 660000, 4, 3.5, [2800, 3800], 'house2', 'mid', 110, .034),
+    Hm('modern', 'Modern house', 1150000, 4, 4, [3200, 4600], 'modern', 'lux', 15, .036), Hm('lake', 'Lakefront house', 1650000, 4, 4, [3000, 4400], 'lake', 'lux', 60, .035),
+    Hm('pent', 'Penthouse', 3600000, 3, 4, [3500, 5200], 'pent', 'lux', 30, .038), Hm('mansion', 'Mansion', 9200000, 9, 11, [9000, 14000], 'mansion', 'lux', 90, .04),
+    Hm('estate', 'Mega estate', 28000000, 14, 18, [20000, 36000], 'estate', 'lux', 40, .042)
+  ];
+  MK.REALTY = {
+    low: { name: 'Starter homes', tag: 'Trailers, condos and bungalows' }, mid: { name: 'Family homes', tag: 'Townhouses, ranches and colonials' }, lux: { name: 'Luxury estates', tag: 'Modern builds, waterfront, penthouses and mansions' }
+  };
+  const STREETS = ['Maple', 'Oak', 'Cedar', 'Willow', 'Lakeview', 'Hillcrest', 'Sunset', 'Park', 'Ridge', 'Highland', 'Magnolia', 'Riverside', 'Elm', 'Birch', 'Pine', 'Meadow', 'Harbor', 'Summit', 'Briarwood', 'Chestnut'];
+  const SUF = ['Street', 'Avenue', 'Lane', 'Drive', 'Court', 'Road', 'Way', 'Boulevard'];
+  MK.homeAgeF = (t, age) => t.id === 'trailer' || t.id === 'dwide' ? Math.max(.3, 1.08 - age * .025) : age === 0 ? 1.15 : age <= 10 ? 1.05 - age * .006 : age <= 40 ? .99 - (age - 10) * .006 : age >= 90 ? .9 : .8;
+  MK.homeListing = (S, t) => {
+    const age = U.chance(.22) ? 0 : U.int(1, t.maxAge), cond = age === 0 ? 100 : Math.round(U.clamp(U.gauss(93 - age * .5, 9), 25, 99));
+    const sq = Math.round(U.int(t.sqft[0], t.sqft[1]) / 10) * 10, sizeF = sq / ((t.sqft[0] + t.sqft[1]) / 2);
+    const price = Math.round(t.base * L.col(S) * MK.homeAgeF(t, age) * (.68 + .32 * cond / 100) * sizeF * U.gauss(1, .06) / 1000) * 1000;
+    const st = U.int(100, 9899) + ' ' + U.pick(STREETS) + ' ' + U.pick(SUF);
+    return { lid: U.uid(), id: 'home', type: t.id, name: t.name, built: S.year - age, age, cond, sqft: sq, beds: t.beds, baths: t.baths, art: t.art, tier: t.tier, price, addr: st, appr: t.appr };
+  };
+  MK.genHomes = S => { const out = { low: [], mid: [], lux: [] }; MK.HOMES.forEach(t => { const n = t.tier === 'lux' ? (t.id === 'estate' ? (U.chance(.6) ? 1 : 0) : U.int(1, 2)) : U.int(1, 3); for (let i = 0; i < n; i++) out[t.tier].push(MK.homeListing(S, t)); }); Object.keys(out).forEach(k => out[k].sort((a, b) => a.price - b.price)); return out; };
+
+  /* ---------- listings refresh every year ---------- */
+  MK.get = S => { const m = S.market; if (!m || m.year !== S.year) S.market = { year: S.year, cars: { low: MK.genLot(S, 'low'), mid: MK.genLot(S, 'mid'), lux: MK.genLot(S, 'lux') }, homes: MK.genHomes(S) }; return S.market; };
+  MK.carName = c => c.year + ' ' + c.make + ' ' + c.model;
+  MK.carAppr = c => c.classic ? .035 : c.age === 0 ? -.15 : c.age < 8 ? -.1 : -.06;
+  MK.carUp = c => Math.min(.12, (c.classic ? .03 : .05) + (c.age > 8 ? .03 : 0) + (100 - c.cond) / 1500);
+  L.def('mkt.car', (S, lot, lid, mode) => {
+    const mk = MK.get(S), list = mk.cars[lot] || [], c = list.find(x => x.lid === lid); if (!c) return L.no('That car is gone. Someone else bought it.');
+    const it = { id: 'car', type: 'car', name: MK.carName(c), keep: 1, price: c.price, appr: MK.carAppr(c), up: MK.carUp(c), art: c.art, cond: c.cond, meta: { year: c.year, miles: c.miles, make: c.make, model: c.model, classic: c.classic || 0 } };
+    const r = PR.purchase(S, it, mode); if (r.ok !== false) mk.cars[lot] = list.filter(x => x !== c); return r;
+  });
+  L.def('mkt.home', (S, tier, lid, mode) => {
+    const mk = MK.get(S), list = mk.homes[tier] || [], h = list.find(x => x.lid === lid); if (!h) return L.no('That listing is gone. Someone beat me to it.');
+    const it = { id: 'home', type: 'house', name: h.name + ' on ' + h.addr.replace(/^\d+ /, ''), keep: 1, price: h.price, appr: h.appr, up: h.tier === 'lux' ? .018 : .014, art: h.art, cond: h.cond, meta: { built: h.built, sqft: h.sqft, beds: h.beds, baths: h.baths, addr: h.addr, kind: h.type } };
+    const r = PR.purchase(S, it, mode); if (r.ok !== false) { mk.homes[tier] = list.filter(x => x !== h); if (h.age === 0) L.say(S, 'It is brand new construction. Nobody has ever lived here.', 'good'); } return r;
+  });
+  // cars put on miles every year
+  const baseYearly = PR.yearly;
+  PR.yearly = S => { baseYearly(S); S.assets.forEach(a => { if (a.type === 'car' && a.meta && a.meta.miles != null) a.meta.miles += Math.round(U.clamp(U.gauss(11000, 3000), 3000, 25000) / 100) * 100; }); };
+})();
 /* ===== crime, courts, prison, and fame ===== */
 (function () {
   const U = L.U, D = L.D, P = L.people;
@@ -1974,7 +2085,7 @@ var L = { v: 2, A: {}, hooks: {} };
   DL.PRICE = [['Cheap', .8, 1.35], ['Fair', 1, 1], ['Premium', 1.25, .68]]; // label, price mult, demand mult
   DL.CUT = [['Pure', 1, 0], ['Stretched', 1.3, -4], ['Heavily cut', 1.6, -10]]; // label, units mult, rep per year
   DL.CREW = {
-    runner: { name: 'Runners', one: 'runner', wage: 10000, desc: 'Each sells about 30 more bundles a year.' },
+    runner: { name: 'Runners', one: 'runner', wage: 10000, desc: 'Each sells about 30 bundles a year, many more at higher ranks.' },
     muscle: { name: 'Muscle', one: 'enforcer', wage: 20000, desc: 'Protects territory from rivals and stashes from robbery.' },
     lt: { name: 'Lieutenants', one: 'lieutenant', wage: 60000, desc: 'Each runs 3 territories and keeps heat off me.' }
   };
@@ -1984,8 +2095,8 @@ var L = { v: 2, A: {}, hooks: {} };
     ['Lakeport (out of town)', 2.6, 1.2], ['Northfield (out of town)', 2.3, 1], ['Bayview City', 3.2, 1.5], ['Port Royale', 3, 1.6], ['Sun Valley', 2.7, 1.3], ['Capital City', 3.8, 2.3]
   ];
   DL.turfRank = i => i >= 15 ? 7 : i >= 13 ? 6 : i >= 10 ? 4 : i >= 8 ? 2 : 0; // name, demand size, police presence
-  DL.RANKS = [0, 25000, 70000, 160000, 450000, 1000000, 2200000, 4500000];
-  DL.boost = r => 1 + .2 * r + .12 * r * r; // demand multiplier by rank: x1 at the bottom, about x8.3 as a cartel boss // yearly profit to reach each rank
+  DL.RANKS = [0, 25000, 100000, 400000, 1500000, 6000000, 25000000, 90000000];
+  DL.SCALE = [1, 1.5, 2.3, 3.6, 6.5, 14, 38, 120]; DL.boost = r => DL.SCALE[U.clamp(r || 0, 0, 7)]; // demand multiplier by rank: x1 at the bottom, about x8.3 as a cartel boss // yearly profit to reach each rank
   DL.STASH = 150; DL.HOME = 60;
   const col = S => L.col(S), wage = S => Math.sqrt(L.wage(S));
   DL.get = S => {
@@ -1999,9 +2110,9 @@ var L = { v: 2, A: {}, hooks: {} };
     if (!p.r8) { p.r8 = 1; p.rank = [0, 1, 3, 4, 6][p.rank || 0] || 0; }
     return p;
   };
-  DL.cap = p => DL.HOME + p.stash * DL.STASH;
+  DL.cap = p => Math.round(DL.HOME + p.stash * DL.STASH * DL.boost(p.rank));
   DL.held = p => p.inv.weed + p.inv.meth + p.inv.coke;
-  DL.sellCap = p => 60 + p.crew.runner * 30 + p.crew.lt * 10;
+  DL.sellCap = p => Math.round(60 + (p.crew.runner * 30 + p.crew.lt * 10) * DL.boost(p.rank));
   DL.ltNeed = p => Math.ceil(p.turf.length / 3) - 0;
   DL.whole = (S, p, k) => Math.round(DL.P[k].whole * col(S) * (p.sups[k] ? p.sups[k].price : 1));
   DL.street = (S, p, k) => Math.round(DL.P[k].street * col(S) * DL.PRICE[p.price[k]][1]);
@@ -2024,7 +2135,7 @@ var L = { v: 2, A: {}, hooks: {} };
     S.crime.heat += .4; const sk = L.crime.overall(S);
     if (!U.chance(U.clamp(.55 + sk * .3 + (S.st.charm - 50) / 200 + p.rep / 400, .15, .95))) return L.ok(S, 'I asked around for a ' + d.name.toLowerCase() + ' connect and came up empty.', 'bad');
     const NM = ['Rico', 'Shade', 'Dutch', 'Mama Z', 'Tank', 'Lefty', 'Silk', 'Junior', 'Ghost', 'Vee', 'Bishop', 'Nines'];
-    p.sups[k] = { name: U.pick(NM), price: Math.round(U.clamp(U.gauss(1, .14) - sk * .08 - p.rank * .02, .6, 1.4) * 100) / 100, rel: Math.round(U.clamp(U.gauss(.85, .08), .55, .98) * 100) / 100, cap: Math.round(U.clamp(U.gauss(1, .3), .4, 2) * [400, 160, 120][['weed', 'meth', 'coke'].indexOf(k)] * (1 + p.rank * .9 + p.rank * p.rank * .08)), sting: Math.round(U.clamp(U.gauss(.05, .04), .005, .15) * 1000) / 1000 };
+    p.sups[k] = { name: U.pick(NM), price: Math.round(U.clamp(U.gauss(1, .14) - sk * .08 - p.rank * .02, .6, 1.4) * 100) / 100, rel: Math.round(U.clamp(U.gauss(.85, .08), .55, .98) * 100) / 100, cap: Math.round(U.clamp(U.gauss(1, .3), .4, 2) * [400, 160, 120][['weed', 'meth', 'coke'].indexOf(k)] * DL.boost(p.rank) * (1 + p.rank * .4)), sting: Math.round(U.clamp(U.gauss(.05, .04), .005, .15) * 1000) / 1000 };
     return L.ok(S, 'I found a ' + d.name.toLowerCase() + ' connect: ' + p.sups[k].name + '.', 'good');
   }));
   L.def('deal.buy', (S, k, qty) => on(S, p => {
@@ -2035,7 +2146,7 @@ var L = { v: 2, A: {}, hooks: {} };
     qty = Math.min(qty, left, room); const unit = DL.whole(S, p, k), cost = unit * qty; let fronted = 0;
     if (!spend(S, p, cost)) { const can = Math.max(0, Math.floor(Math.max(0, p.dirty + S.cash) / unit)); fronted = p.owe > 0 ? 0 : Math.min(qty - can, Math.floor(s.cap * (.15 + p.rep / 300))); if (can <= 0 && fronted <= 0) return L.no(p.owe > 0 ? s.name + ' will not front me more until I pay what I owe.' : 'I cannot afford even one bundle at ' + U.money(unit) + '.'); if (can > 0) spend(S, p, unit * can); qty = can + fronted; if (fronted) { p.owe = Math.round(fronted * unit * 1.25); p.oweTo = s.name; } }
     if (!U.chance(s.rel)) { p.inv[k] += Math.floor(qty * .5); S.used['db' + k] = (S.used['db' + k] || 0) + qty; return L.ok(S, s.name + ' shorted me. I only got half of the ' + qty + ' bundles I paid for.', 'bad'); }
-    p.inv[k] += qty; S.used['db' + k] = (S.used['db' + k] || 0) + qty; S.crime.heat += qty * d.heat * .2;
+    p.inv[k] += qty; S.used['db' + k] = (S.used['db' + k] || 0) + qty; S.crime.heat += qty * d.heat * .2 / DL.boost(p.rank) / (1 + p.rank * .1);
     if (U.chance(s.sting * Math.min(1, qty / 50))) { S.crime.heat += 9; L.mark(S, 'My connect ' + s.name + ' was working with the police. Investigators are on me now.', 'bad'); p.sups[k] = null; }
     return L.ok(S, 'I bought ' + qty + ' bundles of ' + d.name.toLowerCase() + (fronted ? '. ' + s.name + ' fronted me ' + fronted + ' of them, and I owe ' + U.short(p.owe) + ' by next year.' : ' for ' + U.short(unit * qty) + '.'), fronted ? 'bad' : '');
   }));
@@ -2047,7 +2158,7 @@ var L = { v: 2, A: {}, hooks: {} };
   };
   DL.LAB_MAX = 4; DL.LAB_UNIT = .25; // a level makes `out` bundles a year at 25% of the wholesale price
   DL.labCost = (S, p, k) => Math.round(DL.LABS[k].cost * Math.pow((p.labs[k] || 0) + 1, 1.5) * col(S));
-  DL.labOut = (p, k) => Math.round(DL.LABS[k].out * (p.labs[k] || 0) * (1 + (p.labs[k] || 0) * .1));
+  DL.labOut = (p, k) => Math.round(DL.LABS[k].out * (p.labs[k] || 0) * (1 + (p.labs[k] || 0) * .1) * DL.boost(p.rank));
   L.def('deal.lab', (S, k) => on(S, p => {
     const b = DL.LABS[k]; if (!b) return L.no('Unknown.'); if (p.rank < b.rank) return L.no('A ' + b.name.toLowerCase() + ' is out of reach for a ' + PT.dealerRanks[p.rank].toLowerCase() + '. I need to be a ' + PT.dealerRanks[b.rank].toLowerCase() + '.');
     if ((p.labs[k] || 0) >= DL.LAB_MAX) return L.no('It is as big as it can get without the whole country noticing.');
@@ -2080,7 +2191,7 @@ var L = { v: 2, A: {}, hooks: {} };
   DL.stashCost = (S, p) => Math.round(15000 * (1 + p.stash * .35) * col(S));
   L.def('deal.stash', (S, n) => on(S, p => { if (p.stash >= DL.MAXSTASH) return L.no(DL.MAXSTASH + ' stash houses is the most one operation can run.'); n = Math.max(1, Math.min(+n || 1, DL.MAXSTASH - p.stash)); let got = 0; while (got < n) { const c = DL.stashCost(S, p); if (!spend(S, p, c)) break; p.stash++; got++; } if (!got) return L.no('A stash house costs ' + U.money(DL.stashCost(S, p)) + '.'); return L.ok(S, 'I set up ' + (got > 1 ? got + ' new stash houses' : 'stash house number ' + p.stash) + '. Storage is now ' + DL.cap(p) + ' bundles.', ''); }));
   L.def('deal.hireN', (S, k, n) => { let r; for (let i = 0; i < (+n || 1); i++) { r = L.run(S, 'deal.hire', [k]); if (!r || r.ok === false) break; } return r; });
-  DL.laundry = S => { const p = S.paths.dealer || {}; return Math.round(120000 * col(S) * (1 + (p.rank || 0) * 1.1 + (p.rank || 0) * (p.rank || 0) * .1 + (p.stash || 0) * .1) + U.sum(S.biz.map(b => b.value)) * .5); };
+  DL.laundry = S => { const p = S.paths.dealer || {}; return Math.round(250000 * col(S) * Math.pow(DL.boost(p.rank), 1.3) * (1 + (p.stash || 0) * .05) + U.sum(S.biz.map(b => b.value)) * .5); };
   DL.fee = S => S.biz.length ? .12 : .35;
   L.def('deal.launder', (S, amt) => on(S, p => {
     amt = Math.round(+amt || 0); if (amt <= 0) return L.no('Enter an amount to clean.'); amt = Math.min(amt, p.dirty); if (amt <= 0) return L.no('I have no dirty money.');
@@ -2102,13 +2213,13 @@ var L = { v: 2, A: {}, hooks: {} };
       const made = Math.round(DL.labOut(p, k) * (lay ? .5 : 1) * U.gauss(1, .1)), unit = Math.round(DL.P[k].whole * col(S) * DL.LAB_UNIT), room = Math.max(0, DL.cap(p) - DL.held(p)), keep = Math.min(made, room), extra = made - keep;
       p.inv[k] += keep; out.lab += made; out.labCost += made * unit;
       const ws = Math.round(extra * DL.P[k].whole * col(S) * 1.4); out.whole += ws;
-      S.crime.heat += made * DL.P[k].heat * .12;
+      S.crime.heat += made * DL.P[k].heat * .12 / DL.boost(p.rank);
       if (U.chance(Math.min(.25, .025 * lv * (1 + S.crime.heat / 12) * Math.max(.5, 1 - p.crew.lt * .05)))) { p.labs[k] = Math.max(0, lv - 2); S.crime.heat += 5; L.mark(S, 'The DEA raided my ' + DL.LABS[k].name.toLowerCase() + ' and tore it apart.', 'bad'); }
     });
     ['coke', 'meth', 'weed'].forEach(k => {
       const have = Math.floor(p.inv[k] * cut[1]), dem = Math.round(DL.demand(S, p, k) * (lay ? .3 : 1)), n = Math.max(0, Math.min(have, dem, capLeft));
       capLeft -= n; const used = Math.ceil(n / cut[1]); p.inv[k] = Math.max(0, p.inv[k] - used);
-      const r = Math.round(n * DL.street(S, p, k) * U.gauss(1, .08)); out.sold[k] = n; out.rev += r; out.units += n; S.crime.heat += n * DL.P[k].heat / (1 + p.rank * .15) * (lay ? .3 : 1) * Math.max(.4, 1 - p.crew.lt * .15) * (1 + p.turf.reduce((t, x) => t + DL.TURF[x.i][2] - 1, 0) / Math.max(1, p.turf.length));
+      const r = Math.round(n * DL.street(S, p, k) * U.gauss(1, .08)); out.sold[k] = n; out.rev += r; out.units += n; S.crime.heat += n * DL.P[k].heat / DL.boost(p.rank) / (1 + p.rank * .1) * (lay ? .3 : 1) * Math.max(.4, 1 - p.crew.lt * .15) * (1 + p.turf.reduce((t, x) => t + DL.TURF[x.i][2] - 1, 0) / Math.max(1, p.turf.length));
     });
     out.rev += out.whole;
     let wages = DL.wages(S, p) + out.labCost; const pot = p.dirty + out.rev + Math.max(0, S.cash);
@@ -2118,7 +2229,7 @@ var L = { v: 2, A: {}, hooks: {} };
     p.rep = U.clamp(p.rep + (out.units > 0 ? 3 + Math.min(4, out.units / 60) : -3) + cut[2] + (p.price.coke === 0 || p.price.meth === 0 || p.price.weed === 0 ? 1 : 0) - (capLeft === 0 && out.units < Object.values(p.inv).reduce((a, b) => a + b, 0) ? 0 : 0));
     if (lay) S.crime.heat *= .5; else S.crime.last = 'dealing';
     L.crime.learn(S, 'dealing', lay ? .3 : 1 + Math.min(2, out.units / 150)); L.fx(S, { stress: lay ? 1 : 3 + p.turf.length }); S.karma -= lay ? 1 : 2 + Math.min(6, out.units / 60);
-    if (p.dirty > 300000 * col(S)) S.crime.heat += .5;
+    if (p.dirty > 300000 * col(S) * DL.boost(p.rank)) S.crime.heat += .5;
     p.last = out;
     // fronted product gets paid back out of this year's money, with interest
     if (p.owe > 0) { const pay = Math.min(p.owe, Math.max(0, p.dirty) + Math.max(0, S.cash)), d0 = Math.min(p.dirty, pay); p.dirty -= d0; S.cash -= pay - d0; p.owe -= pay;
@@ -2127,7 +2238,7 @@ var L = { v: 2, A: {}, hooks: {} };
     L.say(S, out.units ? 'The street moved ' + out.units + ' bundles (' + ['coke', 'meth', 'weed'].filter(k => out.sold[k]).map(k => out.sold[k] + ' ' + k).join(', ') + ') for ' + U.short(out.rev) + ' in dirty money' + (out.whole ? ' (' + U.short(out.whole) + ' of it wholesale to other crews)' : '') + (wages ? ', minus ' + U.short(wages) + ' in crew pay and lab costs' : '') + '.' : 'I had nothing to sell this year.', out.units ? '' : 'bad');
     // rank follows the money
     const target = DL.RANKS.filter(v => out.profit >= v * col(S)).length - 1;
-    if (!lay && target > p.rank) { p.rank++; L.mark(S, 'The money is talking. I am a ' + PT.dealerRanks[p.rank].toLowerCase() + ' now.', 'good'); }
+    if (!lay && target > p.rank) { const was = DL.boost(p.rank); p.rank++; Object.keys(p.sups).forEach(k => { if (p.sups[k]) p.sups[k].cap = Math.round(p.sups[k].cap * DL.boost(p.rank) / was * (1 + p.rank * .4) / (1 + (p.rank - 1) * .4)); }); L.mark(S, 'The money is talking. I am a ' + PT.dealerRanks[p.rank].toLowerCase() + ' now.', 'good'); }
     // stash raids: more stash houses spread the risk, muscle and lieutenants help
     if (!lay && DL.held(p) > 0 && U.chance(Math.min(.35, S.crime.heat * .018 * Math.max(.4, 1 - p.crew.lt * .12)))) {
       const share = p.stash ? 1 / (p.stash + 1) : 1; let lost = 0; ['weed', 'meth', 'coke'].forEach(k => { const n = Math.ceil(p.inv[k] * share); p.inv[k] -= n; lost += n; });
@@ -2337,7 +2448,7 @@ var L = { v: 2, A: {}, hooks: {} };
   T({ id: 'foundPhone', cat: 'Life', ages: [10, 80], cool: 9, when: free, text: 'You find an expensive phone on a park bench. It is unlocked.', choices: [
     { label: 'Call the owner', t: 'I called the last number dialed and returned the phone. The owner nearly cried.', fx: { st: { happy: 4 }, karma: 6, tone: 'good' } },
     { label: 'Sell it', o: W([.7, 'I sold the phone for $350.', { $: 350, karma: -6 }], [.3, 'The phone was tracked. The police knocked on my door.', { heat: 2, st: { happy: -5 }, karma: -6, tone: 'bad' }]) }] });
-  T({ id: 'carTrouble', cat: 'Money', ages: [18, 85], cool: 4, when: S => S.assets.some(a => a.type === 'car'), text: S => 'Your ' + S.assets.find(a => a.type === 'car').name.toLowerCase() + ' is making a grinding noise and the dashboard is lit up.', choices: [
+  T({ id: 'carTrouble', cat: 'Money', ages: [18, 85], cool: 4, when: S => S.assets.some(a => a.type === 'car'), text: S => 'Your ' + L.prop.nm(S.assets.find(a => a.type === 'car')) + ' is making a grinding noise and the dashboard is lit up.', choices: [
     { label: 'Pay a mechanic', if: S => can(S, 1400), t: 'The mechanic fixed my car. It drives like new.', fx: { $: -1400, run: S => { const c = S.assets.find(a => a.type === 'car'); if (c) c.cond = U.clamp(c.cond + 15); } } },
     { label: 'Fix it yourself', o: W([1, '', { run: S => { const c = S.assets.find(a => a.type === 'car'); if (S.st.smarts + U.int(-20, 20) > 60) { if (c) c.cond = U.clamp(c.cond + 8); return 'Two videos and a borrowed wrench later, I fixed my car myself.'; } if (c) c.cond = U.clamp(c.cond - 20); return 'I tried to fix my car and made it much worse.'; } }]) },
     { label: 'Ignore it', t: 'I turned the radio up. The noise is still there.', fx: { run: S => { const c = S.assets.find(a => a.type === 'car'); if (c) c.cond = U.clamp(c.cond - 14); } } }] });
@@ -3458,7 +3569,7 @@ var L = { v: 2, A: {}, hooks: {} };
   MB.TIER_AT = [0, 10, 20, 32, 45, 60, 75, 90];
   MB.rank = m => MB.TIER_AT.filter(v => m.respect >= v).length - 1;
   MB.tier = m => MB.TIERS[MB.rank(m)];
-  MB.boost = m => { const r = MB.rank(m); return 1 + .1 * r + .035 * r * r; }; // demand for the family's rackets: x1 for a street crew, about x3.4 for the Commission
+  MB.SCALE = [1, 1.4, 2, 3, 4.5, 7, 11, 40]; MB.boost = m => MB.SCALE[MB.rank(m)]; // demand for the family's rackets: x1 for a street crew, x40 for the Commission
 
   MB.get = S => {
     const m = PT.st(S, 'mafia');
@@ -3483,7 +3594,7 @@ var L = { v: 2, A: {}, hooks: {} };
   MB.eff = m => U.clamp(Math.min(1, m.soldiers / Math.max(1, MB.menNeed(m))) * (m.capos >= MB.caposNeed(m) ? 1 : .65 + .35 * m.capos / Math.max(1, MB.caposNeed(m))), .15, 1);
   MB.rev = (S, m, k) => { const r = MB.RACKETS[k], lv = m.biz[k]; if (!lv) return 0; const turf = .7 + .08 * MB.turfValue(m) * (k === 'protection' ? 1.6 : 1); return Math.round(r.rev * lv * wg(S) * turf * MB.eff(m) * MB.boost(m)); };
   MB.wages = (S, m) => Math.round((m.soldiers * 8000 + m.capos * 50000 + m.consig * 90000 + m.lawyers * 45000) * L.wage(S));
-  MB.wash = m => Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].wash : 0), 0);
+  MB.wash = m => Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].wash : 0), 0) * MB.boost(m);
   MB.heatCut = m => Math.max(.25, 1 - Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].heat : 0), 0) - m.lawyers * .1 - m.consig * .08);
   MB.power = m => Math.round(m.soldiers + m.capos * 4 + m.biz.guns * 6 + m.respect / 3 + m.loyalty / 6 + m.consig * 6);
   MB.upCost = (S, m, k) => Math.round(MB.RACKETS[k].cost * Math.pow(m.biz[k] + 1, 1.55) * col(S));
@@ -3557,7 +3668,7 @@ var L = { v: 2, A: {}, hooks: {} };
     m.last = { rev, wages, profit, mine, legit: Math.round(legit), by, wash: Math.max(0, wash) };
     // loyalty: the cut I take, how big the family is, whether we are winning
     m.loyalty = U.clamp(m.loyalty + MB.CUT[m.cut][2] - (profit < 0 ? 6 : 0) - (m.war ? 2 : 0) + (m.consig ? 2 : 0) - Math.max(0, MB.menNeed(m) - m.soldiers) / 10);
-    m.respect = U.clamp(m.respect + (rev ? 1 : -1) + MB.mine(m) * .3 - (m.loyalty < 30 ? 2 : 0));
+    { const g = (rev ? 1 : -1) + MB.mine(m) * .3; m.respect = U.clamp(m.respect + (g > 0 && m.respect >= 75 ? g * .4 : g) - (m.loyalty < 30 ? 2 : 0)); }
     S.karma -= 4; L.fx(S, { stress: 4 + (m.war ? 8 : 0) });
     L.say(S, 'The family brought in ' + U.short(rev) + '. After paying the crew, my cut was ' + U.short(Math.max(0, mine)) + '.', mine >= 0 ? '' : 'bad');
     // rivals grow, and may come for me
@@ -3664,7 +3775,7 @@ var L = { v: 2, A: {}, hooks: {} };
   const studio = id => '<defs>' + lg('s' + id, ['#2e2752', '#1a1730']) + rg('l' + id, '#a78bfa', .35) + '</defs>' + R(0, 0, 200, 120, 'url(#s' + id + ')') + R(0, 86, 200, 34, '#1b1830') + '<ellipse cx="100" cy="40" rx="90" ry="46" fill="url(#l' + id + ')"/>' + Pth('M0 86H200', 'none', ' stroke="#3b3560" stroke-width=".8"');
   const wheel = (x, y, r, o) => { o = o || {}; let s = C(x, y, r, '#0d0d12') + (o.white ? C(x, y, r * .74, '#f1f5f9') : '') + C(x, y, r * .6, o.rim || '#c7cbd6') + C(x, y, r * .48, '#4b5060'); const k = o.spokes || 5; for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 - Math.PI / 2; s += Pth('M' + x + ' ' + y + 'L' + (x + Math.cos(a) * r * .5).toFixed(1) + ' ' + (y + Math.sin(a) * r * .5).toFixed(1), 'none', ' stroke="' + (o.rim || '#c7cbd6') + '" stroke-width="' + (r * .16).toFixed(1) + '" stroke-linecap="round"'); } return s + C(x, y, r * .14, '#e5e7eb'); };
   function car(id, o) {
-    const c = o.c, r = o.r || 12, w = o.w;
+    const c = A.tint || o.c, r = o.r || 12, w = o.w;
     let s = studio(id) + '<defs>' + lg('b' + id, [U.shade(c, .35), c, U.shade(c, -.45)]) + lg('g' + id, ['#dbeafe', '#7aa2d6', '#2b3a5a']) + '</defs>';
     s += '<ellipse cx="' + (w[0] + w[1]) / 2 + '" cy="' + (o.y + r - .5) + '" rx="' + ((w[1] - w[0]) / 2 + r + 18) + '" ry="4.5" fill="#000" opacity=".45"/>';
     s += Pth(o.body, 'url(#b' + id + ')') + w.map(x => Pth('M' + (x - r - 3) + ' ' + (o.y + 2) + 'a' + (r + 3) + ' ' + (r + 3) + ' 0 0 1 ' + (2 * r + 6) + ' 0', '#0b0b10')).join('');
@@ -3675,6 +3786,7 @@ var L = { v: 2, A: {}, hooks: {} };
   }
   const CARS = {
     hatch: id => car(id, { c: '#84a59d', w: [56, 146], y: 85, r: 11, body: 'M24 84Q24 70 36 66L60 62L74 48Q80 44 90 44H128Q138 44 144 52L156 66L170 68Q178 70 178 78V84Q178 88 174 88H28Q24 88 24 84Z', glass: 'M80 50Q84 47 91 47H126Q133 47 138 53L146 64H70Z', pillar: [108], py: [47, 64], head: 'M170 70Q177 71 178 76L170 75Z', tail: 'M24 72L30 70V76L24 77Z', extra: Pth('M40 74h10', 'none', ' stroke="#5b3a24" stroke-width="3" opacity=".5"') }),
+    truck: id => car(id, { c: '#475569', w: [50, 152], y: 85, r: 13, body: 'M14 84V68Q14 64 20 64H96V46Q96 42 102 42H130Q138 42 143 50L153 63L178 66Q186 67 186 75V84Q186 88 182 88H18Q14 88 14 84Z', glass: 'M101 47H128Q134 47 138 53L145 63H101Z', pillar: [], py: [47, 63], line: 'M18 70H182', head: 'M179 69Q185 70 186 75L179 74Z', tail: 'M14 68L19 68V75L14 75Z', extra: '<path d="M96 64V86" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/><path d="M16 64H96" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/>' }),
     sedan: id => car(id, { c: '#3b82f6', w: [52, 150], y: 85, body: 'M18 82Q18 71 30 68L62 63L80 49Q86 45 96 45H122Q132 45 140 52L154 63L176 66Q184 68 184 77V84Q184 88 180 88H22Q18 88 18 84Z', glass: 'M84 51Q89 48 97 48H120Q128 48 134 54L144 63H74Z', pillar: [108], py: [48, 63], line: 'M28 69L176 68', head: 'M176 69Q183 70 184 75L176 74Z', tail: 'M18 72L24 70V76L18 77Z' }),
     suv: id => car(id, { c: '#64748b', w: [54, 150], y: 84, r: 14, body: 'M18 84V60Q18 46 32 45H128Q140 45 148 55L162 66L178 69Q185 70 185 78V84Q185 88 181 88H22Q18 88 18 84Z', glass: 'M33 49H126Q134 49 140 56L150 66H28V55Q28 49 33 49Z', pillar: [66, 103], py: [49, 66], line: 'M20 68L180 69', head: 'M176 70Q184 71 185 76L176 75Z', tail: 'M18 62H22V72H18Z', extra: R(36, 40, 88, 3, '#1f2937', 1.5), wo: { rim: '#9ca3af', spokes: 6 } }),
     muscle: id => car(id, { c: '#f59e0b', w: [48, 154], y: 85, r: 13, body: 'M12 84L14 70L58 66L78 50H130L150 64L184 67Q189 68 189 74V85Q189 88 185 88H16Q12 88 12 84Z', glass: 'M84 53H128L144 64H72Z', pillar: [106], py: [53, 64], head: 'M182 68H189V73H182Z', tail: 'M12 72H18V78H12Z', extra: Pth('M14 75H188', 'none', ' stroke="#111827" stroke-width="3.2"') + Pth('M14 79.5H188', 'none', ' stroke="#111827" stroke-width="1.4"'), wo: { rim: '#9ca3af' } }),
@@ -3700,8 +3812,15 @@ var L = { v: 2, A: {}, hooks: {} };
     prop: id => sky(id, '#3b6fd4', '#bfe0ff', { day: true, moon: false }) + '<ellipse cx="50" cy="34" rx="26" ry="9" fill="#fff" opacity=".8"/><ellipse cx="150" cy="92" rx="34" ry="10" fill="#fff" opacity=".6"/>' + Pth('M34 64Q42 52 70 52H146Q172 54 174 64Q172 72 146 72H70Q42 72 34 64Z', '#f8fafc') + Pth('M70 72H146Q160 72 168 68H60Z', '#dc2626') + Pth('M96 60L74 28H90L116 58ZM96 68L74 98H90L116 70Z', '#e2e8f0') + Pth('M150 54L164 32H174L170 56Z', '#dc2626') + Pth('M106 56H130L124 62H104Z', '#7dd3fc') + R(28, 46, 4, 36, '#475569', 2) + C(30, 64, 4, '#1f2937'),
     jet: id => sky(id, '#101a4a', '#5a3d8a', { mx: 170, my: 20 }) + '<ellipse cx="60" cy="96" rx="40" ry="8" fill="#fff" opacity=".12"/>' + Pth('M14 66Q40 54 90 54H162Q186 58 186 66Q186 72 162 74H90Q40 76 14 66Z', '#f1f5f9') + Pth('M30 68Q60 74 90 74H162Q176 73 184 69Z', '#cbd5e1') + Pth('M96 56L70 22H92L130 56ZM96 74L70 106H92L130 74Z', '#e2e8f0') + Pth('M26 58L10 36H26L44 56Z', '#7c3aed') + [112, 124, 136, 148].map(x => R(x, 60, 7, 6, '#38bdf8', 2)).join('') + Pth('M160 60Q176 62 182 66H164Z', '#1e293b') + '<ellipse cx="128" cy="80" rx="12" ry="5" fill="#94a3b8"/>'
   };
+  const block = (x, y) => R(x, y, 8, 6, '#6b7280') + R(x + 1, y + 1, 6, 1.5, '#9ca3af');
+  Object.assign(HOMES, {
+    trailer: id => sky(id, '#2b2a63', '#6a4078', { ground: '#4d7a3b', mx: 160 }) + ground(id, 96) + tree(22, 98, .95) + pine(184, 98, 1.1) + R(32, 58, 136, 32, '#ece7d8', 5) + R(32, 58, 136, 6, '#d8d0bb', 3) + R(32, 74, 136, 3.5, '#4f7fd0') + R(32, 80, 136, 1.5, '#4f7fd0') + R(34, 90, 132, 6, '#a8a29e') + [44, 84, 124, 152].map(x => block(x, 90)).join('') + win(44, 64, 20, 9) + win(118, 64, 14, 9) + win(140, 64, 18, 9) + door(96, 64, 13, 24, '#9a6b3f') + R(92, 88, 21, 3, '#78716c') + R(94, 91, 17, 3, '#78716c') + R(96, 94, 13, 2.5, '#78716c') + Pth('M30 58H170', 'none', ' stroke="#b8ae95" stroke-width="1.2"') + bush(70, 97, 6) + bush(150, 97, 5),
+    dwide: id => sky(id, '#2a2a62', '#5d3c78', { ground: '#3f7a43', mx: 36 }) + ground(id, 96) + tree(176, 99, 1) + siding(22, 58, 156, 36, '#dfe8ee') + Pth('M16 60L100 42L184 60Z', '#64748b') + Pth('M16 60L100 42L184 60', 'none', ' stroke="#475569" stroke-width="2"') + R(22, 94, 156, 4, '#94a3b8') + win(34, 68, 18, 12) + win(60, 68, 18, 12) + win(124, 68, 18, 12) + win(150, 68, 18, 12) + door(93, 68, 14, 26, '#3f6fb5') + R(84, 94, 32, 3, '#a16207') + R(86, 97, 28, 3, '#854d0e') + bush(30, 98, 7) + bush(170, 98, 6),
+    town: id => sky(id, '#2b2860', '#5b3d7a', { ground: '#3b7a46', mx: 168 }) + ground(id, 98) + [['#b9614a', 18], ['#e7d7b8', 74], ['#7b93b8', 130]].map(([c, x]) => siding(x, 40, 52, 58, c) + Pth('M' + (x - 3) + ' 42L' + (x + 26) + ' 22L' + (x + 55) + ' 42Z', U.shade(c, -.45)) + win(x + 8, 50, 13, 13) + win(x + 31, 50, 13, 13) + win(x + 8, 72, 13, 12) + door(x + 32, 74, 12, 24, U.shade(c, -.3)) + R(x + 29, 96, 18, 3, '#9ca3af')).join('') + bush(14, 99, 6) + bush(188, 99, 6),
+    estate: id => HOMES.mansion(id) + Pth('M0 104H200', 'none', ' stroke="#fbbf24" stroke-opacity=".5" stroke-width="1"') + [16, 184].map(x => R(x - 2, 80, 4, 24, '#e5e7eb') + C(x, 79, 3.5, '#fde68a')).join('')
+  });
   const ALL = Object.assign({}, HOMES, CARS, OTHER);
-  A.item = key => '<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' + (ALL[key] || ALL.apt)('i' + (++n)) + '</svg>';
+  A.item = key => { const [k, t] = String(key).split('@'); A.tint = t || null; try { return '<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' + (ALL[k] || ALL.apt)('i' + (++n)) + '</svg>'; } finally { A.tint = null; } };
   A.shop = id => A.item('apt');
 
   /* ---------- icons ---------- */
@@ -4172,18 +4291,39 @@ var L = { v: 2, A: {}, hooks: {} };
   });
 
   /* ================= ASSETS ================= */
-  const TYPES = [['all', 'All'], ['house', 'Homes'], ['vacation', 'Getaways'], ['car', 'Vehicles'], ['jewelry', 'Jewelry'], ['boat', 'Boats'], ['aircraft', 'Aircraft']];
+  const TYPES = [['all', 'All'], ['vacation', 'Getaways'], ['jewelry', 'Jewelry'], ['boat', 'Boats'], ['aircraft', 'Aircraft']];
+  const MK = L.market, num = n => Math.round(n).toLocaleString('en-US');
+  const metaLine = a => { const m = a.meta || {}; if (a.type === 'car' && m.miles != null) return (m.classic ? 'Collector classic · ' : '') + num(m.miles) + ' miles'; if (a.type === 'house' && m.built) return (m.beds ? m.beds + ' bd · ' : 'Studio · ') + m.baths + ' ba · ' + num(m.sqft) + ' sq ft · built ' + m.built; return ''; };
+  const condBar = c => bar('Condition', c, c < 40 ? '#f87171' : c < 70 ? '#fbbf24' : '#4ade80');
+  const buyBtns = (S, price, type, act, args) => { const t = L.prop.terms(S, { type, price }); return btns([btn('Buy · ' + SH(price), act, args.concat(['cash']), { cls: 'sm primary', dis: S.age < 18 }), price >= 15000 ? btn(t.ok ? 'Finance · ' + Math.round(t.down * 100) + '% down · ' + pct(t.rate) : 'Finance denied', act, args.concat(['loan']), { cls: 'sm', dis: !t.ok || S.age < 18 }) : '']); };
+  const shopCard = (key, val, art, name, tag, blurb, count) => '<button class="lot" data-ui="set" data-a="' + key + '" data-b="' + val + '"><div class="art">' + L.art.item(art) + '</div><div class="lot-t"><em>' + h(tag) + '</em><b>' + h(name) + '</b>' + (blurb ? '<small>' + h(blurb) + '</small>' : '') + '<span>' + count + ' listings · see inventory →</span></div></button>';
+  const back = (key, label) => '<button class="link back" data-ui="set" data-a="' + key + '" data-b="">' + label + '</button>';
+  function carsTab(S) {
+    const mk = MK.get(S), cur = UI.inp.lot;
+    if (!MK.LOTS[cur]) return (S.age < 18 ? note('Dealerships will sell to me once I am 18 and have a driver license. I can still look.') : S.flags.license ? '' : note('I need a driver license before anyone will sell me a car. Get one in Activities.', 'bad')) + '<div class="lots">' + Object.keys(MK.LOTS).map(k => { const l = MK.LOTS[k], c = mk.cars[k]; return shopCard('lot', k, { low: 'hatch@#8b9bb0', mid: 'truck@#1d4ed8', lux: 'super@#f97316' }[k], l.name, l.tag, l.blurb, c.length); }).join('') + '</div>' + note('Inventory changes every year. A brand-new car carries this year as its model year.');
+    const l = MK.LOTS[cur], list = mk.cars[cur];
+    return back('lot', 'All dealerships') + card(l.name, '<p class="mute small">' + h(l.blurb) + '</p>' + kv('Cars on the lot', list.length)) + (list.length ? '<div class="items">' + list.map(c => '<article class="item"><div class="art">' + L.art.item(c.art) + '</div><div class="it"><h4>' + h(MK.carName(c)) + ' ' + (c.classic ? pill('Classic', 'good') : c.age === 0 ? pill('New', 'good') : pill(c.age + (c.age === 1 ? ' year' : ' years') + ' old')) + '</h4>' + kv('Price', M(c.price)) + kv('Mileage', num(c.miles) + ' miles') + (c.age > 0 && !c.classic ? kv('Cost new', M(c.msrp)) : '') + kv('Upkeep', M(c.price * MK.carUp(c)) + ' a year') + kv('Value trend', c.classic ? '<span class="pos">gains about 3.5% a year</span>' : '<span class="neg">loses about ' + Math.round(-MK.carAppr(c) * 100) + '% a year</span>') + condBar(c.cond) + buyBtns(S, c.price, 'car', 'mkt.car', [cur, c.lid]) + '</div></article>').join('') + '</div>' : card('', empty('The lot is empty until next year.')));
+  }
+  function homesTab(S) {
+    const mk = MK.get(S), cur = UI.inp.realty;
+    if (!MK.REALTY[cur]) {
+      const where = S.home.type === 'own' ? 'I own my home.' : S.home.type === 'rent' ? 'I rent a ' + (L.D.rent.find(r => r.id === S.home.tier) || L.D.rent[0]).name.toLowerCase() + '.' : 'I live with my family.';
+      return card('Where I live', '<p><b>' + where + '</b></p>') + '<div class="lots">' + Object.keys(MK.REALTY).map(k => { const r = MK.REALTY[k], hs = mk.homes[k], lo = hs[0], hi = hs[hs.length - 1]; return shopCard('realty', k, { low: 'trailer', mid: 'house2', lux: 'mansion' }[k], r.name, r.tag, hs.length ? SH(lo.price) + ' to ' + SH(hi.price) : 'Nothing listed this year', hs.length); }).join('') + '</div>' +
+        card('Rent a place', L.D.rent.map(r => row(r.name, M(r.cost * L.col(S)) + ' a year', btn(S.home.tier === r.id && S.home.type === 'rent' ? 'Living here' : 'Rent', 'prop.rent', [r.id], { cls: 'sm', dis: S.age < 18 || (S.home.type === 'rent' && S.home.tier === r.id) }))).join('') + btns([btn('Move back in with family', 'prop.family', [], { dis: S.home.type === 'family' || S.age < 18 })]));
+    }
+    const r = MK.REALTY[cur], list = mk.homes[cur];
+    return back('realty', 'All homes for sale') + card(r.name, '<p class="mute small">' + h(r.tag) + '. Listings change every year. Newer homes in better condition cost more.</p>') + (list.length ? '<div class="items">' + list.map(x => '<article class="item"><div class="art">' + L.art.item(x.art) + '</div><div class="it"><h4>' + h(x.name) + ' ' + (x.age === 0 ? pill('New build', 'good') : x.age >= 90 ? pill('Historic') : '') + '</h4><p class="mute small">' + h(x.addr) + '</p>' + kv('Price', M(x.price)) + kv('Size', (x.beds ? x.beds + ' bd · ' : 'Studio · ') + x.baths + ' ba · ' + num(x.sqft) + ' sq ft') + kv('Built', x.built + (x.age ? ' · ' + x.age + ' years old' : ' · brand new')) + kv('Value trend', (x.appr >= 0 ? '+' : '') + (x.appr * 100).toFixed(1) + '% a year') + condBar(x.cond) + buyBtns(S, x.price, 'house', 'mkt.home', [cur, x.lid]) + '</div></article>').join('') + '</div>' : card('', empty('Nothing listed until next year.')));
+  }
+
   T('assets', 'Assets', S => {
-    const tab = tabOf('assets', 'owned'), tabs = UI.tabs('assets', [['owned', 'Owned'], ['market', 'Marketplace'], ['home', 'Housing'], ['biz', 'Businesses']], tab);
-    if (tab === 'owned') return tabs + (S.assets.length ? '<div class="items">' + S.assets.map(a => { const l = S.loans.find(x => x.id === a.loan); return '<article class="item"><div class="art">' + L.art.item(a.art) + '</div><div class="it"><h4>' + h(a.name) + (a.home ? ' ' + pill('Home', 'good') : '') + '</h4>' + kv('Value', M(a.value)) + (a.up ? kv('Upkeep', M(a.price * a.up) + ' a year') : '') + (l ? kv('Loan', M(l.bal)) : '') + (a.type === 'jewelry' ? '' : bar('Condition', a.cond, a.cond < 40 ? '#f87171' : '#4ade80')) + btns([a.cond < 96 && a.type !== 'jewelry' ? btn('Repair · ' + M(L.prop.fixCost(a)), 'prop.repair', [a.uid], { cls: 'sm' }) : '', a.type === 'house' && !a.home ? btn('Move in', 'prop.home', [a.uid], { cls: 'sm' }) : '', btn('Sell', 'prop.sell', [a.uid], { cls: 'sm danger', confirm: 1 })]) + '</div></article>'; }).join('') + '</div>' : card('', empty('I do not own anything yet. The marketplace is one tab over.')));
+    const tab = tabOf('assets', 'owned'), tabs = UI.tabs('assets', [['owned', 'Owned'], ['cars', 'Cars'], ['home', 'Homes'], ['market', 'Shop'], ['biz', 'Biz']], tab);
+    if (tab === 'cars') return tabs + carsTab(S);
+    if (tab === 'owned') return tabs + (S.assets.length ? '<div class="items">' + S.assets.map(a => { const l = S.loans.find(x => x.id === a.loan); return '<article class="item"><div class="art">' + L.art.item(a.art) + '</div><div class="it"><h4>' + h(a.name) + (a.home ? ' ' + pill('Home', 'good') : '') + '</h4>' + (a.meta ? '<p class="mute small">' + h(metaLine(a)) + '</p>' : '') + kv('Value', M(a.value)) + (a.up ? kv('Upkeep', M(a.price * a.up) + ' a year') : '') + (l ? kv('Loan', M(l.bal)) : '') + (a.type === 'jewelry' ? '' : bar('Condition', a.cond, a.cond < 40 ? '#f87171' : '#4ade80')) + btns([a.cond < 96 && a.type !== 'jewelry' ? btn('Repair · ' + M(L.prop.fixCost(a)), 'prop.repair', [a.uid], { cls: 'sm' }) : '', a.type === 'house' && !a.home ? btn('Move in', 'prop.home', [a.uid], { cls: 'sm' }) : '', btn('Sell', 'prop.sell', [a.uid], { cls: 'sm danger', confirm: 1 })]) + '</div></article>'; }).join('') + '</div>' : card('', empty('I do not own anything yet. The marketplace is one tab over.')));
     if (tab === 'market') {
       const f = UI.inp.mkt || 'all';
       return tabs + UI.pick('mkt', TYPES, f) + (S.age < 18 ? note('Buying opens at 18.') : '') + '<div class="items">' + D.items.filter(i => f === 'all' || i.type === f).map(i => { const t = L.prop.terms(S, i); return '<article class="item"><div class="art">' + L.art.item(i.art) + '</div><div class="it"><h4>' + h(i.name) + '</h4><p class="mute small">' + h(i.blurb) + '</p>' + kv('Price', M(i.price)) + (i.up ? kv('Upkeep', M(i.price * i.up) + ' a year') : '') + kv('Value trend', (i.appr >= 0 ? '+' : '') + (i.appr * 100).toFixed(1) + '% a year') + btns([btn('Buy', 'prop.buy', [i.id, 'cash'], { cls: 'sm primary', dis: S.age < 18 }), i.price >= 15000 ? btn(t.ok ? 'Finance · ' + Math.round(t.down * 100) + '% down · ' + pct(t.rate) : 'Finance denied', 'prop.buy', [i.id, 'loan'], { cls: 'sm', dis: !t.ok }) : '']) + '</div></article>'; }).join('') + '</div>';
     }
-    if (tab === 'home') {
-      const cur = S.home.type === 'own' ? 'I own my home.' : S.home.type === 'rent' ? 'I rent a ' + (D.rent.find(r => r.id === S.home.tier) || D.rent[0]).name.toLowerCase() + '.' : 'I live with my family.';
-      return tabs + card('Where I live', '<p><b>' + cur + '</b></p>') + card('Rent a place', D.rent.map(r => row(r.name, M(r.cost * L.col(S)) + ' a year', btn(S.home.tier === r.id && S.home.type === 'rent' ? 'Living here' : 'Rent', 'prop.rent', [r.id], { cls: 'sm', dis: S.age < 18 || (S.home.type === 'rent' && S.home.tier === r.id) }))).join('') + btns([btn('Move back in with family', 'prop.family', [], { dis: S.home.type === 'family' || S.age < 18 })]));
-    }
+    if (tab === 'home') return tabs + homesTab(S);
     const sel = L.biz.type(UI.inp.btype) || D.biz[0], c = Math.round(sel.cost * L.col(S)), can = F.can(S, 'business');
     return tabs + (S.biz.length ? S.biz.map(b => bizCard(S, b)).join('') : card('', empty('I do not own a business yet.'))) +
       card('Start a business', UI.pick('btype', D.biz.map(t => [t.id, t.name]), sel.id) + kv('Startup cost', M(c)) + kv('Typical revenue', M(sel.rev * L.wage(S)) + ' a year') + kv('Typical margin', Math.round(sel.margin * 100) + '%') + UI.input('bname', 'Business name', true) + btns([btn('Launch with cash', 'biz.start', [sel.id, '@s:bname', 'cash'], { cls: 'primary', dis: S.age < 18 }), btn(can ? 'Launch with a loan · ' + Math.round(F.down(S, 'business') * 100) + '% down · ' + pct(F.rate(S, 'business')) : 'Loan denied · credit ' + S.credit, 'biz.start', [sel.id, '@s:bname', 'loan'], { dis: S.age < 18 || !can })]) + (S.age >= 18 ? note('At my credit score the bank will lend up to ' + M(F.bizCap(S)) + ' for a business.') : ''));

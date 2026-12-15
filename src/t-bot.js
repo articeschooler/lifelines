@@ -31,6 +31,8 @@ for (let i = 0; i < N; i++) {
     if (a >= 18 && !S.job && !S.edu.stage && U.chance(.6)) { const k = U.pick(Object.keys(D.career)); run(S, 'job.apply', [k]); }
     if (a >= 17 && !S.edu.stage && U.chance(.15)) run(S, 'edu.apply', [U.pick(Object.keys(D.programs)), U.pick(D.majors)]);
     if (S.job && U.chance(.5)) run(S, 'job.effort', [2]);
+    if (a >= 18 && U.chance(.08)) { const mk = L.market.get(S), lot = U.pick(['low', 'mid', 'lux']), c = U.pick(mk.cars[lot]); if (c) { S.flags.license = 1; run(S, 'mkt.car', [lot, c.lid, U.pick(['cash', 'loan'])]); } }
+    if (a >= 20 && U.chance(.05)) { const mk = L.market.get(S), t = U.pick(['low', 'mid', 'lux']), x = U.pick(mk.homes[t]); if (x) run(S, 'mkt.home', [t, x.lid, U.pick(['cash', 'loan'])]); }
     if (a >= 18 && U.chance(.1)) run(S, 'rel.askOut', []);
     if (a >= 16 && U.chance(.1)) run(S, 'crime.do', [U.pick(Object.keys(D.crimes || {}))]);
     if (a >= 18 && U.chance(.05)) run(S, 'fin.invest', ['index', Math.round(Math.max(0, S.cash) * .3)]);
@@ -46,12 +48,13 @@ for (let i = 0; i < N; i++) {
     try { L.game.ageUp(S); } catch (e) { err('ageUp', e); S.pending = []; try { L.game.ageUp(S); } catch (e2) { break; } }
   }
   try { if (S.alive) L.health.die(S, 'old age'); L.game.finish(S); } catch (e) { err('die', e); }
-  scan(S); stats.ages.push(S.age); stats.net.push(L.fin.net(S));
+  scan(S); stats.ages.push(S.age); if (S.age < 45) (stats.young = stats.young || {})[S.death ? S.death.cause : '?'] = ((stats.young || {})[S.death ? S.death.cause : '?'] || 0) + 1; stats.net.push(L.fin.net(S));
   if (S.ribbon) stats.ribbons[S.ribbon] = (stats.ribbons[S.ribbon] || 0) + 1; else err('ribbon', 'missing ribbon');
   const gd = L.legend.goalsDone(S); stats.goals += gd; if (gd === 3) stats.goalsAll++; if (S.challenge && S.challenge.done != null) stats.chall++;
 }
 const q = (a, f) => { a = a.slice().sort((x, y) => x - y); return a[Math.floor(a.length * f)]; };
 console.log('lives', N, 'errs', Object.values(errs).reduce((x, y) => x + y, 0));
+console.log('died young', JSON.stringify(stats.young));
 Object.entries(errs).slice(0, 15).forEach(e => console.log('  ERR', e[1] + 'x', e[0]));
 Object.entries(bad).slice(0, 10).forEach(e => console.log('  BADTEXT', e[1] + 'x', e[0]));
 console.log('age p10/50/90', q(stats.ages, .1), q(stats.ages, .5), q(stats.ages, .9), '| net p10/50/90', U.short(q(stats.net, .1)), U.short(q(stats.net, .5)), U.short(q(stats.net, .9)));

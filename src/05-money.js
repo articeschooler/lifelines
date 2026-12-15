@@ -105,10 +105,14 @@
 
   /* ================= PROPERTY ================= */
   const PR = L.prop = {};
-  PR.own = (S, it) => ({ uid: U.uid(), id: it.id, name: it.name, type: it.type, price: it.price, value: it.price, up: it.up, appr: it.appr, art: it.art, cond: 100, loan: null, got: S.age });
+  PR.nm = a => a.keep ? (a.type === 'house' ? a.name[0].toLowerCase() + a.name.slice(1) : a.name) : a.name.toLowerCase();
+  PR.own = (S, it) => Object.assign({ uid: U.uid(), id: it.id, name: it.name, type: it.type, price: it.price, value: it.price, up: it.up, appr: it.appr, art: it.art, cond: it.cond || 100, loan: null, got: S.age }, it.keep ? { keep: 1, meta: it.meta } : {});
   PR.terms = (S, it) => { const lt = it.type === 'house' || it.type === 'vacation' ? 'mortgage' : 'auto'; return { lt, ok: F.can(S, lt) && it.price >= 15000, down: F.down(S, lt), rate: F.rate(S, lt) }; };
   L.def('prop.buy', (S, id, mode) => {
-    const it = D.item[id]; if (!it) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18 to buy that.'); if (S.prison) return L.no('Not from prison.');
+    const it = D.item[id]; if (!it) return L.no('Unknown.'); return PR.purchase(S, it, mode);
+  });
+  PR.purchase = (S, it, mode) => { const id = it.id;
+    if (S.age < 18) return L.no('I must be 18 to buy that.'); if (S.prison) return L.no('Not from prison.');
     if (it.type === 'car' && !S.flags.license) return L.no('I need a driver license first. That is in Activities.'); if (id === 'prop' && !S.flags.pilot) return L.no('I need a pilot license first.');
     let down = it.price, loan = 0; const t = PR.terms(S, it);
     if (mode === 'loan') {
@@ -121,18 +125,18 @@
     if (loan) a.loan = F.addLoan(S, { type: t.lt, name: (t.lt === 'mortgage' ? 'Mortgage: ' : 'Loan: ') + it.name, bal: loan, rate: t.rate, pm: t.lt === 'mortgage' ? .055 : .2 }).id;
     S.assets.push(a); L.stat(S, 'happy', it.price > 500000 ? 8 : 4);
     if (it.type === 'house' && S.home.type !== 'own') { a.home = true; S.home = { type: 'own', uid: a.uid }; }
-    L.mark(S, 'I bought a ' + it.name.toLowerCase() + ' for ' + U.short(it.price) + (loan ? ' with ' + Math.round(t.down * 100) + '% down.' : '.'), 'good'); return L.note('It is mine.', 'good');
-  });
+    L.mark(S, 'I bought a ' + PR.nm(it) + ' for ' + U.short(it.price) + (loan ? ' with ' + Math.round(t.down * 100) + '% down.' : '.'), 'good'); const r = L.note('It is mine.', 'good'); r.asset = a; return r;
+  };
   L.def('prop.sell', (S, uid) => {
     const a = S.assets.find(x => x.uid === uid); if (!a) return L.no('Not found.'); const l = S.loans.find(x => x.id === a.loan), net = Math.round(a.value * .95) - (l ? l.bal : 0);
     if (l) S.loans = S.loans.filter(x => x !== l); S.cash += net; S.assets = S.assets.filter(x => x !== a);
     if (a.home) { const other = S.assets.find(x => x.type === 'house'); if (other) { other.home = true; S.home = { type: 'own', uid: other.uid }; } else { S.home = { type: 'rent', tier: 'studio' }; L.say(S, 'With the house sold, I moved into a rented studio.'); } }
-    return L.ok(S, 'I sold my ' + a.name.toLowerCase() + ' and walked away with ' + U.money(net) + '.', '');
+    return L.ok(S, 'I sold my ' + PR.nm(a) + ' and walked away with ' + U.money(net) + '.', '');
   });
   PR.fixCost = a => Math.round(a.price * (100 - a.cond) / 100 * .12);
-  L.def('prop.repair', (S, uid) => { const a = S.assets.find(x => x.uid === uid); if (!a) return L.no('Not found.'); if (a.cond >= 96) return L.no('It is in great shape already.'); const c = PR.fixCost(a); if (!L.pay(S, c, 'Repairs')) return L.no('Repairs cost ' + U.money(c) + '.'); a.cond = 100; return L.ok(S, 'I had my ' + a.name.toLowerCase() + ' fully repaired.', ''); });
+  L.def('prop.repair', (S, uid) => { const a = S.assets.find(x => x.uid === uid); if (!a) return L.no('Not found.'); if (a.cond >= 96) return L.no('It is in great shape already.'); const c = PR.fixCost(a); if (!L.pay(S, c, 'Repairs')) return L.no('Repairs cost ' + U.money(c) + '.'); a.cond = 100; return L.ok(S, 'I had my ' + PR.nm(a) + ' fully repaired.', ''); });
   L.def('prop.rent', (S, tier) => { const r = D.rent.find(x => x.id === tier); if (!r) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be 18 to sign a lease.'); if (S.prison) return L.no('Not from prison.'); S.assets.forEach(a => { a.home = false; }); S.home = { type: 'rent', tier }; if (!S.flags.movedOut) { S.flags.movedOut = 1; L.mark(S, 'I moved out on my own into a ' + r.name.toLowerCase() + '.', 'good'); return L.note('My own place.', 'good'); } return L.ok(S, 'I moved into a ' + r.name.toLowerCase() + '.', ''); });
-  L.def('prop.home', (S, uid) => { const a = S.assets.find(x => x.uid === uid && x.type === 'house'); if (!a) return L.no('Not found.'); S.assets.forEach(x => { x.home = false; }); a.home = true; S.home = { type: 'own', uid }; return L.ok(S, 'I moved into my ' + a.name.toLowerCase() + '.', ''); });
+  L.def('prop.home', (S, uid) => { const a = S.assets.find(x => x.uid === uid && x.type === 'house'); if (!a) return L.no('Not found.'); S.assets.forEach(x => { x.home = false; }); a.home = true; S.home = { type: 'own', uid }; return L.ok(S, 'I moved into my ' + PR.nm(a) + '.', ''); });
   L.def('prop.family', S => { if (!P.of(S, ['mother', 'father']).length) return L.no('I have no family home to go back to.'); if (S.age > 30) return L.no('I am too old to move back in.'); S.assets.forEach(x => { x.home = false; }); S.home = { type: 'family' }; return L.ok(S, 'I moved back in with my family.', ''); });
   PR.yearly = S => {
     S.assets.forEach(a => {

@@ -13,7 +13,7 @@
   DL.PRICE = [['Cheap', .8, 1.35], ['Fair', 1, 1], ['Premium', 1.25, .68]]; // label, price mult, demand mult
   DL.CUT = [['Pure', 1, 0], ['Stretched', 1.3, -4], ['Heavily cut', 1.6, -10]]; // label, units mult, rep per year
   DL.CREW = {
-    runner: { name: 'Runners', one: 'runner', wage: 10000, desc: 'Each sells about 30 more bundles a year.' },
+    runner: { name: 'Runners', one: 'runner', wage: 10000, desc: 'Each sells about 30 bundles a year, many more at higher ranks.' },
     muscle: { name: 'Muscle', one: 'enforcer', wage: 20000, desc: 'Protects territory from rivals and stashes from robbery.' },
     lt: { name: 'Lieutenants', one: 'lieutenant', wage: 60000, desc: 'Each runs 3 territories and keeps heat off me.' }
   };
@@ -23,8 +23,8 @@
     ['Lakeport (out of town)', 2.6, 1.2], ['Northfield (out of town)', 2.3, 1], ['Bayview City', 3.2, 1.5], ['Port Royale', 3, 1.6], ['Sun Valley', 2.7, 1.3], ['Capital City', 3.8, 2.3]
   ];
   DL.turfRank = i => i >= 15 ? 7 : i >= 13 ? 6 : i >= 10 ? 4 : i >= 8 ? 2 : 0; // name, demand size, police presence
-  DL.RANKS = [0, 25000, 70000, 160000, 450000, 1000000, 2200000, 4500000];
-  DL.boost = r => 1 + .2 * r + .12 * r * r; // demand multiplier by rank: x1 at the bottom, about x8.3 as a cartel boss // yearly profit to reach each rank
+  DL.RANKS = [0, 25000, 100000, 400000, 1500000, 6000000, 25000000, 90000000];
+  DL.SCALE = [1, 1.5, 2.3, 3.6, 6.5, 14, 38, 120]; DL.boost = r => DL.SCALE[U.clamp(r || 0, 0, 7)]; // demand multiplier by rank: x1 at the bottom, about x8.3 as a cartel boss // yearly profit to reach each rank
   DL.STASH = 150; DL.HOME = 60;
   const col = S => L.col(S), wage = S => Math.sqrt(L.wage(S));
   DL.get = S => {
@@ -38,9 +38,9 @@
     if (!p.r8) { p.r8 = 1; p.rank = [0, 1, 3, 4, 6][p.rank || 0] || 0; }
     return p;
   };
-  DL.cap = p => DL.HOME + p.stash * DL.STASH;
+  DL.cap = p => Math.round(DL.HOME + p.stash * DL.STASH * DL.boost(p.rank));
   DL.held = p => p.inv.weed + p.inv.meth + p.inv.coke;
-  DL.sellCap = p => 60 + p.crew.runner * 30 + p.crew.lt * 10;
+  DL.sellCap = p => Math.round(60 + (p.crew.runner * 30 + p.crew.lt * 10) * DL.boost(p.rank));
   DL.ltNeed = p => Math.ceil(p.turf.length / 3) - 0;
   DL.whole = (S, p, k) => Math.round(DL.P[k].whole * col(S) * (p.sups[k] ? p.sups[k].price : 1));
   DL.street = (S, p, k) => Math.round(DL.P[k].street * col(S) * DL.PRICE[p.price[k]][1]);
@@ -63,7 +63,7 @@
     S.crime.heat += .4; const sk = L.crime.overall(S);
     if (!U.chance(U.clamp(.55 + sk * .3 + (S.st.charm - 50) / 200 + p.rep / 400, .15, .95))) return L.ok(S, 'I asked around for a ' + d.name.toLowerCase() + ' connect and came up empty.', 'bad');
     const NM = ['Rico', 'Shade', 'Dutch', 'Mama Z', 'Tank', 'Lefty', 'Silk', 'Junior', 'Ghost', 'Vee', 'Bishop', 'Nines'];
-    p.sups[k] = { name: U.pick(NM), price: Math.round(U.clamp(U.gauss(1, .14) - sk * .08 - p.rank * .02, .6, 1.4) * 100) / 100, rel: Math.round(U.clamp(U.gauss(.85, .08), .55, .98) * 100) / 100, cap: Math.round(U.clamp(U.gauss(1, .3), .4, 2) * [400, 160, 120][['weed', 'meth', 'coke'].indexOf(k)] * (1 + p.rank * .9 + p.rank * p.rank * .08)), sting: Math.round(U.clamp(U.gauss(.05, .04), .005, .15) * 1000) / 1000 };
+    p.sups[k] = { name: U.pick(NM), price: Math.round(U.clamp(U.gauss(1, .14) - sk * .08 - p.rank * .02, .6, 1.4) * 100) / 100, rel: Math.round(U.clamp(U.gauss(.85, .08), .55, .98) * 100) / 100, cap: Math.round(U.clamp(U.gauss(1, .3), .4, 2) * [400, 160, 120][['weed', 'meth', 'coke'].indexOf(k)] * DL.boost(p.rank) * (1 + p.rank * .4)), sting: Math.round(U.clamp(U.gauss(.05, .04), .005, .15) * 1000) / 1000 };
     return L.ok(S, 'I found a ' + d.name.toLowerCase() + ' connect: ' + p.sups[k].name + '.', 'good');
   }));
   L.def('deal.buy', (S, k, qty) => on(S, p => {
@@ -74,7 +74,7 @@
     qty = Math.min(qty, left, room); const unit = DL.whole(S, p, k), cost = unit * qty; let fronted = 0;
     if (!spend(S, p, cost)) { const can = Math.max(0, Math.floor(Math.max(0, p.dirty + S.cash) / unit)); fronted = p.owe > 0 ? 0 : Math.min(qty - can, Math.floor(s.cap * (.15 + p.rep / 300))); if (can <= 0 && fronted <= 0) return L.no(p.owe > 0 ? s.name + ' will not front me more until I pay what I owe.' : 'I cannot afford even one bundle at ' + U.money(unit) + '.'); if (can > 0) spend(S, p, unit * can); qty = can + fronted; if (fronted) { p.owe = Math.round(fronted * unit * 1.25); p.oweTo = s.name; } }
     if (!U.chance(s.rel)) { p.inv[k] += Math.floor(qty * .5); S.used['db' + k] = (S.used['db' + k] || 0) + qty; return L.ok(S, s.name + ' shorted me. I only got half of the ' + qty + ' bundles I paid for.', 'bad'); }
-    p.inv[k] += qty; S.used['db' + k] = (S.used['db' + k] || 0) + qty; S.crime.heat += qty * d.heat * .2;
+    p.inv[k] += qty; S.used['db' + k] = (S.used['db' + k] || 0) + qty; S.crime.heat += qty * d.heat * .2 / DL.boost(p.rank) / (1 + p.rank * .1);
     if (U.chance(s.sting * Math.min(1, qty / 50))) { S.crime.heat += 9; L.mark(S, 'My connect ' + s.name + ' was working with the police. Investigators are on me now.', 'bad'); p.sups[k] = null; }
     return L.ok(S, 'I bought ' + qty + ' bundles of ' + d.name.toLowerCase() + (fronted ? '. ' + s.name + ' fronted me ' + fronted + ' of them, and I owe ' + U.short(p.owe) + ' by next year.' : ' for ' + U.short(unit * qty) + '.'), fronted ? 'bad' : '');
   }));
@@ -86,7 +86,7 @@
   };
   DL.LAB_MAX = 4; DL.LAB_UNIT = .25; // a level makes `out` bundles a year at 25% of the wholesale price
   DL.labCost = (S, p, k) => Math.round(DL.LABS[k].cost * Math.pow((p.labs[k] || 0) + 1, 1.5) * col(S));
-  DL.labOut = (p, k) => Math.round(DL.LABS[k].out * (p.labs[k] || 0) * (1 + (p.labs[k] || 0) * .1));
+  DL.labOut = (p, k) => Math.round(DL.LABS[k].out * (p.labs[k] || 0) * (1 + (p.labs[k] || 0) * .1) * DL.boost(p.rank));
   L.def('deal.lab', (S, k) => on(S, p => {
     const b = DL.LABS[k]; if (!b) return L.no('Unknown.'); if (p.rank < b.rank) return L.no('A ' + b.name.toLowerCase() + ' is out of reach for a ' + PT.dealerRanks[p.rank].toLowerCase() + '. I need to be a ' + PT.dealerRanks[b.rank].toLowerCase() + '.');
     if ((p.labs[k] || 0) >= DL.LAB_MAX) return L.no('It is as big as it can get without the whole country noticing.');
@@ -119,7 +119,7 @@
   DL.stashCost = (S, p) => Math.round(15000 * (1 + p.stash * .35) * col(S));
   L.def('deal.stash', (S, n) => on(S, p => { if (p.stash >= DL.MAXSTASH) return L.no(DL.MAXSTASH + ' stash houses is the most one operation can run.'); n = Math.max(1, Math.min(+n || 1, DL.MAXSTASH - p.stash)); let got = 0; while (got < n) { const c = DL.stashCost(S, p); if (!spend(S, p, c)) break; p.stash++; got++; } if (!got) return L.no('A stash house costs ' + U.money(DL.stashCost(S, p)) + '.'); return L.ok(S, 'I set up ' + (got > 1 ? got + ' new stash houses' : 'stash house number ' + p.stash) + '. Storage is now ' + DL.cap(p) + ' bundles.', ''); }));
   L.def('deal.hireN', (S, k, n) => { let r; for (let i = 0; i < (+n || 1); i++) { r = L.run(S, 'deal.hire', [k]); if (!r || r.ok === false) break; } return r; });
-  DL.laundry = S => { const p = S.paths.dealer || {}; return Math.round(120000 * col(S) * (1 + (p.rank || 0) * 1.1 + (p.rank || 0) * (p.rank || 0) * .1 + (p.stash || 0) * .1) + U.sum(S.biz.map(b => b.value)) * .5); };
+  DL.laundry = S => { const p = S.paths.dealer || {}; return Math.round(250000 * col(S) * Math.pow(DL.boost(p.rank), 1.3) * (1 + (p.stash || 0) * .05) + U.sum(S.biz.map(b => b.value)) * .5); };
   DL.fee = S => S.biz.length ? .12 : .35;
   L.def('deal.launder', (S, amt) => on(S, p => {
     amt = Math.round(+amt || 0); if (amt <= 0) return L.no('Enter an amount to clean.'); amt = Math.min(amt, p.dirty); if (amt <= 0) return L.no('I have no dirty money.');
@@ -141,13 +141,13 @@
       const made = Math.round(DL.labOut(p, k) * (lay ? .5 : 1) * U.gauss(1, .1)), unit = Math.round(DL.P[k].whole * col(S) * DL.LAB_UNIT), room = Math.max(0, DL.cap(p) - DL.held(p)), keep = Math.min(made, room), extra = made - keep;
       p.inv[k] += keep; out.lab += made; out.labCost += made * unit;
       const ws = Math.round(extra * DL.P[k].whole * col(S) * 1.4); out.whole += ws;
-      S.crime.heat += made * DL.P[k].heat * .12;
+      S.crime.heat += made * DL.P[k].heat * .12 / DL.boost(p.rank);
       if (U.chance(Math.min(.25, .025 * lv * (1 + S.crime.heat / 12) * Math.max(.5, 1 - p.crew.lt * .05)))) { p.labs[k] = Math.max(0, lv - 2); S.crime.heat += 5; L.mark(S, 'The DEA raided my ' + DL.LABS[k].name.toLowerCase() + ' and tore it apart.', 'bad'); }
     });
     ['coke', 'meth', 'weed'].forEach(k => {
       const have = Math.floor(p.inv[k] * cut[1]), dem = Math.round(DL.demand(S, p, k) * (lay ? .3 : 1)), n = Math.max(0, Math.min(have, dem, capLeft));
       capLeft -= n; const used = Math.ceil(n / cut[1]); p.inv[k] = Math.max(0, p.inv[k] - used);
-      const r = Math.round(n * DL.street(S, p, k) * U.gauss(1, .08)); out.sold[k] = n; out.rev += r; out.units += n; S.crime.heat += n * DL.P[k].heat / (1 + p.rank * .15) * (lay ? .3 : 1) * Math.max(.4, 1 - p.crew.lt * .15) * (1 + p.turf.reduce((t, x) => t + DL.TURF[x.i][2] - 1, 0) / Math.max(1, p.turf.length));
+      const r = Math.round(n * DL.street(S, p, k) * U.gauss(1, .08)); out.sold[k] = n; out.rev += r; out.units += n; S.crime.heat += n * DL.P[k].heat / DL.boost(p.rank) / (1 + p.rank * .1) * (lay ? .3 : 1) * Math.max(.4, 1 - p.crew.lt * .15) * (1 + p.turf.reduce((t, x) => t + DL.TURF[x.i][2] - 1, 0) / Math.max(1, p.turf.length));
     });
     out.rev += out.whole;
     let wages = DL.wages(S, p) + out.labCost; const pot = p.dirty + out.rev + Math.max(0, S.cash);
@@ -157,7 +157,7 @@
     p.rep = U.clamp(p.rep + (out.units > 0 ? 3 + Math.min(4, out.units / 60) : -3) + cut[2] + (p.price.coke === 0 || p.price.meth === 0 || p.price.weed === 0 ? 1 : 0) - (capLeft === 0 && out.units < Object.values(p.inv).reduce((a, b) => a + b, 0) ? 0 : 0));
     if (lay) S.crime.heat *= .5; else S.crime.last = 'dealing';
     L.crime.learn(S, 'dealing', lay ? .3 : 1 + Math.min(2, out.units / 150)); L.fx(S, { stress: lay ? 1 : 3 + p.turf.length }); S.karma -= lay ? 1 : 2 + Math.min(6, out.units / 60);
-    if (p.dirty > 300000 * col(S)) S.crime.heat += .5;
+    if (p.dirty > 300000 * col(S) * DL.boost(p.rank)) S.crime.heat += .5;
     p.last = out;
     // fronted product gets paid back out of this year's money, with interest
     if (p.owe > 0) { const pay = Math.min(p.owe, Math.max(0, p.dirty) + Math.max(0, S.cash)), d0 = Math.min(p.dirty, pay); p.dirty -= d0; S.cash -= pay - d0; p.owe -= pay;
@@ -166,7 +166,7 @@
     L.say(S, out.units ? 'The street moved ' + out.units + ' bundles (' + ['coke', 'meth', 'weed'].filter(k => out.sold[k]).map(k => out.sold[k] + ' ' + k).join(', ') + ') for ' + U.short(out.rev) + ' in dirty money' + (out.whole ? ' (' + U.short(out.whole) + ' of it wholesale to other crews)' : '') + (wages ? ', minus ' + U.short(wages) + ' in crew pay and lab costs' : '') + '.' : 'I had nothing to sell this year.', out.units ? '' : 'bad');
     // rank follows the money
     const target = DL.RANKS.filter(v => out.profit >= v * col(S)).length - 1;
-    if (!lay && target > p.rank) { p.rank++; L.mark(S, 'The money is talking. I am a ' + PT.dealerRanks[p.rank].toLowerCase() + ' now.', 'good'); }
+    if (!lay && target > p.rank) { const was = DL.boost(p.rank); p.rank++; Object.keys(p.sups).forEach(k => { if (p.sups[k]) p.sups[k].cap = Math.round(p.sups[k].cap * DL.boost(p.rank) / was * (1 + p.rank * .4) / (1 + (p.rank - 1) * .4)); }); L.mark(S, 'The money is talking. I am a ' + PT.dealerRanks[p.rank].toLowerCase() + ' now.', 'good'); }
     // stash raids: more stash houses spread the risk, muscle and lieutenants help
     if (!lay && DL.held(p) > 0 && U.chance(Math.min(.35, S.crime.heat * .018 * Math.max(.4, 1 - p.crew.lt * .12)))) {
       const share = p.stash ? 1 / (p.stash + 1) : 1; let lost = 0; ['weed', 'meth', 'coke'].forEach(k => { const n = Math.ceil(p.inv[k] * share); p.inv[k] -= n; lost += n; });

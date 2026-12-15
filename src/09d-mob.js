@@ -27,7 +27,7 @@
   MB.TIER_AT = [0, 10, 20, 32, 45, 60, 75, 90];
   MB.rank = m => MB.TIER_AT.filter(v => m.respect >= v).length - 1;
   MB.tier = m => MB.TIERS[MB.rank(m)];
-  MB.boost = m => { const r = MB.rank(m); return 1 + .1 * r + .035 * r * r; }; // demand for the family's rackets: x1 for a street crew, about x3.4 for the Commission
+  MB.SCALE = [1, 1.4, 2, 3, 4.5, 7, 11, 40]; MB.boost = m => MB.SCALE[MB.rank(m)]; // demand for the family's rackets: x1 for a street crew, x40 for the Commission
 
   MB.get = S => {
     const m = PT.st(S, 'mafia');
@@ -52,7 +52,7 @@
   MB.eff = m => U.clamp(Math.min(1, m.soldiers / Math.max(1, MB.menNeed(m))) * (m.capos >= MB.caposNeed(m) ? 1 : .65 + .35 * m.capos / Math.max(1, MB.caposNeed(m))), .15, 1);
   MB.rev = (S, m, k) => { const r = MB.RACKETS[k], lv = m.biz[k]; if (!lv) return 0; const turf = .7 + .08 * MB.turfValue(m) * (k === 'protection' ? 1.6 : 1); return Math.round(r.rev * lv * wg(S) * turf * MB.eff(m) * MB.boost(m)); };
   MB.wages = (S, m) => Math.round((m.soldiers * 8000 + m.capos * 50000 + m.consig * 90000 + m.lawyers * 45000) * L.wage(S));
-  MB.wash = m => Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].wash : 0), 0);
+  MB.wash = m => Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].wash : 0), 0) * MB.boost(m);
   MB.heatCut = m => Math.max(.25, 1 - Object.keys(m.fronts).reduce((t, k) => t + (m.fronts[k] ? MB.FRONTS[k].heat : 0), 0) - m.lawyers * .1 - m.consig * .08);
   MB.power = m => Math.round(m.soldiers + m.capos * 4 + m.biz.guns * 6 + m.respect / 3 + m.loyalty / 6 + m.consig * 6);
   MB.upCost = (S, m, k) => Math.round(MB.RACKETS[k].cost * Math.pow(m.biz[k] + 1, 1.55) * col(S));
@@ -126,7 +126,7 @@
     m.last = { rev, wages, profit, mine, legit: Math.round(legit), by, wash: Math.max(0, wash) };
     // loyalty: the cut I take, how big the family is, whether we are winning
     m.loyalty = U.clamp(m.loyalty + MB.CUT[m.cut][2] - (profit < 0 ? 6 : 0) - (m.war ? 2 : 0) + (m.consig ? 2 : 0) - Math.max(0, MB.menNeed(m) - m.soldiers) / 10);
-    m.respect = U.clamp(m.respect + (rev ? 1 : -1) + MB.mine(m) * .3 - (m.loyalty < 30 ? 2 : 0));
+    { const g = (rev ? 1 : -1) + MB.mine(m) * .3; m.respect = U.clamp(m.respect + (g > 0 && m.respect >= 75 ? g * .4 : g) - (m.loyalty < 30 ? 2 : 0)); }
     S.karma -= 4; L.fx(S, { stress: 4 + (m.war ? 8 : 0) });
     L.say(S, 'The family brought in ' + U.short(rev) + '. After paying the crew, my cut was ' + U.short(Math.max(0, mine)) + '.', mine >= 0 ? '' : 'bad');
     // rivals grow, and may come for me
