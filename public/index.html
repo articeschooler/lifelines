@@ -3992,6 +3992,18 @@ var L = { v: 2, A: {}, hooks: {} };
     const baseCheck = LG.checkGoals; LG.checkGoals = S => { S.flags = S.flags || {}; S.flags.maxLovers = Math.max(S.flags.maxLovers || 0, P.lovers(S).length); return baseCheck(S); };
   }
 })();
+/* ===== the Hothead trait: police have a harder time pinning drug and mob work on them ===== */
+(function () {
+  const U = L.U, K = L.crime;
+  K.tough = S => !!(S.traits && S.traits.includes('hothead'));
+  // nobody talks: they see 40% less of the heat the operation creates, and raids key off that lower heat
+  const shield = name => { const obj = name === 'deal' ? L.deal : L.mob; if (!obj || !obj.yearly) return; const base = obj.yearly; obj.yearly = S => { if (!K.tough(S)) return base(S); const real = S.crime.heat; S.crime.heat = real * .6; base(S); const added = S.crime.heat - real * .6; S.crime.heat = Math.max(0, real + added * .6); }; };
+  shield('deal'); shield('mob');
+  // and when the heat does come, they are harder to arrest for it
+  const baseYear = K.yearly;
+  K.yearly = S => { if (!K.tough(S) || !['dealing', 'racket'].includes(S.crime.last) || S.prison || S.wanted) return baseYear(S); const h = S.crime.heat, courts = S.pending.filter(x => x.id === 'court').length; S.crime.heat = h * .55; baseYear(S); if (S.pending.filter(x => x.id === 'court').length === courts) S.crime.heat = Math.max(0, h * .6 - .2); };
+  const T = L.legend && L.legend.TRAITS.hothead; if (T) T.desc = 'Tough and fearless. Crime skill pays off 50% more, and police struggle to pin drug or mob work on them. Trouble still finds them.';
+})();
 /* ===== illustrations for the marketplace, and line icons ===== */
 (function () {
   const U = L.U, A = L.art = {};
