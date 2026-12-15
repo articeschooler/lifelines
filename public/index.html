@@ -1647,13 +1647,20 @@ var L = { v: 2, A: {}, hooks: {} };
     if (seen) { K.arrest(S, id, true); return L.note('Caught in the act.', 'bad'); }
     return L.ok(S, 'I tried ' + c.name.toLowerCase() + ' and it went wrong. I got away with nothing.', 'bad');
   });
+  /* a top defense attorney: expensive, can be paid from dirty money too */
+  K.eliteFee = (S, cid) => { const c = D.crime[cid] || { sev: 2 }; return Math.round(40000 * Math.pow(c.sev, 1.6) * L.col(S) / 1000) * 1000; };
+  K.dirtyPots = S => [S.paths && S.paths.dealer, S.paths && S.paths.mafia].filter(p => p && p.dirty > 0);
+  K.funds = S => Math.max(0, S.cash) + K.dirtyPots(S).reduce((t, p) => t + p.dirty, 0);
+  K.payFunds = (S, amt) => { K.dirtyPots(S).forEach(p => { const d = Math.min(p.dirty, amt); p.dirty -= d; amt -= d; }); if (amt > 0) L.charge(S, amt, 'Legal fees'); };
   /* sentencing, used by the court event */
   K.judge = (S, cid, mode) => {
     const c = D.crime[cid], juv = S.age < 18, prior = S.crime.record.filter(r => r.convicted).length;
     let pGuilty = (mode.red ? .92 : .68) - (mode.lawyer ? .3 : 0) - (S.st.charm - 50) / 400 + prior * .04;
+    if (mode.elite) pGuilty = U.clamp(.5 + (mode.red ? .08 : -.06) + prior * .03, .38, .68); // a top defense team gets a lot of cases thrown out
     if (mode.plea) pGuilty = 1;
     if (!U.chance(U.clamp(pGuilty, .08, 1))) { S.crime.record.push({ a: S.age, crime: c.name, sev: c.sev, convicted: false }); L.mark(S, 'I was found not guilty of ' + c.name.toLowerCase() + '.', 'good'); return 'Not guilty. I walked out of the courtroom a free person.'; }
     const r = D.sentence[c.sev]; let yrs = U.int(r[0], r[1]) + Math.min(3, prior); if (mode.plea) yrs = Math.floor(yrs * .55); if (juv) yrs = Math.min(3, Math.ceil(yrs / 3)); if (c.sev === 1 && U.chance(.6)) yrs = 0;
+    if (mode.elite && yrs > 0) yrs = U.chance(.9) ? Math.min(yrs, U.int(1, 2)) : Math.max(1, Math.ceil(yrs * .6)); // and when they lose, they usually get it down to a year or two
     S.crime.record.push({ a: S.age, crime: c.name, sev: c.sev, convicted: true, juv, yrs });
     const fine = Math.round(c.sev * U.int(400, 1500) * L.col(S)); L.charge(S, juv ? 0 : fine, 'Fines');
     if (c.sev >= 3 && !juv && S.crime.loot > 0) { const f = Math.min(Math.max(0, S.cash), Math.round(S.crime.loot * .6)); if (f > 0) { S.cash -= f; S.crime.loot = Math.round(S.crime.loot * .4); L.mark(S, 'Prosecutors seized ' + U.short(f) + ' as proceeds of crime.', 'bad'); } }
@@ -2626,6 +2633,7 @@ var L = { v: 2, A: {}, hooks: {} };
 
   /* ====================== CRIME AND PRISON ====================== */
   T({ id: 'court', cat: 'Crime', title: 'Your day in court', dyn: true, text: (S, c) => 'You are charged with ' + D.crime[c.cid].name.toLowerCase() + (c.red ? ', and they caught you in the act.' : '. The evidence is thin.') + ' How do you plead your case?', choices: [
+    { label: (S, c) => 'Hire a top defense attorney (' + U.money(L.crime.eliteFee(S, c.cid)) + ')', if: (S, c) => L.crime.funds(S) >= L.crime.eliteFee(S, c.cid), fx: { run: (S, c) => { L.crime.payFunds(S, L.crime.eliteFee(S, c.cid)); return 'My attorney billed ' + U.money(L.crime.eliteFee(S, c.cid)) + '. ' + L.crime.judge(S, c.cid, { red: c.red, elite: true }); } } },
     { label: S => 'Hire a good lawyer (' + U.money(Math.round(6000 * L.col(S))) + ')', if: S => can(S, 6000), fx: { run: (S, c) => { L.charge(S, Math.round(6000 * L.col(S)), 'Legal fees'); return L.crime.judge(S, c.cid, { red: c.red, lawyer: true }); } } },
     { label: 'Use the public defender', fx: { run: (S, c) => L.crime.judge(S, c.cid, { red: c.red }) } },
     { label: 'Plead guilty for a lighter sentence', fx: { run: (S, c) => L.crime.judge(S, c.cid, { red: c.red, plea: true }) } }] });

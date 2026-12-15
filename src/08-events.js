@@ -287,6 +287,7 @@
 
   /* ====================== CRIME AND PRISON ====================== */
   T({ id: 'court', cat: 'Crime', title: 'Your day in court', dyn: true, text: (S, c) => 'You are charged with ' + D.crime[c.cid].name.toLowerCase() + (c.red ? ', and they caught you in the act.' : '. The evidence is thin.') + ' How do you plead your case?', choices: [
+    { label: (S, c) => 'Hire a top defense attorney (' + U.money(L.crime.eliteFee(S, c.cid)) + ')', if: (S, c) => L.crime.funds(S) >= L.crime.eliteFee(S, c.cid), fx: { run: (S, c) => { L.crime.payFunds(S, L.crime.eliteFee(S, c.cid)); return 'My attorney billed ' + U.money(L.crime.eliteFee(S, c.cid)) + '. ' + L.crime.judge(S, c.cid, { red: c.red, elite: true }); } } },
     { label: S => 'Hire a good lawyer (' + U.money(Math.round(6000 * L.col(S))) + ')', if: S => can(S, 6000), fx: { run: (S, c) => { L.charge(S, Math.round(6000 * L.col(S)), 'Legal fees'); return L.crime.judge(S, c.cid, { red: c.red, lawyer: true }); } } },
     { label: 'Use the public defender', fx: { run: (S, c) => L.crime.judge(S, c.cid, { red: c.red }) } },
     { label: 'Plead guilty for a lighter sentence', fx: { run: (S, c) => L.crime.judge(S, c.cid, { red: c.red, plea: true }) } }] });
