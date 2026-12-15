@@ -43,14 +43,15 @@
   E.current = S => {
     const pe = S.pending[0]; if (!pe) return null; const t = lib[pe.id]; if (!t) { S.pending.shift(); return E.current(S); }
     const c = pe.ctx;
-    return { id: t.id, cat: t.cat || 'Life', title: (typeof t.title === 'function' ? t.title(S, c) : t.title) || '', text: fmt(typeof t.text === 'function' ? t.text(S, c) : t.text, c), choices: t.choices.map((ch, i) => ({ i, label: fmt(typeof ch.label === 'function' ? ch.label(S, c) : ch.label, c), ok: ch.if ? !!ch.if(S, c) : true })) };
+    // an event can go stale before it is shown (the audition list rolled over, the office was lost): drop it quietly
+    try { return { id: t.id, cat: t.cat || 'Life', title: (typeof t.title === 'function' ? t.title(S, c) : t.title) || '', text: fmt(typeof t.text === 'function' ? t.text(S, c) : t.text, c), choices: t.choices.map((ch, i) => ({ i, label: fmt(typeof ch.label === 'function' ? ch.label(S, c) : ch.label, c), ok: ch.if ? !!ch.if(S, c) : true })) }; } catch (e) { S.pending.shift(); return E.current(S); }
   };
   E.choose = (S, i) => {
     const pe = S.pending[0]; if (!pe) return null; const t = lib[pe.id], c = pe.ctx, ch = t.choices[i];
     if (!ch || (ch.if && !ch.if(S, c))) return { text: 'That is not possible right now.', tone: 'bad', stay: true };
     S.pending.shift();
     const o = ch.o ? U.wpick(ch.o, x => x[0]) : null, res = o ? { t: o[1], fx: o[2] } : { t: ch.t, fx: ch.fx };
-    let txt = res.t || ''; const r = apply(S, res.fx, c); if (typeof r === 'string') txt = r;
+    let txt = res.t || ''; let r; try { r = apply(S, res.fx, c); } catch (e) { r = 'Things did not go the way I expected.'; if (typeof console !== 'undefined') console.warn('event ' + pe.id, e); } if (typeof r === 'string') txt = r;
     txt = fmt(txt, c); const tone = (res.fx && res.fx.tone) || ''; if (txt) L.say(S, txt, tone);
     return { text: txt, tone };
   };

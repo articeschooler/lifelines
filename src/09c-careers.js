@@ -56,7 +56,7 @@
   AC.rollAuds = S => {
     const a = AC.get(S), pool = AC.ROLES.filter(r => !(r.kidOnly && S.age >= 16) && !(!r.kid && S.age < 16) && r.skill <= a.skill + 25 && r.rep <= a.rep + 25 && (r.agent <= a.agent + 1) && fame(S) >= r.fame * .3 && !(r.needHit && !a.hit));
     const n = U.clamp(3 + a.agent, 3, 6), out = [];
-    for (let i = 0; i < n && pool.length; i++) { const r = U.wpick(pool, x => (1 + x.skill / 30) * (x.pay >= 1000000 ? .35 : 1)); pool.splice(pool.indexOf(r), 1); out.push({ id: r.id, t: AC.title(), done: null }); if (r.pay >= 1000000) { for (let j = pool.length - 1; j >= 0; j--) if (pool[j].pay >= 1000000) pool.splice(j, 1); } }
+    for (let i = 0; i < n && pool.length; i++) { const r = U.wpick(pool, x => (1 + x.skill / 30) * (x.pay >= 1000000 ? .35 : 1)); pool.splice(pool.indexOf(r), 1); out.push({ id: r.id, t: AC.title(S), done: null }); if (r.pay >= 1000000) { for (let j = pool.length - 1; j >= 0; j--) if (pool[j].pay >= 1000000) pool.splice(j, 1); } }
     a.auds = out;
   };
   L.def('actor.join', S => {
@@ -129,7 +129,7 @@
     const offerOdds = (a.rep - 45) / 60 + Math.max(0, Math.log10(fame(S) + 1) - 5) * .3;
     if (S.age >= 16 && U.chance(U.clamp(offerOdds, 0, .95))) {
       const ok = AC.ROLES.filter(r => r.pay > 5000 && !r.kidOnly && r.skill <= a.skill + 5 && r.fame <= fame(S) * 1.5 && r.rep <= a.rep + 5 && !(r.needHit && !a.hit));
-      for (let k = 0; k < (U.chance(.35) ? 2 : 1) && ok.length; k++) { const r = U.wpick(ok, x => x.pay >= 1000000 ? .5 : 1); ok.splice(ok.indexOf(r), 1); a.offers.push({ id: r.id, t: AC.title() }); }
+      for (let k = 0; k < (U.chance(.35) ? 2 : 1) && ok.length; k++) { const r = U.wpick(ok, x => x.pay >= 1000000 ? .5 : 1); ok.splice(ok.indexOf(r), 1); a.offers.push({ id: r.id, t: AC.title(S) }); }
       if (a.offers.length) L.say(S, 'My agent called: ' + U.plural(a.offers.length, 'studio wants', 'studios want') + ' me without an audition.', 'good');
     }
     a.rep = U.clamp(a.rep - 1.5 - (S.age > 60 ? 1.5 : 0));

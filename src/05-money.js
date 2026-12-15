@@ -24,7 +24,7 @@
   F.addLoan = (S, l) => { const ex = l.type === 'card' || l.type === 'student' ? S.loans.find(x => x.type === l.type) : null; if (ex) { ex.bal += l.bal; if (l.type === 'card') ex.rate = l.rate; return ex; } l.id = U.uid(); l.orig = l.bal; S.loans.push(l); return l; };
   F.credit = (S, d) => { S.credit = Math.round(U.clamp(S.credit + d, 300, 850)); };
   L.def('fin.loan', (S, amt) => {
-    amt = Math.round(amt || 0); if (!F.can(S, 'personal')) return L.no(S.age < 18 ? 'I must be 18 to borrow.' : 'My credit score (' + S.credit + ') is too low. Banks want ' + F.MIN.personal + '.');
+    amt = Math.round(+amt || 0); if (!F.can(S, 'personal')) return L.no(S.age < 18 ? 'I must be 18 to borrow.' : 'My credit score (' + S.credit + ') is too low. Banks want ' + F.MIN.personal + '.');
     const mx = F.maxLoan(S); if (amt <= 0 || amt > mx) return L.no('The bank will lend me up to ' + U.money(mx) + '.');
     const r = F.rate(S, 'personal'); F.addLoan(S, { type: 'personal', name: 'Personal loan', bal: amt, rate: r, pm: .2 }); S.cash += amt;
     return L.ok(S, 'I took out a ' + U.money(amt) + ' personal loan at ' + (r * 100).toFixed(1) + '% interest.', '');
@@ -32,8 +32,8 @@
   L.def('fin.repay', (S, id, amt) => { const l = S.loans.find(x => x.id === id); if (!l) return L.no('No such loan.'); amt = Math.min(Math.round(amt || 0) || l.bal, l.bal, Math.max(0, S.cash)); if (amt <= 0) return L.no('I have nothing to pay with.'); S.cash -= amt; l.bal -= amt; if (l.bal <= 0) { F.closeLoan(S, l); F.credit(S, 6); return L.ok(S, 'I paid off my ' + l.name.toLowerCase() + ' in full.'); } return L.ok(S, 'I paid ' + U.money(amt) + ' toward my ' + l.name.toLowerCase() + '.', ''); });
   F.closeLoan = (S, l) => { S.loans = S.loans.filter(x => x !== l); const a = S.assets.find(x => x.loan === l.id); if (a) a.loan = null; };
   F.KINDS = { index: ['Index fund', 'Steady growth, mild swings', .07, .13], stocks: ['Stocks', 'Higher returns, real risk', .09, .26], crypto: ['Crypto', 'Wild swings in both directions', .12, .62] };
-  L.def('fin.invest', (S, k, amt) => { if (S.age < 16) return L.no('I must be 16 to invest.'); if (!F.KINDS[k]) return L.no('Unknown.'); amt = Math.round(amt || 0); if (amt <= 0) return L.no('Enter an amount first.'); if (!L.pay(S, amt)) return L.no('I only have ' + U.money(S.cash) + '.'); S.inv[k] += amt; return L.ok(S, 'I invested ' + U.money(amt) + ' in ' + F.KINDS[k][0].toLowerCase() + '.', ''); });
-  L.def('fin.sell', (S, k, amt) => { if (!F.KINDS[k]) return L.no('Unknown.'); amt = Math.min(Math.round(amt || 0) || S.inv[k], S.inv[k]); if (amt <= 0) return L.no('I have nothing there to sell.'); S.inv[k] -= amt; S.cash += amt; return L.ok(S, 'I sold ' + U.money(amt) + ' of my ' + F.KINDS[k][0].toLowerCase() + '.', ''); });
+  L.def('fin.invest', (S, k, amt) => { if (S.age < 16) return L.no('I must be 16 to invest.'); if (!F.KINDS[k]) return L.no('Unknown.'); amt = Math.round(+amt || 0); if (amt <= 0) return L.no('Enter an amount first.'); if (!L.pay(S, amt)) return L.no('I only have ' + U.money(S.cash) + '.'); S.inv[k] += amt; return L.ok(S, 'I invested ' + U.money(amt) + ' in ' + F.KINDS[k][0].toLowerCase() + '.', ''); });
+  L.def('fin.sell', (S, k, amt) => { if (!F.KINDS[k]) return L.no('Unknown.'); amt = Math.min(Math.round(+amt || 0) || S.inv[k], S.inv[k]); if (amt <= 0) return L.no('I have nothing there to sell.'); S.inv[k] -= amt; S.cash += amt; return L.ok(S, 'I sold ' + U.money(amt) + ' of my ' + F.KINDS[k][0].toLowerCase() + '.', ''); });
   L.def('fin.life', (S, n) => { S.life = n; return L.note(['I am living frugally.', 'I am living comfortably.', 'I am living lavishly.'][n]); });
   F.bankrupt = (S, forced) => {
     S.assets.slice().forEach(a => { if (!a.home) { S.assets = S.assets.filter(x => x !== a); } });
@@ -105,7 +105,7 @@
 
   /* ================= PROPERTY ================= */
   const PR = L.prop = {};
-  PR.nm = a => a.keep ? (a.type === 'house' ? a.name[0].toLowerCase() + a.name.slice(1) : a.name) : a.name.toLowerCase();
+  PR.nm = a => !a ? 'car' : a.keep ? (a.type === 'house' ? a.name[0].toLowerCase() + a.name.slice(1) : a.name) : a.name.toLowerCase();
   PR.own = (S, it) => Object.assign({ uid: U.uid(), id: it.id, name: it.name, type: it.type, price: it.price, value: it.price, up: it.up, appr: it.appr, art: it.art, cond: it.cond || 100, loan: null, got: S.age }, it.keep ? { keep: 1, meta: it.meta } : {});
   PR.terms = (S, it) => { const lt = it.type === 'house' || it.type === 'vacation' ? 'mortgage' : 'auto'; return { lt, ok: F.can(S, lt) && it.price >= 15000, down: F.down(S, lt), rate: F.rate(S, lt) }; };
   L.def('prop.buy', (S, id, mode) => {

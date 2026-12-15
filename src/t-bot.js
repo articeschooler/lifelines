@@ -31,6 +31,13 @@ for (let i = 0; i < N; i++) {
     if (a >= 18 && !S.job && !S.edu.stage && U.chance(.6)) { const k = U.pick(Object.keys(D.career)); run(S, 'job.apply', [k]); }
     if (a >= 17 && !S.edu.stage && U.chance(.15)) run(S, 'edu.apply', [U.pick(Object.keys(D.programs)), U.pick(D.majors)]);
     if (S.job && U.chance(.5)) run(S, 'job.effort', [2]);
+    if (a >= 22 && a <= 42 && L.people.partner(S) && U.chance(.35)) run(S, 'rel.baby');
+    if (S.edu.stage && U.chance(.3)) run(S, 'edu.effort', [U.int(-1, 2)]);
+    if (S.edu.stage && S.edu.stage !== 'elementary' && U.chance(.2)) run(S, 'edu.sport', [U.pick(D.sports)]);
+    if (a >= 6 && U.chance(.2)) run(S, 'hoops.park');
+    if (a >= 20 && !S.biz.length && U.chance(.05)) run(S, 'biz.start', [U.pick(D.biz.filter(t => t.cost < 5e5)).id, 'Bot Co', U.pick(['cash', 'loan'])]);
+    S.biz.forEach(b => { ['biz.research', 'biz.scout', 'biz.staff', 'biz.market'].forEach(x => { if (U.chance(.5)) run(S, x, [b.uid]); }); if (b.offers && b.offers.length) run(S, 'biz.supplier', [b.uid, 0]); if (U.chance(.2)) run(S, 'biz.expand', [b.uid]); });
+    if (a >= 14 && U.chance(.03)) run(S, 'path.join', ['music']);
     if (a >= 21 && U.chance(.3)) ['bar.drink', 'bar.flirt', 'bar.round', 'bar.pool', 'bar.karaoke'].forEach(x => { if (U.chance(.4)) run(S, x); });
     if (a >= 18 && L.people.partner(S) && U.chance(.15)) { const f = U.pick(S.people.filter(p => p.alive && ['friend', 'ex'].includes(p.role) && p.age >= 18)); if (f) run(S, 'rel.secret', [f.id]); }
     if (U.chance(.05)) { const sd = U.pick(L.people.sides(S)); if (sd) run(S, U.pick(['rel.endSide', 'rel.official']), [sd.id]); }

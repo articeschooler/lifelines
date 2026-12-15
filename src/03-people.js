@@ -89,7 +89,7 @@
     P.bump(p, -1); return L.ok(S, 'I tried to chat with ' + L.my(p) + ', but it was awkward.', '');
   });
   L.def('rel.gift', (S, id, tier) => {
-    const [p, e] = get(S, id, 'gift'); if (e) return e; const c = Math.round([50, 500, 5000][tier] * L.col(S));
+    tier = +tier; if (![0, 1, 2].includes(tier)) return L.no('Pick a gift.'); const [p, e] = get(S, id, 'gift'); if (e) return e; const c = Math.round([50, 500, 5000][tier] * L.col(S));
     if (!L.pay(S, c, 'Gifts')) return L.no('I cannot afford a ' + U.money(c) + ' gift.');
     L.use(S, 'gift' + id); P.bump(p, [4, 9, 16][tier] + U.int(0, 3)); L.stat(S, 'happy', 1);
     return L.ok(S, 'I gave ' + L.my(p) + ' a ' + ['small', 'thoughtful', 'lavish'][tier] + ' gift. ' + U.pick(['They loved it.', 'It went over well.', 'Big smile.']));
@@ -150,6 +150,7 @@
   });
   P.WEDDING = [['Courthouse wedding', 1500], ['Classic wedding', 18000], ['Dream wedding', 70000]];
   L.def('rel.marry', (S, id, size) => {
+    size = +size; if (!P.WEDDING[size]) return L.no('Pick a wedding.');
     const [p, e] = get(S, id); if (e) return e; if (p.role !== 'fiance') return L.no('We are not engaged.');
     const c = Math.round(P.WEDDING[size][1] * L.col(S)); if (!L.pay(S, c, 'Wedding')) return L.no('That wedding costs ' + U.money(c) + '.');
     p.role = 'spouse'; p.wed = S.age; P.bump(p, 6 + size * 4); L.fx(S, { happy: 8 + size * 4 }); S.flags.married = (S.flags.married || 0) + 1;
@@ -193,7 +194,7 @@
   L.def('kid.play', (S, id) => { const [p, e] = kid(S, id, 'kp'); if (e) return e; L.use(S, 'kp' + id); P.bump(p, 8); L.stat(S, 'happy', 3); return L.ok(S, p.age < 13 ? 'I spent a whole day playing with ' + p.first + '.' : 'I took ' + p.first + ' out, just the two of us.'); });
   L.def('kid.praise', (S, id) => { const [p, e] = kid(S, id, 'kr'); if (e) return e; L.use(S, 'kr' + id); P.bump(p, 5); return L.ok(S, 'I told ' + p.first + ' how proud I am.'); });
   L.def('kid.rules', (S, id) => { const [p, e] = kid(S, id, 'kd'); if (e) return e; L.use(S, 'kd' + id); P.bump(p, -4); p.hp = U.clamp(p.hp + 1); p.raised = (p.raised || 0) + 1; return L.ok(S, 'I set firm rules for ' + p.first + '. Eye roll received.', ''); });
-  L.def('kid.fund', (S, id, amt) => { const [p, e] = kid(S, id); if (e) return e; amt = Math.round(amt * L.col(S)); if (!L.pay(S, amt, 'Children')) return L.no('I do not have ' + U.money(amt) + '.'); p.fund = (p.fund || 0) + amt; P.bump(p, 2); return L.ok(S, 'I put ' + U.money(amt) + ' into ' + p.first + "'s future fund (" + U.money(p.fund) + ' saved).'); });
+  L.def('kid.fund', (S, id, amt) => { const [p, e] = kid(S, id); if (e) return e; amt = Math.round((+amt || 0) * L.col(S)); if (amt <= 0) return L.no('Enter an amount.'); if (!L.pay(S, amt, 'Children')) return L.no('I do not have ' + U.money(amt) + '.'); p.fund = (p.fund || 0) + amt; P.bump(p, 2); return L.ok(S, 'I put ' + U.money(amt) + ' into ' + p.first + "'s future fund (" + U.money(p.fund) + ' saved).'); });
 
   /* ---------- things to do with a partner ---------- */
   const LV = (id, name, cost, min, desc, o) => Object.assign({ id, name, cost, min, desc }, o || {});

@@ -17,10 +17,10 @@
     const g = e.grades, base = { community: 96, trade: 92, university: 22 + (g - 50) * 1.6 + (st.smarts - 50) * .5, master: 40 + (g - 62) * 1.5 + (st.smarts - 55) * .6, mba: 32 + (g - 62) * 1.4 + (st.charm - 50) * .5 + Math.min(15, S.worked * 3), law: 14 + (g - 64) * 1.8 + (st.smarts - 58) * 1.2, med: 8 + (g - 68) * 1.9 + (st.smarts - 62) * 1.3 }[k];
     return Math.round(U.clamp(base, 3, 97));
   };
-  L.def('edu.effort', (S, n) => { if (!S.edu.stage) return L.no('I am not in school.'); S.edu.effort = n; return L.note(['I am skipping class.', 'I am coasting.', 'I am keeping a healthy balance.', 'I am hitting the books hard.'][n + 1]); });
-  L.def('edu.club', (S, name) => { const e = S.edu; if (!e.stage) return L.no('I am not in school.'); if (e.clubs.includes(name)) { e.clubs = e.clubs.filter(c => c !== name); return L.note('I left ' + name + '.'); } if (e.clubs.length >= 2) return L.no('Two clubs is the limit.'); e.clubs.push(name); return L.ok(S, 'I joined ' + name + '.'); });
+  L.def('edu.effort', (S, n) => { n = +n; if (![-1, 0, 1, 2].includes(n)) return L.no('Pick an effort level.'); if (!S.edu.stage) return L.no('I am not in school.'); S.edu.effort = n; return L.note(['I am skipping class.', 'I am coasting.', 'I am keeping a healthy balance.', 'I am hitting the books hard.'][n + 1]); });
+  L.def('edu.club', (S, name) => { const e = S.edu; if (!D.clubs[name]) return L.no('Unknown club.'); if (!e.stage) return L.no('I am not in school.'); if (e.clubs.includes(name)) { e.clubs = e.clubs.filter(c => c !== name); return L.note('I left ' + name + '.'); } if (e.clubs.length >= 2) return L.no('Two clubs is the limit.'); e.clubs.push(name); return L.ok(S, 'I joined ' + name + '.'); });
   L.def('edu.sport', (S, name) => {
-    const e = S.edu; if (!e.stage) return L.no('I am not in school.'); if (e.stage === 'elementary') return L.no('Teams start in middle school.');
+    const e = S.edu; if (!D.sports.includes(name)) return L.no('Unknown sport.'); if (!e.stage) return L.no('I am not in school.'); if (e.stage === 'elementary') return L.no('Teams start in middle school.');
     const locked = e.scholSport && E.college(S) && (e.scholType === 'hoops' || e.scholType === 'athletic');
     if (locked && name !== e.scholSport) return L.no('My scholarship is for ' + e.scholSport.toLowerCase() + '. I have to stay on that team.');
     if (e.sport === name) { if (locked) return L.no('Quitting the team would cost me my scholarship.'); e.sport = null; return L.ok(S, 'I quit the ' + name.toLowerCase() + ' team.', ''); }
@@ -29,7 +29,7 @@
     e.sport = name; return L.ok(S, 'I made the ' + name.toLowerCase() + ' team.');
   });
   L.def('edu.drop', S => { const e = S.edu; if (!e.stage) return L.no('I am not in school.'); if (S.age < 16) return L.no('I cannot drop out before 16.'); const n = E.name(S).toLowerCase(); e.stage = null; e.dropped = !E.has(S, 'hs'); e.clubs = []; e.sport = null; L.fx(S, { happy: -3 }); L.mark(S, 'I dropped out of ' + n + '.', 'bad'); return L.note('I am out.', 'bad'); });
-  L.def('edu.major', (S, m) => { if (S.edu.stage !== 'university') return L.no('Only at university.'); S.edu.major = m; return L.note('My major is now ' + m + '.'); });
+  L.def('edu.major', (S, m) => { if (!D.majors.includes(m)) return L.no('Pick a major.'); if (S.edu.stage !== 'university') return L.no('Only at university.'); S.edu.major = m; return L.note('My major is now ' + m + '.'); });
   L.def('edu.ged', S => { if (E.has(S, 'hs')) return L.no('I already have a diploma.'); if (S.age < 17 || S.edu.stage) return L.no('Not available right now.'); if (L.used(S, 'ged')) return L.no('I already sat the exam this year.'); const c = L.price(S, 300); if (!L.pay(S, c, 'Education')) return L.no('The exam costs ' + U.money(c) + '.'); L.use(S, 'ged'); if (U.chance(U.clamp(.3 + S.st.smarts / 110, .2, .95))) { S.edu.degrees.push('hs'); S.edu.dropped = false; L.mark(S, 'I passed the GED exam and earned my diploma.', 'good'); return L.note('Passed!', 'good'); } return L.ok(S, 'I failed the GED exam. I can try again next year.', 'bad'); });
   L.def('edu.apply', (S, k, major) => {
     const p = D.programs[k], e = S.edu; if (!p) return L.no('Unknown program.'); if (e.stage) return L.no('I am already in school.'); if (S.prison) return L.no('Not from prison.');

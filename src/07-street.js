@@ -113,7 +113,7 @@
     p.turf.push({ i, rival: U.chance(.35) ? 1 : 0 }); S.karma -= 4; return L.ok(S, 'I took over corners in ' + DL.TURF[i][0] + '.' + (p.turf[p.turf.length - 1].rival ? ' A rival crew is still around.' : ''), 'good');
   }));
   L.def('deal.clear', (S, i) => on(S, p => { const t = p.turf.find(x => x.i === +i); if (!t || !t.rival) return L.no('No rivals there.'); if (L.used(S, 'dclear')) return L.no('One push a year.'); L.use(S, 'dclear'); S.crime.heat += 2; S.karma -= 5; if (U.chance(U.clamp(.35 + p.crew.muscle * .1, .1, .95))) { t.rival = 0; return L.ok(S, 'My people pushed the rival crew out of ' + DL.TURF[t.i][0] + '.', 'good'); } if (p.crew.muscle) p.crew.muscle--; return L.ok(S, 'The push in ' + DL.TURF[t.i][0] + ' went badly. I lost an enforcer.', 'bad'); }));
-  L.def('deal.drop', (S, i) => on(S, p => { if (p.turf.length <= 1) return L.no('I need somewhere to sell.'); p.turf = p.turf.filter(x => x.i !== +i); return L.note('I gave up ' + DL.TURF[+i][0] + '.'); }));
+  L.def('deal.drop', (S, i) => on(S, p => { if (!DL.TURF[+i] || !p.turf.some(x => x.i === +i)) return L.no('That is not my territory.'); if (p.turf.length <= 1) return L.no('I need somewhere to sell.'); p.turf = p.turf.filter(x => x.i !== +i); return L.note('I gave up ' + DL.TURF[+i][0] + '.'); }));
   DL.loseTurf = S => { const p = S.paths.dealer; if (!p || !p.v2 || p.turf.length <= 1) return; const t = p.turf.splice(U.int(0, p.turf.length - 1), 1)[0]; L.say(S, 'I lost ' + DL.TURF[t.i][0] + ' to a rival crew.', 'bad'); };
   /* ---- stash houses and laundering ---- */
   DL.maxTurf = p => 3 + p.rank * 2;

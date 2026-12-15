@@ -34,7 +34,7 @@ var L = { v: 2, A: {}, hooks: {} };
   L.STATS = ['happy', 'health', 'smarts', 'looks', 'fit', 'charm', 'grit', 'art'];
   L.STAT_NAME = { happy: 'Happiness', health: 'Health', smarts: 'Smarts', looks: 'Looks', fit: 'Fitness', charm: 'Charisma', grit: 'Discipline', art: 'Creativity', luck: 'Luck', stress: 'Stress' };
   const SKILL = { smarts: 1, looks: 1, fit: 1, charm: 1, grit: 1, art: 1 };
-  L.stat = (S, k, d) => { const c = S.st[k]; if (d > 0 && SKILL[k] && c > 50) d *= Math.max(.12, 1 - (c - 50) / 55); S.st[k] = U.clamp(c + d); };
+  L.stat = (S, k, d) => { if (!Number.isFinite(d)) return; const c = Number.isFinite(S.st[k]) ? S.st[k] : 50; if (d > 0 && SKILL[k] && c > 50) d *= Math.max(.12, 1 - (c - 50) / 55); S.st[k] = U.clamp(c + d); };
   L.fx = (S, o) => { if (o) Object.keys(o).forEach(k => L.stat(S, k, o[k])); };
   /* ---------- once-a-year locks ---------- */
   L.used = (S, k) => !!S.used[k];
@@ -45,7 +45,15 @@ var L = { v: 2, A: {}, hooks: {} };
   L.no = msg => ({ ok: false, msg, tone: 'bad' });
   /* ---------- actions ---------- */
   L.def = (name, fn) => { L.A[name] = fn; };
-  L.run = (S, name, args) => { const f = L.A[name]; if (!f) return L.no('That is not available.'); return f.apply(null, [S].concat(args || [])) || L.note(''); };
+  // bad numbers never reach the game: NaN or Infinity in an action's arguments become 0
+  L.run = (S, name, args) => { const f = L.A[name]; if (!f) return L.no('That is not available.'); const a = (args || []).map(x => typeof x === 'number' && !Number.isFinite(x) ? 0 : x); const r = f.apply(null, [S].concat(a)) || L.note(''); L.heal(S); return r; };
+  // repair any value that went bad, so one glitch can never spread through a save
+  L.heal = S => { if (!S) return; const fix = (o, k, d) => { if (o && !Number.isFinite(o[k])) o[k] = d; };
+    fix(S, 'cash', 0); fix(S, 'karma', 0); if (S.edu) { fix(S.edu, 'grades', 70); if (![-1, 0, 1, 2].includes(S.edu.effort)) S.edu.effort = 1; } fix(S, 'credit', 650); if (S.st) Object.keys(S.st).forEach(k => fix(S.st, k, 50)); if (S.crime) { fix(S.crime, 'heat', 0); if (S.crime.heat < 0) S.crime.heat = 0; fix(S.crime, 'loot', 0); }
+    if (S.inv) Object.keys(S.inv).forEach(k => fix(S.inv, k, 0)); (S.people || []).forEach(p => { fix(p, 'rel', 40); fix(p, 'age', 30); fix(p, 'inc', 0); });
+    (S.assets || []).forEach(a => { fix(a, 'value', a.price || 0); fix(a, 'cond', 80); }); (S.loans || []).forEach(l => fix(l, 'bal', 0)); (S.biz || []).forEach(b => { fix(b, 'value', 0); fix(b, 'profit', 0); fix(b, 'rev', 0); fix(b, 'emp', 1); });
+    const d = S.paths && S.paths.dealer; if (d) { fix(d, 'dirty', 0); if (d.inv) Object.keys(d.inv).forEach(k => { fix(d.inv, k, 0); if (d.inv[k] < 0) d.inv[k] = 0; }); }
+    const m = S.paths && S.paths.mafia; if (m) { fix(m, 'dirty', 0); fix(m, 'soldiers', 0); fix(m, 'respect', 10); fix(m, 'loyalty', 50); } };
   /* ---------- money ---------- */
   L.country = S => L.D.countries[S.id.country];
   L.col = S => L.country(S).cost;
