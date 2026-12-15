@@ -31,6 +31,8 @@ for (let i = 0; i < N; i++) {
     if (a >= 18 && !S.job && !S.edu.stage && U.chance(.6)) { const k = U.pick(Object.keys(D.career)); run(S, 'job.apply', [k]); }
     if (a >= 17 && !S.edu.stage && U.chance(.15)) run(S, 'edu.apply', [U.pick(Object.keys(D.programs)), U.pick(D.majors)]);
     if (S.job && U.chance(.5)) run(S, 'job.effort', [2]);
+    if (a >= 21 && U.chance(.06) && S.cash > 200) { run(S, 'bj.sit'); for (let i = 0; i < U.int(1, 6); i++) { run(S, 'bj.deal', [U.int(10, Math.max(10, Math.min(5000, S.cash)))]); let g = 0; while (S.bj && S.bj.phase === 'play' && g++ < 12) run(S, 'bj.' + U.pick(['hit', 'stand', 'stand', 'double', 'split'])); } run(S, 'bj.leave'); }
+    if (S.paths && S.paths.dealer && S.paths.dealer.on && U.chance(.2)) run(S, 'deal.auto');
     if (a >= 18 && U.chance(.08)) { const mk = L.market.get(S), lot = U.pick(['low', 'mid', 'lux']), c = U.pick(mk.cars[lot]); if (c) { S.flags.license = 1; run(S, 'mkt.car', [lot, c.lid, U.pick(['cash', 'loan'])]); } }
     if (a >= 20 && U.chance(.05)) { const mk = L.market.get(S), t = U.pick(['low', 'mid', 'lux']), x = U.pick(mk.homes[t]); if (x) run(S, 'mkt.home', [t, x.lid, U.pick(['cash', 'loan'])]); }
     if (a >= 18 && U.chance(.1)) run(S, 'rel.askOut', []);

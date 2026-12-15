@@ -95,6 +95,7 @@
     if (p.labs[k] === 1) L.mark(S, 'I set up my own ' + b.name.toLowerCase() + '. I am the connect now.', 'good');
     return L.ok(S, 'My ' + b.name.toLowerCase() + ' is level ' + p.labs[k] + ' and makes about ' + DL.labOut(p, k) + ' bundles a year.', 'good');
   }));
+  L.def('deal.auto', S => { const p = DL.get(S); if (!p.on) return L.no('I am not dealing.'); p.auto = !p.auto; return L.note(p.auto ? 'Auto-fill is on. Every year my people restock from my connects to meet demand before the street opens.' : 'Auto-fill is off. I will buy product myself.', p.auto ? 'good' : ''); });
   L.def('deal.price', (S, k, lv) => on(S, p => { if (!DL.P[k] || !DL.PRICE[lv]) return L.no('Unknown.'); p.price[k] = +lv; return L.note(DL.P[k].name + ' is now priced ' + DL.PRICE[lv][0].toLowerCase() + '.'); }));
   L.def('deal.cut', (S, lv) => on(S, p => { if (!DL.CUT[lv]) return L.no('Unknown.'); p.cut = +lv; return L.note(lv ? 'I will stretch the product. More to sell, but customers will notice.' : 'I am selling it pure.'); }));
   /* ---- crew ---- */
@@ -135,6 +136,8 @@
     const p = DL.get(S); if (!p.on || S.prison) return; p.yrs++;
     const lay = !!S.used.dlay, cut = DL.CUT[p.cut], cap = Math.round(DL.sellCap(p) * (lay ? .3 : 1)), out = { sold: {}, rev: 0, units: 0 };
     let capLeft = cap;
+    // auto-fill: top every drug up to this year's demand from my connects, using only money I have (no fronting)
+    if (p.auto && !lay) { out.auto = 0; let sell = DL.sellCap(p); ['coke', 'meth', 'weed'].forEach(k => { const s = p.sups[k]; if (!s) return; const dem = Math.min(DL.demand(S, p, k), sell); sell -= dem; const lab = p.labs[k] ? DL.labOut(p, k) : 0, want = Math.max(0, dem - p.inv[k] - lab), unit = DL.whole(S, p, k), afford = Math.floor(Math.max(0, p.dirty + S.cash) / Math.max(1, unit)), left = s.cap - (S.used['db' + k] || 0), room = Math.max(0, DL.cap(p) - DL.held(p)), n = Math.min(want, afford, left, room); if (n > 0) { const r = L.run(S, 'deal.buy', [k, n]); if (r && r.ok !== false) out.auto += n; } }); if (out.auto) L.say(S, 'My people restocked ' + out.auto + ' bundles from my connects to meet demand.'); }
     // labs produce first; what will not fit in the stash is sold wholesale to other crews
     out.lab = 0; out.whole = 0; out.labCost = 0;
     Object.keys(DL.LABS).forEach(k => { const lv = p.labs[k] || 0; if (!lv) return;

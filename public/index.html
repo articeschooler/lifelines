@@ -318,6 +318,29 @@ input,select,textarea,.inp,.xcode{font-size:16px!important}
 .c-stage .pf.sm{width:112px;padding:6px;flex:none;margin:4px 8px 4px 10px;border-radius:5px}.c-stage .pf.sm .pf-mat{padding:4px}
 .c-stage{padding:10px 18px 10px 4px}
 @media (max-width:380px){.pf{width:176px}.c-stage .pf.sm{width:98px}}
+/* ---------- blackjack ---------- */
+.modal.bjm{padding:14px 14px 16px;max-width:460px}
+.bj-top{display:flex;justify-content:space-between;align-items:flex-end;padding:2px 4px 10px}.bj-top small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.bj-top b{font-family:var(--disp);font-size:22px}.bj-net{text-align:right}.bj-net.pos b{color:#4ade80}.bj-net.neg b{color:#f87171}
+.felt{position:relative;border-radius:22px 22px 120px 120px/22px 22px 60px 60px;padding:14px 10px 18px;background:radial-gradient(120% 90% at 50% 20%,#1f8a55,#0f5a37 60%,#093c25);box-shadow:inset 0 0 0 3px #6b3d1e,inset 0 0 0 7px #3f2410,inset 0 10px 30px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.5);min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
+.felt-arc{text-align:center;font-size:8.5px;letter-spacing:.16em;color:rgba(255,240,190,.45);font-weight:700;margin:2px 0 4px}
+.bj-row{display:flex;flex-direction:column;align-items:center;gap:6px}.bj-lab{font-size:12px;font-weight:700;color:rgba(255,255,255,.75);letter-spacing:.04em}
+.bj-cards{display:flex;justify-content:center;min-height:84px}.bj-cards .pc+.pc{margin-left:-22px}
+.pc{position:relative;display:inline-block;width:58px;height:82px;border-radius:7px;background:linear-gradient(160deg,#fff,#f1ede4);box-shadow:0 3px 8px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.12);color:#16161c;font-style:normal}.pc.new{animation:deal .32s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--d) * 90ms)}
+.pc.red{color:#c81e3a}.pc b{position:absolute;left:6px;top:4px;font-size:16px;font-family:var(--disp);line-height:1}.pc em{position:absolute;left:6px;top:21px;font-style:normal;font-size:12px}.pc u{position:absolute;right:6px;bottom:4px;text-decoration:none;font-size:30px;line-height:1}
+.pc.back{background:repeating-linear-gradient(45deg,#8c1d2c 0 5px,#a72a3b 5px 10px);box-shadow:0 3px 8px rgba(0,0,0,.4),inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(0,0,0,.2)}
+.pc.ghost{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);animation:none}
+@keyframes deal{from{transform:translate(40px,-60px) rotate(12deg);opacity:0}to{transform:none;opacity:1}}
+.bj-msg{text-align:center;font-weight:700;font-size:15px;color:#fef3c7;padding:8px 6px;text-shadow:0 1px 2px rgba(0,0,0,.4)}.bj-msg.good{color:#86efac}.bj-msg.bad{color:#fca5a5}
+.bj-hands{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.bj-hand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;border-radius:12px}.bj-hand.cur{background:rgba(255,255,255,.1);box-shadow:0 0 0 2px rgba(254,243,199,.5)}
+.bj-sc{display:flex;gap:6px;align-items:center;font-size:12px;color:rgba(255,255,255,.8)}.bj-sc b{font-size:15px;color:#fff;background:rgba(0,0,0,.35);padding:1px 8px;border-radius:99px}.bj-sc i{font-style:normal;font-weight:800;font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.15)}.bj-sc i.good{background:#15803d}.bj-sc i.bad{background:#b91c1c}.bj-sc i.gold{background:#ca8a04;color:#1c1300}
+.bj-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.bj-acts.two{grid-template-columns:1.4fr 1fr}.bj-acts .btn{min-height:48px}
+.bj-bet{margin-top:12px}.chips-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.chip-c{width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:var(--cc);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),inset 0 0 0 6px var(--cc),inset 0 0 0 7px rgba(255,255,255,.35),0 3px 6px rgba(0,0,0,.4);transition:transform .1s}.chip-c:active{transform:scale(.92)}.chip-c span{text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.chip-c.c10{--cc:#2563eb}.chip-c.c100{--cc:#111827}.chip-c.c1000{--cc:#9333ea}.chip-c.c10000{--cc:#ca8a04}.chip-c.c100000{--cc:#dc2626}
+.bj-betline{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 6px}.bj-betline b{font-family:var(--disp);font-size:20px}
+.bj-fine{text-align:center;font-size:11.5px;color:var(--mute);margin-top:8px}
+.tog-row{display:flex;align-items:center;gap:14px;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px dashed var(--line2)}.tog-row>div{flex:1;min-width:0}.tog-row b{display:block;font-size:15px}.tog-row small{display:block;font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:2px}
+.tog{flex:none;width:54px;height:32px;border-radius:99px;border:0;background:#3a3748;position:relative;cursor:pointer;transition:background .2s}.tog i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .2s}.tog.on{background:#22c55e}.tog.on i{transform:translateX(22px)}
 </style>
 </head><body><div id="app"></div><div id="sheet" hidden></div><div id="modal" hidden></div><div id="toasts" aria-live="polite"></div>
 <script>
@@ -2205,6 +2228,7 @@ var L = { v: 2, A: {}, hooks: {} };
     if (p.labs[k] === 1) L.mark(S, 'I set up my own ' + b.name.toLowerCase() + '. I am the connect now.', 'good');
     return L.ok(S, 'My ' + b.name.toLowerCase() + ' is level ' + p.labs[k] + ' and makes about ' + DL.labOut(p, k) + ' bundles a year.', 'good');
   }));
+  L.def('deal.auto', S => { const p = DL.get(S); if (!p.on) return L.no('I am not dealing.'); p.auto = !p.auto; return L.note(p.auto ? 'Auto-fill is on. Every year my people restock from my connects to meet demand before the street opens.' : 'Auto-fill is off. I will buy product myself.', p.auto ? 'good' : ''); });
   L.def('deal.price', (S, k, lv) => on(S, p => { if (!DL.P[k] || !DL.PRICE[lv]) return L.no('Unknown.'); p.price[k] = +lv; return L.note(DL.P[k].name + ' is now priced ' + DL.PRICE[lv][0].toLowerCase() + '.'); }));
   L.def('deal.cut', (S, lv) => on(S, p => { if (!DL.CUT[lv]) return L.no('Unknown.'); p.cut = +lv; return L.note(lv ? 'I will stretch the product. More to sell, but customers will notice.' : 'I am selling it pure.'); }));
   /* ---- crew ---- */
@@ -2245,6 +2269,8 @@ var L = { v: 2, A: {}, hooks: {} };
     const p = DL.get(S); if (!p.on || S.prison) return; p.yrs++;
     const lay = !!S.used.dlay, cut = DL.CUT[p.cut], cap = Math.round(DL.sellCap(p) * (lay ? .3 : 1)), out = { sold: {}, rev: 0, units: 0 };
     let capLeft = cap;
+    // auto-fill: top every drug up to this year's demand from my connects, using only money I have (no fronting)
+    if (p.auto && !lay) { out.auto = 0; let sell = DL.sellCap(p); ['coke', 'meth', 'weed'].forEach(k => { const s = p.sups[k]; if (!s) return; const dem = Math.min(DL.demand(S, p, k), sell); sell -= dem; const lab = p.labs[k] ? DL.labOut(p, k) : 0, want = Math.max(0, dem - p.inv[k] - lab), unit = DL.whole(S, p, k), afford = Math.floor(Math.max(0, p.dirty + S.cash) / Math.max(1, unit)), left = s.cap - (S.used['db' + k] || 0), room = Math.max(0, DL.cap(p) - DL.held(p)), n = Math.min(want, afford, left, room); if (n > 0) { const r = L.run(S, 'deal.buy', [k, n]); if (r && r.ok !== false) out.auto += n; } }); if (out.auto) L.say(S, 'My people restocked ' + out.auto + ' bundles from my connects to meet demand.'); }
     // labs produce first; what will not fit in the stash is sold wholesale to other crews
     out.lab = 0; out.whole = 0; out.labCost = 0;
     Object.keys(DL.LABS).forEach(k => { const lv = p.labs[k] || 0; if (!lv) return;
@@ -3767,6 +3793,73 @@ var L = { v: 2, A: {}, hooks: {} };
     { label: 'Stay out of it', t: 'I stayed neutral. Nobody trusts a neutral man completely.', fx: {} },
     { label: 'Warn the other family', if: S => MB.liveRivals(MB.get(S)).length >= 2, fx: { run: S => { const m = MB.get(S), r = MB.liveRivals(m); r[1].rel = 50; r[0].rel = -50; return 'I warned the ' + r[1].name + ' family. They owe me now, and the ' + r[0].name + ' family knows it.'; } } }] });
 })();
+/* ===== casino blackjack: six-deck shoe, dealer stands on soft 17, blackjack pays 3:2, double and split ===== */
+(function () {
+  const U = L.U, BJ = L.bj = {};
+  BJ.RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']; BJ.SUITS = ['♠', '♥', '♦', '♣'];
+  BJ.MIN = 10;
+  BJ.max = S => Math.max(500, Math.min(1e6, Math.round(Math.max(0, S.cash) * .5 / 100) * 100 || 500));
+  const shoe = () => { const d = []; for (let k = 0; k < 6; k++) BJ.SUITS.forEach(s => BJ.RANKS.forEach(r => d.push(r + s))); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+  BJ.rank = c => c.slice(0, -1); BJ.suit = c => c.slice(-1);
+  BJ.val = r => r === 'A' ? 11 : 'JQK'.includes(r) ? 10 : +r;
+  BJ.score = cards => { let t = 0, a = 0; cards.forEach(c => { const r = BJ.rank(c); t += BJ.val(r); if (r === 'A') a++; }); while (t > 21 && a) { t -= 10; a--; } return { t, soft: a > 0 }; };
+  BJ.natural = cards => cards.length === 2 && BJ.score(cards).t === 21;
+  BJ.get = S => S.bj || null;
+  const draw = b => { if (b.shoe.length < 60) b.shoe = shoe(); return b.shoe.pop(); };
+  const table = (S, f) => { if (S.age < 21) return L.no('I must be 21 to play.'); if (S.prison) return L.no('Not from prison.'); return f(); };
+
+  L.def('bj.sit', S => table(S, () => {
+    if (S.bj && S.bj.open) return L.note('I am already at the table.');
+    if ((S.used.casino || 0) >= 3) return L.no('Three nights at the casino is enough for one year.');
+    L.use(S, 'casino'); S.bj = { open: true, shoe: (S.bj && S.bj.shoe && S.bj.shoe.length > 60) ? S.bj.shoe : shoe(), hands: [], dealer: [], phase: 'bet', net: 0, played: 0, last: 0 };
+    return L.note('I pulled up a stool at the blackjack table.');
+  }));
+  L.def('bj.deal', (S, bet) => table(S, () => {
+    const b = S.bj; if (!b || !b.open) return L.no('I need to sit down at a table first.'); if (b.phase === 'play') return L.no('Finish this hand first.');
+    bet = Math.round(+bet || 0); if (bet < BJ.MIN) return L.no('The table minimum is ' + U.money(BJ.MIN) + '.'); if (bet > BJ.max(S)) return L.no('The pit boss caps my bets at ' + U.money(BJ.max(S)) + ' tonight.');
+    if (S.cash < bet) return L.no('I only have ' + U.money(Math.max(0, S.cash)) + '.');
+    S.cash -= bet; b.last = bet; b.played++; S.addict = (S.addict || 0) + (bet > 5000 ? .6 : .2);
+    b.hands = [{ cards: [draw(b), draw(b)], bet, done: false, doubled: false }]; b.dealer = [draw(b), draw(b)]; b.cur = 0; b.phase = 'play'; b.msg = ''; b.res = null;
+    const pn = BJ.natural(b.hands[0].cards), dn = BJ.natural(b.dealer);
+    if (pn || dn) return BJ.settle(S);
+    return L.note('Cards are out.');
+  }));
+  const cur = b => b.hands[b.cur];
+  const next = S => { const b = S.bj; while (b.cur < b.hands.length && b.hands[b.cur].done) b.cur++; if (b.cur >= b.hands.length) return BJ.settle(S); return L.note(''); };
+  const playing = (S, f) => { const b = S.bj; if (!b || b.phase !== 'play') return L.no('There is no hand in play.'); return f(b, cur(b)); };
+  L.def('bj.hit', S => playing(S, (b, h) => { h.cards.push(draw(b)); const t = BJ.score(h.cards).t; if (t >= 21) h.done = true; return next(S); }));
+  L.def('bj.stand', S => playing(S, (b, h) => { h.done = true; return next(S); }));
+  BJ.canDouble = (S, b, h) => h && h.cards.length === 2 && !h.doubled && S.cash >= h.bet;
+  BJ.canSplit = (S, b, h) => h && b.hands.length < 4 && h.cards.length === 2 && BJ.val(BJ.rank(h.cards[0])) === BJ.val(BJ.rank(h.cards[1])) && S.cash >= h.bet;
+  L.def('bj.double', S => playing(S, (b, h) => { if (!BJ.canDouble(S, b, h)) return L.no('I cannot double this hand.'); S.cash -= h.bet; h.bet *= 2; h.doubled = true; h.cards.push(draw(b)); h.done = true; return next(S); }));
+  L.def('bj.split', S => playing(S, (b, h) => {
+    if (!BJ.canSplit(S, b, h)) return L.no('I cannot split this hand.'); S.cash -= h.bet;
+    const aces = BJ.rank(h.cards[0]) === 'A', n = { cards: [h.cards.pop(), draw(b)], bet: h.bet, done: false, split: true }; h.cards.push(draw(b)); h.split = true;
+    b.hands.splice(b.cur + 1, 0, n); if (aces) { h.done = n.done = true; } // split aces get one card each
+    if (BJ.score(h.cards).t === 21) h.done = true; return next(S);
+  }));
+  BJ.settle = S => {
+    const b = S.bj, live = b.hands.some(h => BJ.score(h.cards).t <= 21), pn = b.hands.length === 1 && !b.hands[0].split && BJ.natural(b.hands[0].cards), dn = BJ.natural(b.dealer);
+    if (live && !pn) while (true) { const d = BJ.score(b.dealer); if (d.t < 17) b.dealer.push(draw(b)); else break; }
+    const dt = BJ.score(b.dealer).t; let back = 0, staked = 0; const lines = [];
+    b.hands.forEach(h => {
+      const t = BJ.score(h.cards).t, nat = pn && !h.split; staked += h.bet; let pay = 0, r;
+      if (t > 21) r = 'bust'; else if (nat && dn) { r = 'push'; pay = h.bet; } else if (nat) { r = 'bj'; pay = h.bet * 2.5; } else if (dn) r = 'lose'; else if (dt > 21 || t > dt) { r = 'win'; pay = h.bet * 2; } else if (t === dt) { r = 'push'; pay = h.bet; } else r = 'lose';
+      h.r = r; back += pay; lines.push(r);
+    });
+    back = Math.round(back); S.cash += back; const net = back - staked; b.net += net; b.phase = 'done'; b.res = { net, lines, dt };
+    if (net > 0) L.ledger(S, 'inc', 'Casino winnings', net); else if (net < 0) L.ledger(S, 'exp', 'Casino losses', -net);
+    b.msg = lines.includes('bj') ? 'Blackjack! Paid 3 to 2.' : net > 0 ? 'I won ' + U.money(net) + '.' : net < 0 ? (lines.every(x => x === 'bust') ? 'Bust. The house takes it.' : 'Dealer wins. I lost ' + U.money(-net) + '.') : 'Push. My bet comes back.';
+    return L.note(b.msg, net > 0 ? 'good' : net < 0 ? 'bad' : '');
+  };
+  L.def('bj.leave', S => {
+    const b = S.bj; if (!b || !b.open) return L.no('I am not at a table.'); if (b.phase === 'play') return L.no('Finish this hand first.');
+    b.open = false; const n = b.net;
+    if (!b.played) return L.ok(S, 'I sat at the blackjack table, watched a few hands and left without playing.');
+    L.stat(S, 'happy', n > 0 ? Math.min(8, 2 + n / 5000) : n < 0 ? -Math.min(6, 1 + -n / 10000) : 1);
+    return L.ok(S, 'I played ' + U.plural(b.played, 'hand') + ' of blackjack and ' + (n > 0 ? 'walked away up ' + U.money(n) : n < 0 ? 'walked away down ' + U.money(-n) : 'broke even') + '.', n > 0 ? 'good' : n < 0 ? 'bad' : '');
+  });
+})();
 /* ===== illustrations for the marketplace, and line icons ===== */
 (function () {
   const U = L.U, A = L.art = {};
@@ -3932,6 +4025,24 @@ var L = { v: 2, A: {}, hooks: {} };
     $('.sheet-body', el).scrollTop = top;
   }
   const CAT = { Politics: 'blue', Love: 'pink', Family: 'pink', Money: 'green', Work: 'green', Business: 'green', Crime: 'red', Prison: 'red', Basketball: 'orange', School: 'blue', Health: 'blue', Fame: 'gold', Social: 'violet', Life: 'violet' };
+  let bjSeen = {}, bjNow = {}; const cardHTML = (c, i, hide, key) => { const fresh = key == null || i >= (bjSeen[key] || 0); if (key != null) bjNow[key] = Math.max(bjNow[key] || 0, i + 1); const nw = fresh ? ' new' : ''; if (hide) return '<i class="pc back' + nw + '" style="--d:' + i + '"></i>'; const r = c.slice(0, -1), s = c.slice(-1), red = s === '♥' || s === '♦'; return '<i class="pc' + (red ? ' red' : '') + nw + '" style="--d:' + (fresh ? i - (bjSeen[key] || 0) : 0) + '"><b>' + r + '</b><em>' + s + '</em><u>' + s + '</u></i>'; };
+  function bjHTML(S) {
+    const BJ = L.bj, b = S.bj || {}, play = b.phase === 'play', done = b.phase === 'done', h = play ? b.hands[b.cur] : null;
+    const dCards = b.dealer || [], dShow = play ? [dCards[0]] : dCards, dScore = dCards.length ? (play ? BJ.score([dCards[0]]).t : BJ.score(dCards).t) : '';
+    const bet = UI.inp.bjbet != null ? UI.inp.bjbet : (b.last || 100), mx = BJ.max(S);
+    const hand = (x, i) => { const sc = BJ.score(x.cards), tag = x.r ? { win: ['Win', 'good'], bj: ['Blackjack', 'gold'], push: ['Push', ''], lose: ['Lose', 'bad'], bust: ['Bust', 'bad'] }[x.r] : sc.t > 21 ? ['Bust', 'bad'] : null; return '<div class="bj-hand' + (play && i === b.cur && b.hands.length > 1 ? ' cur' : '') + '"><div class="bj-cards">' + x.cards.map((c, j) => cardHTML(c, j, false, 'h' + i)).join('') + '</div><div class="bj-sc"><b>' + (sc.soft && sc.t < 21 ? 'Soft ' : '') + sc.t + '</b><span>' + U.short(x.bet) + (x.doubled ? ' · doubled' : '') + '</span>' + (tag ? '<i class="' + tag[1] + '">' + tag[0] + '</i>' : '') + '</div></div>'; };
+    if (bjSeen._p !== b.played) bjSeen = {}; bjNow = {};
+    let o = '<div class="bj-top"><div><small>Blackjack · pays 3 to 2</small><b>' + U.money(Math.max(0, S.cash)) + '</b></div><div class="bj-net ' + (b.net > 0 ? 'pos' : b.net < 0 ? 'neg' : '') + '"><small>Tonight</small><b>' + (b.net > 0 ? '+' : b.net < 0 ? '−' : '') + U.short(Math.abs(b.net || 0)) + '</b></div></div>';
+    o += '<div class="felt"><div class="felt-arc">DEALER STANDS ON SOFT 17 · INSURANCE NOT OFFERED</div>';
+    o += '<div class="bj-row dealer"><span class="bj-lab">Dealer' + (dCards.length ? ' · ' + dScore : '') + '</span><div class="bj-cards">' + (dCards.length ? dShow.map((c, j) => cardHTML(c, j, false, 'd')).join('') + (play ? cardHTML('', 1, true, 'dh') : '') : '<i class="pc ghost"></i><i class="pc ghost"></i>') + '</div></div>';
+    o += '<div class="bj-msg ' + (done ? (b.res.net > 0 ? 'good' : b.res.net < 0 ? 'bad' : '') : '') + '">' + (done ? h_(b.msg) : play ? (b.hands.length > 1 ? 'Playing hand ' + (b.cur + 1) + ' of ' + b.hands.length : 'Your move') : 'Place your bet') + '</div>';
+    o += '<div class="bj-row you">' + (b.hands && b.hands.length && (play || done) ? '<div class="bj-hands">' + b.hands.map(hand).join('') + '</div>' : '<div class="bj-cards"><i class="pc ghost"></i><i class="pc ghost"></i></div>') + '<span class="bj-lab">You</span></div></div>';
+    if (play) o += '<div class="bj-acts"><button class="btn primary" data-ui="bj" data-a="hit">Hit</button><button class="btn" data-ui="bj" data-a="stand">Stand</button><button class="btn" data-ui="bj" data-a="double"' + (BJ.canDouble(S, b, h) ? '' : ' disabled') + '>Double</button><button class="btn" data-ui="bj" data-a="split"' + (BJ.canSplit(S, b, h) ? '' : ' disabled') + '>Split</button></div>';
+    else o += '<div class="bj-bet"><div class="chips-row">' + [10, 100, 1000, 10000, 100000].filter(v => v <= mx).map(v => '<button class="chip-c c' + v + '" data-ui="bjchip" data-a="' + v + '"><span>' + U.short(v).replace('$', '') + '</span></button>').join('') + '</div><div class="bj-betline"><button class="link" data-ui="bjchip" data-a="0">Clear</button><b>Bet ' + U.money(bet) + '</b><button class="link" data-ui="bjchip" data-a="x2">×2</button></div><div class="bj-acts two"><button class="btn primary" data-ui="bj" data-a="deal"' + (bet < BJ.MIN || bet > S.cash ? ' disabled' : '') + '>' + (done ? 'Deal again' : 'Deal') + '</button><button class="btn" data-ui="bj" data-a="leave">Leave table</button></div><p class="bj-fine">Table limits ' + U.money(BJ.MIN) + ' to ' + U.money(mx) + '</p></div>';
+    if (play || done) bjSeen = Object.assign({ _p: b.played }, bjNow);
+    return o;
+  }
+  const h_ = s => h(s || '');
   function modal() {
     const el = $('#modal'), S = UI.S, m = UI.modal;
     if (!m || !S) { el.innerHTML = ''; el.hidden = true; return; }
@@ -3939,7 +4050,8 @@ var L = { v: 2, A: {}, hooks: {} };
     if (m.kind === 'event') {
       const ev = L.events.current(S); if (!ev) { UI.modal = null; return modal(); }
       html = '<div class="m-tag ' + (CAT[ev.cat] || 'violet') + '"><i></i>' + h(ev.cat) + '</div>' + (ev.title ? '<h2>' + h(ev.title) + '</h2>' : '') + '<p class="m-text">' + h(ev.text) + '</p><div class="m-choices">' + ev.choices.map(c => '<button class="m-choice" data-ui="choose" data-a="' + c.i + '"' + (c.ok ? '' : ' disabled') + '><span>' + h(c.label) + '</span>' + (c.ok ? '' : '<small>Not possible right now</small>') + '</button>').join('') + '</div>';
-    } else html = '<div class="m-tag ' + (m.tone === 'good' ? 'green' : m.tone === 'bad' ? 'red' : 'violet') + '"><i></i>What happened</div><p class="m-text big">' + h(m.text) + '</p><button class="btn primary wide" data-ui="next">Continue</button>';
+    } else if (m.kind === 'bj') { html = bjHTML(S); el.hidden = false; el.innerHTML = '<div class="scrim dark"></div><div class="modal bjm" role="dialog" aria-modal="true" aria-label="Blackjack">' + html + '</div>'; return; }
+    else html = '<div class="m-tag ' + (m.tone === 'good' ? 'green' : m.tone === 'bad' ? 'red' : 'violet') + '"><i></i>What happened</div><p class="m-text big">' + h(m.text) + '</p><button class="btn primary wide" data-ui="next">Continue</button>';
     el.hidden = false; el.innerHTML = '<div class="scrim dark"></div><div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
     setTimeout(() => { const b = $('.modal button:not([disabled])', el); if (b) b.focus({ preventScroll: true }); }, 40);
   }
@@ -4076,6 +4188,10 @@ var L = { v: 2, A: {}, hooks: {} };
   /* ---------- interface actions ---------- */
   const ev = S => { if (S.pending.length && !UI.modal) UI.modal = { kind: 'event' }; };
   const ACT = UI.acts = {
+    bjsit() { const S = UI.S, r = L.run(S, 'bj.sit', []); if (r && r.ok === false) return UI.toast(r.msg, 'bad'); UI.inp.bjbet = S.bj.last || Math.min(100, Math.max(10, S.cash)); UI.modal = { kind: 'bj' }; modal(); },
+    bjchip(d) { const S = UI.S, cur = UI.inp.bjbet != null ? UI.inp.bjbet : 0, mx = Math.min(L.bj.max(S), Math.max(0, S.cash)); UI.inp.bjbet = d.a === '0' ? 0 : d.a === 'x2' ? Math.min(mx, cur * 2) : Math.min(mx, cur + +d.a); modal(); },
+    bj(d) { const S = UI.S; if (d.a === 'leave') { const r = L.run(S, 'bj.leave', []); if (r && r.ok === false) return UI.toast(r.msg, 'bad'); UI.modal = null; L.save.write(S); render(); return UI.toast(r.msg, r.tone); }
+      const r = L.run(S, 'bj.' + d.a, d.a === 'deal' ? [UI.inp.bjbet] : []); if (r && r.ok === false) UI.toast(r.msg, 'bad'); if (S.bj && S.bj.phase === 'done') { UI.inp.bjbet = Math.min(S.bj.last, Math.max(0, S.cash)); L.save.write(S); } modal(); main(); },
     screen(d) { UI.screen = d.a; UI.sheet = null; UI.modal = null; render(); window.scrollTo(0, 0); },
     challenge(d) { ACT.new(); UI.challenge = d.a; main(); },
     async xport() { UI.xmsg = null; try { UI.xcode = await L.save.exportCode(); } catch (e) { UI.xmsg = ['Could not make a code: ' + e.message, 'bad']; } main(); },
@@ -4181,7 +4297,7 @@ var L = { v: 2, A: {}, hooks: {} };
       card('This year', (acts.length ? acts.map(line).join('') : empty('I am too little for most things. Give it a few years.')) + (S.age >= 6 ? row('Play basketball at the park', 'Basketball skill +1 to 3 · fitness · happiness', '<span class="mute">Free</span>' + btn(S.used.park ? 'Done' : 'Do it', 'hoops.park', [], { cls: 'sm', dis: !!S.used.park })) : '')) +
       (les.length ? card('Lessons', '<p class="mute small">Acting and dance lessons help with an acting career. Music lessons give a head start as an artist. Martial arts helps in the cage.</p>' + les.map(line).join('')) : '') +
       (lic.length ? card('Licenses', lic.join('')) : '') +
-      (S.age >= 21 ? card('Casino', UI.input('stake', 'Stake, e.g. 500 or 2k') + btns([btn('Play a night', 'act.casino', ['@n:stake'], { dis: (S.used.casino || 0) >= 3 })]) + note('About a 40% chance to double, a small chance at ten times, and otherwise the house keeps it.')) : '') +
+      (S.age >= 21 ? card('Casino', UI.input('stake', 'Stake, e.g. 500 or 2k') + btns(['<button class="btn primary" data-ui="bjsit"' + ((S.used.casino || 0) >= 3 ? ' disabled' : '') + '>Play blackjack</button>', btn('Play the slots', 'act.casino', ['@n:stake'], { dis: (S.used.casino || 0) >= 3 })]) + note('Blackjack is a real table: hit, stand, double and split, and blackjack pays 3 to 2. The slots are one pull: about a 40% chance to double and a small chance at ten times. Up to three casino nights a year.')) : '') +
       (S.age >= 18 ? card('Lottery', row('Buy a ticket', 'Tiny chance at a jackpot worth millions · up to 5 a year · ' + (5 - (S.used.lotto || 0)) + ' left', '<span class="mute">$20</span>' + btn('Buy', 'act.lottery', [], { cls: 'sm', dis: (S.used.lotto || 0) >= 5 }))) : '') +
       travelCard(S) + (D.thrills.some(a => S.age >= a.min) ? card('Adventures', '<p class="mute small">Big thrills with a real chance of getting hurt.</p>' + D.thrills.filter(a => S.age >= a.min).map(a => { const used = S.used['act' + a.id], c = L.price(S, a.cost); return row(a.name, fxText(a.fx) + (a.hurt ? ' · <span class="neg">' + Math.round(a.hurt * 100) + '% injury risk</span>' : '') + (a.need === 'license' ? ' · needs license' : ''), '<span class="mute">' + cost(c) + '</span>' + btn(used ? 'Done' : 'Go', 'act.do', [a.id], { cls: 'sm', dis: !!used || (a.need === 'license' && !S.flags.license) })); }).join('')) : '') +
       (S.pet ? card('My ' + S.pet.kind + ' · ' + h(S.pet.name), kv('Age', S.pet.age) + bar('Bond', S.pet.love == null ? 60 : S.pet.love, '#ff8fb8') + bar('Health', S.pet.hp == null ? 85 : S.pet.hp, '#5ee6a0') + btns([btn('Play together', 'pet.play', [], { cls: 'sm', dis: !!S.used.petplay }), btn('Vet checkup · ' + cost(L.price(S, S.pet.kind === 'horse' ? 1500 : 250)), 'pet.vet', [], { cls: 'sm', dis: !!S.used.petvet }), btn('Rehome', 'pet.rehome', [], { cls: 'sm danger', confirm: 1 })]) + note('Costs about ' + M(700 * L.col(S)) + ' a year. A strong bond makes me happier, and vet visits keep them healthy longer.'))
@@ -4429,7 +4545,7 @@ var L = { v: 2, A: {}, hooks: {} };
         bar('Rank', Math.round((p.rank + 1) / DL.RANKS.length * 100), '#a78bfa', (p.rank + 1) + ' of ' + DL.RANKS.length) + kv('Demand from rank', '×' + DL.boost(p.rank).toFixed(1)) + (p.rank < DL.RANKS.length - 1 ? note('Next rank at about ' + SH(DL.RANKS[p.rank + 1] * L.col(S)) + ' profit in a year.') : '') +
         (last ? '<h4>Last year</h4>' + kv('Bundles sold', last.units) + kv('Street sales', M(last.rev)) + kv('Crew pay', M(last.wages)) + kv('Profit', '<span class="' + (last.profit < 0 ? 'neg' : 'pos') + '">' + M(last.profit) + '</span>') : note('Buy product, then age up to sell it.')) + kv('Lifetime profit', M(p.earned)) + (p.owe ? kv('Owed to ' + h(p.oweTo || 'my connect'), '<span class="neg">' + M(p.owe) + ' due next year</span>') : ''));
       // product table
-      o += card('Product', kv('Stash', held + ' of ' + cap + ' bundles') + kv('I can sell', DL.sellCap(p) + ' bundles a year') + K.map(k => {
+      o += card('Product', '<div class="tog-row"><div><b>Auto-fill to demand</b><small>Each year my people restock every drug from my connects up to demand, before sales. Uses only money I have.</small></div><button class="tog' + (p.auto ? ' on' : '') + '" data-do="deal.auto" data-args="[]" role="switch" aria-checked="' + !!p.auto + '" aria-label="Auto-fill to demand"><i></i></button></div>' + kv('Stash', held + ' of ' + cap + ' bundles') + kv('I can sell', DL.sellCap(p) + ' bundles a year') + K.map(k => {
         const d = DL.P[k], su = p.sups[k], lock = p.rank < d.rank, dem = DL.demand(S, p, k), left = su ? su.cap - (S.used['db' + k] || 0) : 0;
         return '<div class="prod"><div class="prod-h"><b>' + d.name + '</b>' + (lock ? '<span class="pill">Unlocks at ' + PT.dealerRanks[d.rank] + '</span>' : '<span class="pill' + (p.inv[k] ? ' good' : '') + '">' + p.inv[k] + ' in stash</span>') + '</div>' +
           (lock ? '' : (su ? kv('Connect', h(su.name) + ' · ' + Math.round(su.rel * 100) + '% reliable · ' + (su.sting < .04 ? 'solid' : su.sting < .08 ? 'uneasy' : '<span class="neg">feels off</span>')) + kv('Buy at', M(DL.whole(S, p, k)) + ' · ' + left + ' left this year') : (p.labs && p.labs[k] ? note('No connect needed. My ' + DL.LABS[k].name.toLowerCase() + ' makes about ' + DL.labOut(p, k) + ' a year.', 'good') : note('No ' + d.name.toLowerCase() + ' connect.', 'bad'))) +

@@ -54,6 +54,24 @@
     $('.sheet-body', el).scrollTop = top;
   }
   const CAT = { Politics: 'blue', Love: 'pink', Family: 'pink', Money: 'green', Work: 'green', Business: 'green', Crime: 'red', Prison: 'red', Basketball: 'orange', School: 'blue', Health: 'blue', Fame: 'gold', Social: 'violet', Life: 'violet' };
+  let bjSeen = {}, bjNow = {}; const cardHTML = (c, i, hide, key) => { const fresh = key == null || i >= (bjSeen[key] || 0); if (key != null) bjNow[key] = Math.max(bjNow[key] || 0, i + 1); const nw = fresh ? ' new' : ''; if (hide) return '<i class="pc back' + nw + '" style="--d:' + i + '"></i>'; const r = c.slice(0, -1), s = c.slice(-1), red = s === '♥' || s === '♦'; return '<i class="pc' + (red ? ' red' : '') + nw + '" style="--d:' + (fresh ? i - (bjSeen[key] || 0) : 0) + '"><b>' + r + '</b><em>' + s + '</em><u>' + s + '</u></i>'; };
+  function bjHTML(S) {
+    const BJ = L.bj, b = S.bj || {}, play = b.phase === 'play', done = b.phase === 'done', h = play ? b.hands[b.cur] : null;
+    const dCards = b.dealer || [], dShow = play ? [dCards[0]] : dCards, dScore = dCards.length ? (play ? BJ.score([dCards[0]]).t : BJ.score(dCards).t) : '';
+    const bet = UI.inp.bjbet != null ? UI.inp.bjbet : (b.last || 100), mx = BJ.max(S);
+    const hand = (x, i) => { const sc = BJ.score(x.cards), tag = x.r ? { win: ['Win', 'good'], bj: ['Blackjack', 'gold'], push: ['Push', ''], lose: ['Lose', 'bad'], bust: ['Bust', 'bad'] }[x.r] : sc.t > 21 ? ['Bust', 'bad'] : null; return '<div class="bj-hand' + (play && i === b.cur && b.hands.length > 1 ? ' cur' : '') + '"><div class="bj-cards">' + x.cards.map((c, j) => cardHTML(c, j, false, 'h' + i)).join('') + '</div><div class="bj-sc"><b>' + (sc.soft && sc.t < 21 ? 'Soft ' : '') + sc.t + '</b><span>' + U.short(x.bet) + (x.doubled ? ' · doubled' : '') + '</span>' + (tag ? '<i class="' + tag[1] + '">' + tag[0] + '</i>' : '') + '</div></div>'; };
+    if (bjSeen._p !== b.played) bjSeen = {}; bjNow = {};
+    let o = '<div class="bj-top"><div><small>Blackjack · pays 3 to 2</small><b>' + U.money(Math.max(0, S.cash)) + '</b></div><div class="bj-net ' + (b.net > 0 ? 'pos' : b.net < 0 ? 'neg' : '') + '"><small>Tonight</small><b>' + (b.net > 0 ? '+' : b.net < 0 ? '−' : '') + U.short(Math.abs(b.net || 0)) + '</b></div></div>';
+    o += '<div class="felt"><div class="felt-arc">DEALER STANDS ON SOFT 17 · INSURANCE NOT OFFERED</div>';
+    o += '<div class="bj-row dealer"><span class="bj-lab">Dealer' + (dCards.length ? ' · ' + dScore : '') + '</span><div class="bj-cards">' + (dCards.length ? dShow.map((c, j) => cardHTML(c, j, false, 'd')).join('') + (play ? cardHTML('', 1, true, 'dh') : '') : '<i class="pc ghost"></i><i class="pc ghost"></i>') + '</div></div>';
+    o += '<div class="bj-msg ' + (done ? (b.res.net > 0 ? 'good' : b.res.net < 0 ? 'bad' : '') : '') + '">' + (done ? h_(b.msg) : play ? (b.hands.length > 1 ? 'Playing hand ' + (b.cur + 1) + ' of ' + b.hands.length : 'Your move') : 'Place your bet') + '</div>';
+    o += '<div class="bj-row you">' + (b.hands && b.hands.length && (play || done) ? '<div class="bj-hands">' + b.hands.map(hand).join('') + '</div>' : '<div class="bj-cards"><i class="pc ghost"></i><i class="pc ghost"></i></div>') + '<span class="bj-lab">You</span></div></div>';
+    if (play) o += '<div class="bj-acts"><button class="btn primary" data-ui="bj" data-a="hit">Hit</button><button class="btn" data-ui="bj" data-a="stand">Stand</button><button class="btn" data-ui="bj" data-a="double"' + (BJ.canDouble(S, b, h) ? '' : ' disabled') + '>Double</button><button class="btn" data-ui="bj" data-a="split"' + (BJ.canSplit(S, b, h) ? '' : ' disabled') + '>Split</button></div>';
+    else o += '<div class="bj-bet"><div class="chips-row">' + [10, 100, 1000, 10000, 100000].filter(v => v <= mx).map(v => '<button class="chip-c c' + v + '" data-ui="bjchip" data-a="' + v + '"><span>' + U.short(v).replace('$', '') + '</span></button>').join('') + '</div><div class="bj-betline"><button class="link" data-ui="bjchip" data-a="0">Clear</button><b>Bet ' + U.money(bet) + '</b><button class="link" data-ui="bjchip" data-a="x2">×2</button></div><div class="bj-acts two"><button class="btn primary" data-ui="bj" data-a="deal"' + (bet < BJ.MIN || bet > S.cash ? ' disabled' : '') + '>' + (done ? 'Deal again' : 'Deal') + '</button><button class="btn" data-ui="bj" data-a="leave">Leave table</button></div><p class="bj-fine">Table limits ' + U.money(BJ.MIN) + ' to ' + U.money(mx) + '</p></div>';
+    if (play || done) bjSeen = Object.assign({ _p: b.played }, bjNow);
+    return o;
+  }
+  const h_ = s => h(s || '');
   function modal() {
     const el = $('#modal'), S = UI.S, m = UI.modal;
     if (!m || !S) { el.innerHTML = ''; el.hidden = true; return; }
@@ -61,7 +79,8 @@
     if (m.kind === 'event') {
       const ev = L.events.current(S); if (!ev) { UI.modal = null; return modal(); }
       html = '<div class="m-tag ' + (CAT[ev.cat] || 'violet') + '"><i></i>' + h(ev.cat) + '</div>' + (ev.title ? '<h2>' + h(ev.title) + '</h2>' : '') + '<p class="m-text">' + h(ev.text) + '</p><div class="m-choices">' + ev.choices.map(c => '<button class="m-choice" data-ui="choose" data-a="' + c.i + '"' + (c.ok ? '' : ' disabled') + '><span>' + h(c.label) + '</span>' + (c.ok ? '' : '<small>Not possible right now</small>') + '</button>').join('') + '</div>';
-    } else html = '<div class="m-tag ' + (m.tone === 'good' ? 'green' : m.tone === 'bad' ? 'red' : 'violet') + '"><i></i>What happened</div><p class="m-text big">' + h(m.text) + '</p><button class="btn primary wide" data-ui="next">Continue</button>';
+    } else if (m.kind === 'bj') { html = bjHTML(S); el.hidden = false; el.innerHTML = '<div class="scrim dark"></div><div class="modal bjm" role="dialog" aria-modal="true" aria-label="Blackjack">' + html + '</div>'; return; }
+    else html = '<div class="m-tag ' + (m.tone === 'good' ? 'green' : m.tone === 'bad' ? 'red' : 'violet') + '"><i></i>What happened</div><p class="m-text big">' + h(m.text) + '</p><button class="btn primary wide" data-ui="next">Continue</button>';
     el.hidden = false; el.innerHTML = '<div class="scrim dark"></div><div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
     setTimeout(() => { const b = $('.modal button:not([disabled])', el); if (b) b.focus({ preventScroll: true }); }, 40);
   }
@@ -198,6 +217,10 @@
   /* ---------- interface actions ---------- */
   const ev = S => { if (S.pending.length && !UI.modal) UI.modal = { kind: 'event' }; };
   const ACT = UI.acts = {
+    bjsit() { const S = UI.S, r = L.run(S, 'bj.sit', []); if (r && r.ok === false) return UI.toast(r.msg, 'bad'); UI.inp.bjbet = S.bj.last || Math.min(100, Math.max(10, S.cash)); UI.modal = { kind: 'bj' }; modal(); },
+    bjchip(d) { const S = UI.S, cur = UI.inp.bjbet != null ? UI.inp.bjbet : 0, mx = Math.min(L.bj.max(S), Math.max(0, S.cash)); UI.inp.bjbet = d.a === '0' ? 0 : d.a === 'x2' ? Math.min(mx, cur * 2) : Math.min(mx, cur + +d.a); modal(); },
+    bj(d) { const S = UI.S; if (d.a === 'leave') { const r = L.run(S, 'bj.leave', []); if (r && r.ok === false) return UI.toast(r.msg, 'bad'); UI.modal = null; L.save.write(S); render(); return UI.toast(r.msg, r.tone); }
+      const r = L.run(S, 'bj.' + d.a, d.a === 'deal' ? [UI.inp.bjbet] : []); if (r && r.ok === false) UI.toast(r.msg, 'bad'); if (S.bj && S.bj.phase === 'done') { UI.inp.bjbet = Math.min(S.bj.last, Math.max(0, S.cash)); L.save.write(S); } modal(); main(); },
     screen(d) { UI.screen = d.a; UI.sheet = null; UI.modal = null; render(); window.scrollTo(0, 0); },
     challenge(d) { ACT.new(); UI.challenge = d.a; main(); },
     async xport() { UI.xmsg = null; try { UI.xcode = await L.save.exportCode(); } catch (e) { UI.xmsg = ['Could not make a code: ' + e.message, 'bad']; } main(); },
