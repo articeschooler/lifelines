@@ -31,6 +31,7 @@ for (let i = 0; i < N; i++) {
     if (a >= 18 && !S.job && !S.edu.stage && U.chance(.6)) { const k = U.pick(Object.keys(D.career)); run(S, 'job.apply', [k]); }
     if (a >= 17 && !S.edu.stage && U.chance(.15)) run(S, 'edu.apply', [U.pick(Object.keys(D.programs)), U.pick(D.majors)]);
     if (S.job && U.chance(.5)) run(S, 'job.effort', [2]);
+    if (a >= 30 && L.fin.net(S) > 5e6 && U.chance(.3)) { const LX = L.lux, au = LX.auction(S); if (au.lots[0]) run(S, 'lux.bid', [au.lots[0].lid, U.pick([0, 1])]); run(S, U.pick(['lux.trophy', 'lux.space', 'lux.give', 'lux.staff', 'lux.team', 'lux.memoir', 'lux.roster']), [U.pick([U.pick(LX.TROPHIES).id, 'sub', 'butler', 0, 1, 2])]); }
     if (a >= 22 && a <= 42 && L.people.partner(S) && U.chance(.35)) run(S, 'rel.baby');
     if (S.edu.stage && U.chance(.3)) run(S, 'edu.effort', [U.int(-1, 2)]);
     if (S.edu.stage && S.edu.stage !== 'elementary' && U.chance(.2)) run(S, 'edu.sport', [U.pick(D.sports)]);

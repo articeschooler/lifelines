@@ -22,6 +22,7 @@ const argFor = (S, name) => {
   if (/^deal\./.test(name)) return [U.pick(['weed', 'meth', 'coke', 0, 1, 2, U.int(0, 15)]), nums()];
   if (/^mob\./.test(name)) return [U.pick(['protection', 'gambling', 'loans', 'counterfeit', 'drugs', 'guns', 'smuggling', 'restaurant', 'club', 'casino', 'soldiers', 'capos', 'consig', 'lawyers', 0, 1, 2, U.int(0, 8)]), nums()];
   if (/^bj\./.test(name)) return [nums()];
+  if (/^lux\./.test(name)) { const au = L.lux.auction(S), lot = U.pick(au.lots); return [U.pick([lot && lot.lid, U.pick(L.lux.TROPHIES).id, U.int(0, 8), U.pick(['sub', 'orbit', 'moon', 'butler', 'chef', 'guard', 'doctor'])]), U.pick([0, 1])]; }
   if (/^fin\./.test(name)) return [U.pick(['index', 'stocks', 'crypto', 'personal', 'card']), nums()];
   if (name === 'act.do') return [U.pick(D.activities.concat(D.lessons, D.thrills)).id];
   if (name === 'travel.go') return [U.pick(L.legend.TRIPS).id];

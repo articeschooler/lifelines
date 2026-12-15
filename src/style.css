@@ -332,3 +332,5 @@ input,select,textarea,.inp,.xcode{font-size:16px!important}
 .bj-fine{text-align:center;font-size:11.5px;color:var(--mute);margin-top:8px}
 .tog-row{display:flex;align-items:center;gap:14px;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px dashed var(--line2)}.tog-row>div{flex:1;min-width:0}.tog-row b{display:block;font-size:15px}.tog-row small{display:block;font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:2px}
 .tog{flex:none;width:54px;height:32px;border-radius:99px;border:0;background:#3a3748;position:relative;cursor:pointer;transition:background .2s}.tog i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .2s}.tog.on{background:#22c55e}.tog.on i{transform:translateX(22px)}
+/* tab rows with many tabs shrink to fit instead of scrolling off screen */
+.tabs .tab:first-child:nth-last-child(n+6),.tabs .tab:first-child:nth-last-child(n+6)~.tab{padding:10px 4px;font-size:13.5px;min-width:0}

@@ -341,6 +341,8 @@ input,select,textarea,.inp,.xcode{font-size:16px!important}
 .bj-fine{text-align:center;font-size:11.5px;color:var(--mute);margin-top:8px}
 .tog-row{display:flex;align-items:center;gap:14px;padding:4px 0 12px;margin-bottom:6px;border-bottom:1px dashed var(--line2)}.tog-row>div{flex:1;min-width:0}.tog-row b{display:block;font-size:15px}.tog-row small{display:block;font-size:12.5px;color:var(--mute);line-height:1.4;margin-top:2px}
 .tog{flex:none;width:54px;height:32px;border-radius:99px;border:0;background:#3a3748;position:relative;cursor:pointer;transition:background .2s}.tog i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .2s}.tog.on{background:#22c55e}.tog.on i{transform:translateX(22px)}
+/* tab rows with many tabs shrink to fit instead of scrolling off screen */
+.tabs .tab:first-child:nth-last-child(n+6),.tabs .tab:first-child:nth-last-child(n+6)~.tab{padding:10px 4px;font-size:13.5px;min-width:0}
 </style>
 </head><body><div id="app"></div><div id="sheet" hidden></div><div id="modal" hidden></div><div id="toasts" aria-live="polite"></div>
 <script>
@@ -4166,6 +4168,182 @@ var L = { v: 2, A: {}, hooks: {} };
     LG.GOALS.push({ id: 'alist', text: 'Become an A-list movie star', test: S => !!(S.actor && S.actor.on && AC.tier(S) >= 5), w: S => .7 });
   }
 })();
+/* ===== the late game: an auction house, trophy purchases, pro sports teams, space travel, philanthropy,
+   household staff, a memoir, and the events that come with great wealth and old age ===== */
+(function () {
+  const U = L.U, P = L.people, PR = L.prop, lib = L.events.lib, Ev = o => { lib[o.id] = o; }, W = (...o) => o, LX = L.lux = {};
+  const net = S => L.fin.net(S), fame = S => (S.fame && S.fame.followers) || 0, col = S => L.col(S);
+  const buyAsset = (S, it) => PR.purchase(S, Object.assign({ keep: 1, cond: 100 }, it), 'cash');
+
+  /* ---------- auction house ---------- */
+  const ARTISTS = ['Mirela Voss', 'Tomas Halvorsen', 'Ines Okafor', 'Julien Mercier', 'Hana Takeda', 'Rafael Quintero', 'Elsa Brandt', 'Kofi Mensah', 'Lucia Ferrante', 'Anders Lund'];
+  LX.KINDS = {
+    art: { name: 'Painting', art: 'painting', vol: .18, appr: .06, lo: 40000, hi: 60e6, make: () => 'A ' + U.pick(['abstract', 'portrait', 'landscape', 'still life', 'triptych', 'cityscape', 'seascape']) + ' by ' + U.pick(ARTISTS) },
+    sculpt: { name: 'Sculpture', art: 'sculpt', vol: .15, appr: .05, lo: 60000, hi: 25e6, make: () => 'A ' + U.pick(['bronze figure', 'marble bust', 'steel installation', 'glass form']) + ' by ' + U.pick(ARTISTS) },
+    watch: { name: 'Watch', art: 'chrono', vol: .08, appr: .045, lo: 80000, hi: 30e6, make: () => U.pick(['Rolex Daytona "Paul Newman"', 'Patek Philippe Nautilus', 'Audemars Piguet Royal Oak', 'Patek Philippe Grandmaster Chime', 'Richard Mille tourbillon', 'Vacheron Constantin minute repeater']) },
+    wine: { name: 'Wine', art: 'wine', vol: .07, appr: .07, lo: 15000, hi: 900000, make: () => U.pick(['A case of 1982 Bordeaux first growth', 'A case of 1945 Burgundy grand cru', 'A vertical of Napa cult cabernet', 'A magnum of 1961 Bordeaux', 'A case of 1990 Champagne prestige cuvée']) },
+    memo: { name: 'Memorabilia', art: 'jersey', vol: .12, appr: .05, lo: 20000, hi: 12e6, make: () => U.pick(['A game-worn championship jersey', 'A signed rookie card', 'A record-breaking home-run ball', 'A championship ring from a legendary team', 'A signed guitar from a stadium tour', 'The original script of a classic film']) },
+    coin: { name: 'Rare coin', art: 'coin', vol: .06, appr: .04, lo: 50000, hi: 15e6, make: () => U.pick(['An 1804 silver dollar', 'A double eagle gold coin', 'An ancient Roman gold aureus', 'A flowing hair silver dollar', 'A Byzantine gold solidus']) },
+    fossil: { name: 'Fossil', art: 'fossil', vol: .1, appr: .05, lo: 200000, hi: 35e6, make: () => U.pick(['A complete raptor skeleton', 'A pair of mammoth tusks', 'A triceratops skull', 'A tyrannosaur tooth set', 'A fossilized sea monster']) },
+    gem: { name: 'Gemstone', art: 'gem', vol: .08, appr: .04, lo: 120000, hi: 50e6, make: () => U.pick(['A 12-carat pink diamond', 'A Burmese ruby', 'A Colombian emerald', 'A blue sapphire necklace', 'A flawless 30-carat diamond']) }
+  };
+  LX.lot = S => { const k = U.pick(Object.keys(LX.KINDS)), K = LX.KINDS[k], est = Math.round(Math.exp(Math.log(K.lo) + Math.random() * (Math.log(K.hi) - Math.log(K.lo))) / 1000) * 1000; return { lid: U.uid(), k, name: K.make(), est }; };
+  LX.auction = S => { if (!S.auction || S.auction.year !== S.year) S.auction = { year: S.year, lots: Array.from({ length: 9 }, () => LX.lot(S)).sort((a, b) => a.est - b.est) }; return S.auction; };
+  L.def('lux.bid', (S, lid, max) => {
+    if (S.age < 18) return L.no('Auction houses only take bids from adults.'); if (S.prison) return L.no('Not from prison.');
+    const au = LX.auction(S), lot = au.lots.find(x => x.lid === lid); if (!lot) return L.no('That lot already sold.');
+    const K = LX.KINDS[lot.k], war = U.chance(.35), hammer = Math.round(lot.est * (war ? U.gauss(1.45, .2) : U.gauss(1.03, .08)) / 1000) * 1000, cap = max ? Infinity : lot.est * 1.25;
+    if (hammer > cap) { au.lots = au.lots.filter(x => x !== lot); return L.ok(S, 'A bidding war broke out for ' + lot.name.replace(/^A /, 'a ').replace(/^An /, 'an ') + '. It went for ' + U.short(hammer) + ', past my limit.', 'bad'); }
+    if (S.cash < hammer) return L.no('The hammer fell at ' + U.money(hammer) + '. I do not have that much cash.');
+    const r = buyAsset(S, { id: 'collect', type: 'collect', name: lot.name.replace(/^(A|An|The) /, ''), price: hammer, appr: K.appr, up: .004, art: K.art, meta: { kind: K.name } });
+    if (r.ok !== false) { const a = S.assets[S.assets.length - 1]; a.vol = K.vol; a.meta = { kind: K.name }; au.lots = au.lots.filter(x => x !== lot); if (war) L.say(S, 'I won a bidding war at the auction.', ''); }
+    return r;
+  });
+  LX.collection = S => U.sum(S.assets.filter(a => a.type === 'collect').map(a => a.value));
+
+  /* ---------- trophy purchases ---------- */
+  LX.TROPHIES = [
+    { id: 'vineyard', name: 'Napa vineyard estate', type: 'estate', price: 12e6, appr: .035, up: .015, art: 'vineyard', inc: .045, desc: 'Rows of vines, a winery and your own label. Earns money every year.' },
+    { id: 'cay', name: 'Private island in the Bahamas', type: 'island', price: 18e6, appr: .04, up: .02, art: 'island', desc: 'White sand, a villa and nobody else.' },
+    { id: 'atoll', name: 'South Pacific atoll', type: 'island', price: 48e6, appr: .04, up: .022, art: 'island', desc: 'A ring of islands with a lagoon and an airstrip.' },
+    { id: 'castle', name: 'Mediterranean island with a castle', type: 'island', price: 95e6, appr: .045, up: .02, art: 'island', desc: 'A medieval castle on its own island.' },
+    { id: 'superyacht', name: 'Superyacht', type: 'boat', price: 180e6, appr: -.04, up: .08, art: 'yacht', desc: 'A helipad, a submarine and forty crew.' },
+    { id: 'tower', name: 'Downtown skyscraper', type: 'tower', price: 650e6, appr: .035, up: .012, art: 'tower', inc: .055, desc: 'Sixty floors of offices. Tenants pay you rent every year.' }
+  ];
+  L.def('lux.trophy', (S, id) => {
+    const t = LX.TROPHIES.find(x => x.id === id); if (!t) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be an adult.'); if (S.prison) return L.no('Not from prison.');
+    if (S.assets.some(a => a.lux === id)) return L.no('I already own one.');
+    const r = buyAsset(S, { id: 'lux', type: t.type, name: t.name, price: Math.round(t.price * (t.type === 'island' || t.type === 'estate' ? 1 : col(S))), appr: t.appr, up: t.up, art: t.art });
+    if (r.ok !== false) { const a = S.assets[S.assets.length - 1]; a.lux = id; if (t.inc) a.inc = t.inc; L.stat(S, 'happy', 8); }
+    return r;
+  });
+
+  /* ---------- pro sports teams ---------- */
+  LX.TEAMS = [['Coastal FC', 'soccer', 8e8], ['Northside Wolves', 'hockey', 1.1e9], ['Bay City Mariners', 'baseball', 2.2e9], ['Desert Suns', 'basketball', 2.4e9], ['Harbor City Hawks', 'basketball', 2.9e9], ['Lakeshore Comets', 'basketball', 3.6e9], ['River Valley Rhinos', 'football', 4.5e9], ['Capital Kings', 'football', 6e9]];
+  L.def('lux.team', (S, i) => {
+    const t = LX.TEAMS[+i]; if (!t) return L.no('Unknown.'); if (S.assets.some(a => a.type === 'team')) return L.no('League rules allow one team per owner.'); if (S.age < 21) return L.no('The league will not approve an owner this young.');
+    const r = buyAsset(S, { id: 'team', type: 'team', name: t[0] + ' (' + t[1] + ')', price: Math.round(t[2]), appr: .07, up: 0, art: 'stadium' });
+    if (r.ok !== false) { const a = S.assets[S.assets.length - 1]; a.team = { league: t[1], titles: 0, spend: 0 }; S.fame.followers += 500000; L.mark(S, 'I bought the ' + t[0] + '. The league approved me as the new owner.', 'gold'); }
+    return r;
+  });
+  L.def('lux.roster', S => { const a = S.assets.find(x => x.type === 'team'); if (!a) return L.no('I do not own a team.'); if (L.used(S, 'roster')) return L.no('The roster is set for this season.'); const c = Math.round(a.value * .03); if (!L.pay(S, c, 'Sports team')) return L.no('Signing stars costs about ' + U.money(c) + ' this season.'); L.use(S, 'roster'); a.team.spend = 1; return L.ok(S, 'I spent ' + U.short(c) + ' signing star players. The fans are buzzing.', 'good'); });
+
+  /* ---------- space ---------- */
+  LX.SPACE = [['sub', 'Suborbital flight', 450000, 'Four minutes of weightlessness at the edge of space.'], ['orbit', 'Orbital stay', 55e6, 'Ten days on a private space station.'], ['moon', 'Lunar flyby', 250e6, 'Around the Moon and home again.']];
+  L.def('lux.space', (S, k) => {
+    const t = LX.SPACE.find(x => x[0] === k); if (!t) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be an adult.'); if (S.prison) return L.no('Not from prison.');
+    S.space = S.space || {}; if (S.space[k]) return L.no('I have already done that.'); if (S.st.health < 40 || S.age > 85) return L.no('The flight doctors would not clear me.');
+    if (!L.pay(S, t[2], 'Space travel')) return L.no('A seat costs ' + U.money(t[2]) + '.');
+    S.space[k] = S.year; L.stat(S, 'happy', 20); S.fame.followers += k === 'moon' ? 3e6 : k === 'orbit' ? 800000 : 150000;
+    L.mark(S, { sub: 'I flew to the edge of space and floated for four minutes, looking down at the curve of the Earth.', orbit: 'I spent ten days in orbit, circling the Earth every ninety minutes.', moon: 'I flew around the Moon and saw the Earth rise over its horizon.' }[k], 'gold');
+    return L.note('Life changing.', 'good');
+  });
+
+  /* ---------- philanthropy ---------- */
+  LX.GIVE = [['Local food bank', 10000, 3], ['Children\'s hospital', 1e6, 8], ['Scholarship fund', 10e6, 12], ['A building at a university', 50e6, 18], ['A hospital wing', 120e6, 22], ['A foundation to cure a disease', 1e9, 35]];
+  L.def('lux.give', (S, i) => {
+    const g = LX.GIVE[+i]; if (!g) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be an adult.'); if (+i >= 3 && L.used(S, 'bigGift')) return L.no('One major gift a year.');
+    const c = Math.round(g[1] * (+i < 3 ? col(S) : 1)); if (!L.pay(S, c, 'Charity')) return L.no('That gift is ' + U.money(c) + '.'); if (+i >= 3) L.use(S, 'bigGift');
+    S.given = (S.given || 0) + c; S.karma += g[2]; S.fame.image = U.clamp((S.fame.image || 50) + g[2] / 4); L.stat(S, 'happy', Math.min(10, 2 + g[2] / 4));
+    if (+i >= 3) { const nm = S.id.last + (+i === 3 ? ' Hall' : +i === 4 ? ' Wing' : ' Foundation'); (S.named = S.named || []).push(nm); S.fame.followers += 100000; L.mark(S, 'I gave ' + U.short(c) + '. Now there is a ' + nm + ' with my name on it.', 'gold'); }
+    else L.mark(S, 'I donated ' + U.money(c) + ' to ' + g[0].toLowerCase().replace(/^a /, 'a ') + '.', 'good');
+    return L.note('Generous.', 'good');
+  });
+
+  /* ---------- household staff ---------- */
+  LX.STAFF = [['butler', 'Butler', 90000, 'Runs the house. Less stress every year.'], ['chef', 'Private chef', 120000, 'Healthy meals every day.'], ['trainer', 'Personal trainer', 80000, 'Better fitness and health.'], ['driver', 'Chauffeur', 70000, 'Never drive yourself again.'], ['doctor', 'Concierge doctor', 250000, 'Catches illness early. Helps you live longer.'], ['guard', 'Security team', 450000, 'Keeps kidnappers and stalkers away.']];
+  L.def('lux.staff', (S, k) => { const t = LX.STAFF.find(x => x[0] === k); if (!t) return L.no('Unknown.'); if (S.age < 18) return L.no('I must be an adult.'); S.staff = S.staff || {}; if (S.staff[k]) { delete S.staff[k]; return L.note('I let my ' + t[1].toLowerCase() + ' go.'); } S.staff[k] = 1; return L.ok(S, 'I hired a ' + t[1].toLowerCase() + ' for ' + U.money(Math.round(t[2] * L.wage(S))) + ' a year.', ''); });
+  LX.staffCost = S => U.sum(Object.keys(S.staff || {}).map(k => (LX.STAFF.find(x => x[0] === k) || [0, 0, 0])[2] * L.wage(S)));
+
+  /* ---------- memoir ---------- */
+  LX.canMemoir = S => S.age >= 35 && !S.memoir && (fame(S) >= 50000 || net(S) >= 1e7 || (S.pol && S.pol.held && S.pol.held.some(x => x)));
+  L.def('lux.memoir', S => {
+    if (!LX.canMemoir(S)) return L.no(S.memoir ? 'I already wrote my memoir.' : 'Publishers only want memoirs from famous or very successful people over 35.');
+    const adv = Math.round(Math.min(2.5e7, 60000 + fame(S) * .9 + Math.sqrt(Math.max(0, net(S))) * 40) * col(S) / 1000) * 1000, best = U.chance(U.clamp(.15 + Math.log10(fame(S) + 1) / 12 + (S.st.smarts - 50) / 200, .05, .85));
+    S.memoir = { y: S.year, best }; L.earn(S, adv, 'Book deal', true); S.fame.followers += best ? 300000 : 40000;
+    L.mark(S, 'I published my memoir for a ' + U.short(adv) + ' advance.' + (best ? ' It hit number one on the bestseller list.' : ''), best ? 'gold' : 'good');
+    if (best) L.earn(S, Math.round(adv * .6), 'Book royalties', true); return L.note('My story is out there now.', 'good');
+  });
+
+  /* ---------- every year ---------- */
+  const baseYear = PR.yearly;
+  PR.yearly = S => {
+    baseYear(S);
+    S.assets.forEach(a => {
+      if (a.vol) { a.cond = 100; a.value = Math.max(Math.round(a.price * .05), Math.round(a.value * Math.exp(U.gauss(0, a.vol)))); }
+      if (a.inc) L.earn(S, Math.round(a.value * a.inc * U.gauss(1, .15)), a.type === 'tower' ? 'Rent from tenants' : 'Wine sales', true);
+      if (a.type === 'island') L.stat(S, 'happy', 2);
+      if (a.type === 'team') {
+        a.cond = 100; a.value = Math.round(a.value * (1 + U.gauss(.02, .07))); L.earn(S, Math.round(a.value * U.gauss(.02, .015)), 'Team profits', true);
+        const odds = (a.team.spend ? .14 : .045) * (a.team.league === 'soccer' ? .8 : 1); a.team.spend = 0;
+        if (U.chance(odds)) { a.team.titles++; a.value = Math.round(a.value * 1.12); S.fame.followers += 1e6; L.stat(S, 'happy', 15); L.mark(S, 'My ' + a.name.replace(/ \(.*/, '') + ' won the championship! I lifted the trophy on the field.', 'gold'); }
+      }
+    });
+    // staff
+    const st = S.staff || {}, cost = LX.staffCost(S);
+    if (cost > 0) { L.charge(S, Math.round(cost), 'Household staff'); if (st.butler) L.fx(S, { stress: -6, happy: 2 }); if (st.chef) L.stat(S, 'health', 2); if (st.trainer) { L.stat(S, 'health', 2); L.stat(S, 'fit', 2); } if (st.doctor) { L.stat(S, 'health', 3); if (S.health && S.health.conds && S.health.conds.length && U.chance(.25)) L.say(S, 'My concierge doctor caught a problem early.', 'good'); } }
+    // late-game events
+    if (S.age >= 21 && !S.prison) {
+      const rich = net(S);
+      if (rich > 5e7 && !st.guard && U.chance(.04)) S.pending.push({ id: 'kidnap', ctx: {} });
+      else if (rich > 2e7 && !P.partner(S) && U.chance(.06)) S.pending.push({ id: 'goldDigger', ctx: {} });
+      else if (rich > 1e7 && U.chance(.07)) S.pending.push({ id: 'gala', ctx: {} });
+      else if (S.assets.some(a => a.type === 'collect' && a.value > 1e6) && U.chance(.06)) S.pending.push({ id: U.chance(.5) ? 'museumLoan' : 'forgery', ctx: { a: U.pick(S.assets.filter(a => a.type === 'collect' && a.value > 1e6)).uid } });
+    }
+    if (S.age >= 40 && S.age <= 70 && S.age % 10 === 0 && U.chance(.6)) S.pending.push({ id: 'reunion', ctx: {} });
+    if (S.age >= 70 && P.kids(S).filter(k => k.alive && k.age >= 18).length >= 2 && net(S) > 1e6 && U.chance(.08)) S.pending.push({ id: 'heirFight', ctx: {} });
+  };
+
+  /* ---------- events ---------- */
+  Ev({ id: 'kidnap', cat: 'Crime', title: 'Kidnapped', dyn: true, text: 'Masked men grabbed you outside a restaurant and are holding you for ransom. They want ' + '10 million.',
+    choices: [
+      { label: 'Pay the ransom', fx: { run: S => { const c = Math.min(Math.max(0, S.cash), 1e7); S.cash -= c; L.stat(S, 'happy', -10); L.stat(S, 'stress', 15); return 'My family paid ' + U.short(c) + '. I was released, shaken but alive. I need a security team.'; } } },
+      { label: 'Try to escape', o: W([.55, 'I slipped my restraints and ran. I made it to a gas station and called the police.', { st: { happy: 5 }, fans: .05 }], [.45, 'They caught me trying to escape. I was badly beaten before the police raid freed me.', { st: { health: -30 }, cond: 'injury', tone: 'bad' }]) },
+      { label: 'Wait for the police', o: W([.7, 'A police tactical team stormed the building and freed me.', {}], [.3, 'The rescue went wrong and I was shot.', { st: { health: -40 }, cond: 'injury', tone: 'bad' }]) }] });
+  Ev({ id: 'goldDigger', cat: 'Love', title: 'A whirlwind romance', dyn: true, text: 'Someone stunning has been showering you with attention since they found out how rich you are.',
+    choices: [
+      { label: 'Fall for it', fx: { run: S => { const p = P.add(S, { age: U.int(Math.max(18, S.age - 30), Math.max(19, S.age - 8)), rel: 60, role: 'partner', looks: 90 }); p.since = S.age; p.digger = 1; return 'I started dating ' + P.full(p) + '. My friends have concerns.'; } } },
+      { label: 'Ask for a prenup on date one', t: 'They left before dessert. Problem solved.', fx: {} },
+      { label: 'Ignore them', t: 'I am not that easy to fool.', fx: {} }] });
+  Ev({ id: 'gala', cat: 'Social', title: 'Charity gala', dyn: true, text: 'You are the guest of honor at a black-tie charity gala. The auctioneer looks your way.',
+    choices: [
+      { label: 'Bid big on the auction', fx: { run: S => { const c = Math.round(Math.min(Math.max(0, S.cash) * .02, 5e6)); S.cash -= c; S.given = (S.given || 0) + c; S.karma += 6; S.fame.image = U.clamp((S.fame.image || 50) + 4); return 'I won the auction with a ' + U.short(c) + ' bid. The room gave me a standing ovation.'; } } },
+      { label: 'Give a speech', t: 'My speech raised millions from the other guests.', fx: { karma: 4, fans: .02 } },
+      { label: 'Network with billionaires', o: W([.5, 'A conversation at the bar turned into a great investment tip.', { $: 250000, tone: 'good' }], [.5, 'I spent the night talking to bores.', {}]) }] });
+  const AS = (S, c) => S.assets.find(a => a.uid === c.a) || { name: 'a piece', value: 0 };
+  Ev({ id: 'museumLoan', cat: 'Social', title: 'A museum calls', dyn: true, text: (S, c) => 'A major museum wants to borrow ' + AS(S, c).name + ' for a big exhibition.',
+    choices: [{ label: 'Lend it to them', t: 'My piece was the star of the exhibition. Its value went up.', fx: { run: (S, c) => { const a = AS(S, c); a.value = Math.round(a.value * 1.12); S.fame.image = U.clamp((S.fame.image || 50) + 4); } } }, { label: 'Keep it at home', t: 'Some things are not for sharing.', fx: {} }] });
+  Ev({ id: 'forgery', cat: 'Money', title: 'A question of authenticity', dyn: true, text: (S, c) => 'An expert claims ' + AS(S, c).name + ' might be a forgery.',
+    choices: [
+      { label: 'Pay for a full authentication', o: W([.75, 'The experts confirmed it is genuine. The publicity even raised its value.', { $: -50000, run: (S, c) => { const a = AS(S, c); a.value = Math.round(a.value * 1.05); } }], [.25, 'It is a forgery. It is worth almost nothing now.', { $: -50000, tone: 'bad', run: (S, c) => { const a = AS(S, c); a.value = Math.round(a.value * .03); a.vol = .02; } }]) },
+      { label: 'Sell it quickly before word spreads', fx: { run: (S, c) => { const a = AS(S, c); if (!a.uid) return 'It was already gone.'; const v = Math.round(a.value * .7); S.cash += v; S.assets = S.assets.filter(x => x !== a); return 'I sold it for ' + U.short(v) + ' before the rumor got out.'; } } }] });
+  Ev({ id: 'reunion', cat: 'Social', title: 'Class reunion', dyn: true, text: S => 'Your ' + (S.age - 18) + '-year high school reunion is this weekend.',
+    choices: [
+      { label: 'Show up and show off', fx: { run: S => { const r = net(S); if (r > 5e6) { L.stat(S, 'happy', 8); return 'Everyone wanted to know my story. My old bully asked me for a job.'; } L.stat(S, 'happy', 3); return 'It was fun catching up, even if everyone looked older than me.'; } } },
+      { label: 'Reconnect with an old crush', o: W([.5, 'We talked all night. We are going to stay in touch.', { run: S => { P.add(S, { age: S.age + U.int(-1, 1), rel: 62 }); } }], [.5, 'They did not remember me at all.', { st: { happy: -3 } }]) },
+      { label: 'Skip it', t: 'Some things are better left in the past.', fx: {} }] });
+  Ev({ id: 'heirFight', cat: 'Family', title: 'Family feud', dyn: true, text: 'Your grown children are arguing about who will inherit what. Dinners have become battlegrounds.',
+    choices: [
+      { label: 'Split everything equally', t: 'Equal shares. Nobody is thrilled, but nobody can complain.', fx: { run: S => { P.kids(S).forEach(k => P.bump(k, 4)); } } },
+      { label: 'Favor the one who visits most', fx: { run: S => { const ks = P.kids(S).filter(k => k.alive).sort((a, b) => b.rel - a.rel); if (ks[0]) P.bump(ks[0], 12); ks.slice(1).forEach(k => P.bump(k, -12)); return (ks[0] ? ks[0].first : 'One of them') + ' is thrilled. The others stopped calling.'; } } },
+      { label: 'Leave it all to charity', fx: { run: S => { S.karma += 10; P.kids(S).forEach(k => P.bump(k, -15)); S.willCharity = 1; return 'I told them it is going to charity. They were furious.'; } } }] });
+
+  /* ---------- ribbons and goals ---------- */
+  const LG = L.legend; if (LG) {
+    const end = LG.RIBBONS.length - 1;
+    LG.RIBBONS.splice(end, 0,
+      { id: 'astronaut', name: 'The Astronaut', desc: 'Went to space.', test: S => !!(S.space && (S.space.orbit || S.space.moon)) },
+      { id: 'owner', name: 'The Owner', desc: 'Owned a championship team.', test: S => S.assets.some(a => a.type === 'team' && a.team && a.team.titles > 0) },
+      { id: 'giver', name: 'The Philanthropist', desc: 'Gave away over $100 million.', test: S => (S.given || 0) >= 1e8 },
+      { id: 'collector', name: 'The Collector', desc: 'Built a $100 million collection.', test: S => LX.collection(S) >= 1e8 },
+      { id: 'author', name: 'The Bestseller', desc: 'Wrote a bestselling memoir.', test: S => !!(S.memoir && S.memoir.best) });
+    LG.GOALS.push({ id: 'space', text: 'Travel to space', test: S => !!(S.space && Object.keys(S.space).length), w: S => .6 },
+      { id: 'team', text: 'Own a professional sports team', test: S => S.assets.some(a => a.type === 'team'), w: S => .4 },
+      { id: 'give', text: 'Give $1 million to charity', test: S => (S.given || 0) >= 1e6, w: S => .6 },
+      { id: 'island', text: 'Own a private island', test: S => S.assets.some(a => a.type === 'island'), w: S => .5 },
+      { id: 'memoir', text: 'Write a bestselling memoir', test: S => !!(S.memoir && S.memoir.best), w: S => .4 });
+  }
+})();
 /* ===== illustrations for the marketplace, and line icons ===== */
 (function () {
   const U = L.U, A = L.art = {};
@@ -4255,6 +4433,21 @@ var L = { v: 2, A: {}, hooks: {} };
     dwide: id => sky(id, '#2a2a62', '#5d3c78', { ground: '#3f7a43', mx: 36 }) + ground(id, 96) + tree(176, 99, 1) + siding(22, 58, 156, 36, '#dfe8ee') + Pth('M16 60L100 42L184 60Z', '#64748b') + Pth('M16 60L100 42L184 60', 'none', ' stroke="#475569" stroke-width="2"') + R(22, 94, 156, 4, '#94a3b8') + win(34, 68, 18, 12) + win(60, 68, 18, 12) + win(124, 68, 18, 12) + win(150, 68, 18, 12) + door(93, 68, 14, 26, '#3f6fb5') + R(84, 94, 32, 3, '#a16207') + R(86, 97, 28, 3, '#854d0e') + bush(30, 98, 7) + bush(170, 98, 6),
     town: id => sky(id, '#2b2860', '#5b3d7a', { ground: '#3b7a46', mx: 168 }) + ground(id, 98) + [['#b9614a', 18], ['#e7d7b8', 74], ['#7b93b8', 130]].map(([c, x]) => siding(x, 40, 52, 58, c) + Pth('M' + (x - 3) + ' 42L' + (x + 26) + ' 22L' + (x + 55) + ' 42Z', U.shade(c, -.45)) + win(x + 8, 50, 13, 13) + win(x + 31, 50, 13, 13) + win(x + 8, 72, 13, 12) + door(x + 32, 74, 12, 24, U.shade(c, -.3)) + R(x + 29, 96, 18, 3, '#9ca3af')).join('') + bush(14, 99, 6) + bush(188, 99, 6),
     estate: id => HOMES.mansion(id) + Pth('M0 104H200', 'none', ' stroke="#fbbf24" stroke-opacity=".5" stroke-width="1"') + [16, 184].map(x => R(x - 2, 80, 4, 24, '#e5e7eb') + C(x, 79, 3.5, '#fde68a')).join('')
+  });
+  // late-game collectibles and trophies
+  Object.assign(OTHER, {
+    painting: id => velvet(id, '#f59e0b') + R(46, 14, 108, 84, '#b8862f', 3) + R(52, 20, 96, 72, '#1e2a44') + Pth('M52 74Q76 52 98 66T148 54V92H52Z', '#c2410c', ' opacity=".85"') + C(118, 38, 12, '#fde68a', .9) + Pth('M52 84Q90 70 148 82V92H52Z', '#7c2d12') + R(46, 14, 108, 84, 'none', 3).replace('fill="none"', 'fill="none" stroke="#fde68a" stroke-opacity=".5"') + R(86, 104, 28, 4, '#57534e', 2),
+    sculpt: id => velvet(id, '#94a3b8') + R(70, 92, 60, 18, '#57534e', 2) + R(74, 88, 52, 6, '#78716c', 2) + Pth('M100 20C84 22 80 36 86 46C78 52 76 66 84 74L80 88H120L116 74C124 66 122 52 114 46C120 36 116 22 100 20Z', '#e7e5e4') + Pth('M100 20C110 22 116 32 112 44', 'none', ' stroke="#fff" stroke-opacity=".6" stroke-width="2"'),
+    wine: id => velvet(id, '#9f1239') + [56, 84, 112, 140].map((x, i) => R(x - 7, 40, 14, 62, '#1c1917', 4) + R(x - 3, 22, 6, 20, '#1c1917', 2) + R(x - 7, 60, 14, 18, ['#fef3c7', '#fde68a', '#fef3c7', '#fcd34d'][i], 1) + R(x - 3, 20, 6, 5, '#9f1239', 1)).join('') + R(40, 100, 120, 6, '#78350f', 2),
+    jersey: id => velvet(id, '#2563eb') + Pth('M64 24L84 16Q100 26 116 16L136 24L154 46L138 56L132 48V104H68V48L62 56L46 46Z', '#1d4ed8') + Pth('M84 16Q100 26 116 16', 'none', ' stroke="#fff" stroke-width="3"') + '<text x="100" y="78" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="30" fill="#fff">23</text>' + Pth('M74 92Q92 84 112 94', 'none', ' stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"'),
+    coin: id => velvet(id, '#ca8a04') + C(100, 60, 38, '#a16207') + C(100, 60, 34, '#eab308') + C(100, 60, 27, 'none').replace('fill="none"', 'fill="none" stroke="#a16207" stroke-width="2"') + Pth('M90 70Q86 52 100 44Q114 52 110 70Z', '#a16207') + C(88, 46, 8, '#fef3c7', .35),
+    fossil: id => velvet(id, '#a8a29e') + R(30, 102, 140, 8, '#57534e', 2) + Pth('M40 72Q60 50 92 58Q120 66 150 54L168 46', 'none', ' stroke="#f5f5f4" stroke-width="6" stroke-linecap="round"') + [60, 74, 88, 102, 116, 130].map(x => Pth('M' + x + ' ' + (60 + (x - 60) * .02) + 'Q' + (x + 3) + ' 76 ' + (x - 2) + ' 86', 'none', ' stroke="#e7e5e4" stroke-width="3" stroke-linecap="round"')).join('') + Pth('M168 46L182 40L184 50L172 54Z', '#f5f5f4') + R(66, 86, 3, 18, '#d6d3d1') + R(128, 80, 3, 24, '#d6d3d1'),
+    gem: id => velvet(id, '#db2777') + Pth('M70 44L84 30H116L130 44L100 92Z', '#f472b6') + Pth('M70 44H130L100 92Z', '#db2777') + Pth('M84 30L94 44L100 30L106 44L116 30', 'none', ' stroke="#fce7f3" stroke-width="1.4"') + Pth('M94 44L100 92L106 44', 'none', ' stroke="#fce7f3" stroke-opacity=".6" stroke-width="1.2"') + C(86, 36, 4, '#fff', .8),
+    island: id => sky(id, '#38bdf8', '#bae6fd', { day: true, moon: false }) + R(0, 70, 200, 50, '#0ea5e9') + Pth('M20 84Q100 54 180 84Q100 96 20 84Z', '#fde68a') + Pth('M50 82Q100 64 150 82Z', '#22c55e') + R(96, 46, 4, 30, '#78350f') + Pth('M98 46Q80 38 70 46Q84 40 98 48Q90 30 76 32Q92 32 100 46Q104 30 120 30Q106 36 100 48Q118 40 130 46Q114 40 100 48Z', '#15803d') + R(122, 66, 22, 10, '#f8fafc', 1) + Pth('M120 66L133 58L146 66Z', '#b91c1c') + [0, 1, 2].map(i => Pth('M' + (20 + i * 60) + ' 100q8 -3 16 0', 'none', ' stroke="#e0f2fe" stroke-width="1.5"')).join(''),
+    tower: id => sky(id, '#1e1b4b', '#7c3aed', { mx: 40 }) + R(0, 104, 200, 16, '#0f172a') + R(78, 10, 44, 96, '#334155') + Pth('M78 10L100 0L122 10Z', '#475569') + R(98, -6, 4, 8, '#94a3b8') + Array.from({ length: 13 }, (_, r) => [84, 94, 104, 114].map(x => R(x, 16 + r * 7, 6, 4, (x + r) % 3 ? '#fde68a' : '#475569')).join('')).join('') + R(40, 60, 30, 46, '#1e293b') + R(132, 50, 34, 56, '#1e293b') + [44, 54, 62].map(x => R(x, 66, 4, 3, '#facc15')).join('') + [136, 148, 158].map(x => R(x, 58, 4, 3, '#facc15')).join(''),
+    vineyard: id => sky(id, '#fb923c', '#fde68a', { day: true, mx: 160, my: 30, glow: '#fff7ed' }) + Pth('M0 70Q100 50 200 70V120H0Z', '#65a30d') + [0, 1, 2, 3, 4].map(r => Pth('M0 ' + (80 + r * 9) + 'Q100 ' + (62 + r * 9) + ' 200 ' + (80 + r * 9), 'none', ' stroke="#3f6212" stroke-width="3" stroke-dasharray="4 3"')).join('') + R(130, 48, 40, 22, '#fef3c7') + Pth('M126 48L150 34L174 48Z', '#b45309') + R(146, 56, 8, 14, '#78350f'),
+    stadium: id => sky(id, '#0f172a', '#1e3a8a', { moon: false }) + Pth('M10 90Q100 30 190 90V112H10Z', '#334155') + Pth('M26 92Q100 46 174 92V100H26Z', '#16a34a') + Pth('M60 96Q100 70 140 96', 'none', ' stroke="#fff" stroke-opacity=".6" stroke-width="1.2"') + [30, 170].map(x => R(x - 2, 20, 4, 50, '#94a3b8') + R(x - 10, 14, 20, 8, '#fef9c3') + '<ellipse cx="' + x + '" cy="40" rx="30" ry="40" fill="#fef9c3" opacity=".08"/>').join(''),
+    rocket: id => sky(id, '#020617', '#1e1b4b', { mx: 160, moonC: '#e5e7eb' }) + Pth('M100 10Q116 30 116 66H84Q84 30 100 10Z', '#f8fafc') + Pth('M84 66L72 84L84 80ZM116 66L128 84L116 80Z', '#ef4444') + C(100, 40, 7, '#38bdf8') + Pth('M88 80Q100 116 112 80Z', '#f97316') + Pth('M93 80Q100 100 107 80Z', '#fde68a')
   });
   const ALL = Object.assign({}, HOMES, CARS, OTHER);
   A.item = key => { const [k, t] = String(key).split('@'); A.tint = t || null; try { return '<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">' + (ALL[k] || ALL.apt)('i' + (++n)) + '</svg>'; } finally { A.tint = null; } };
@@ -4759,11 +4952,26 @@ var L = { v: 2, A: {}, hooks: {} };
   /* ================= ASSETS ================= */
   const TYPES = [['all', 'All'], ['vacation', 'Getaways'], ['jewelry', 'Jewelry'], ['boat', 'Boats'], ['aircraft', 'Aircraft']];
   const MK = L.market, num = n => Math.round(n).toLocaleString('en-US');
-  const metaLine = a => { const m = a.meta || {}; if (a.type === 'car' && m.miles != null) return (m.classic ? 'Collector classic · ' : '') + num(m.miles) + ' miles'; if (a.type === 'house' && m.built) return (m.beds ? m.beds + ' bd · ' : 'Studio · ') + m.baths + ' ba · ' + num(m.sqft) + ' sq ft · built ' + m.built; return ''; };
+  const metaLine = a => { const m = a.meta || {}; if (a.type === 'collect') return (m.kind || 'Collectible') + ' · bought for ' + SH(a.price); if (a.type === 'team') return a.team.titles + (a.team.titles === 1 ? ' championship' : ' championships'); if (a.type === 'car' && m.miles != null) return (m.classic ? 'Collector classic · ' : '') + num(m.miles) + ' miles'; if (a.type === 'house' && m.built) return (m.beds ? m.beds + ' bd · ' : 'Studio · ') + m.baths + ' ba · ' + num(m.sqft) + ' sq ft · built ' + m.built; return ''; };
   const condBar = c => bar('Condition', c, c < 40 ? '#f87171' : c < 70 ? '#fbbf24' : '#4ade80');
   const buyBtns = (S, price, type, act, args) => { const t = L.prop.terms(S, { type, price }); return btns([btn('Buy · ' + SH(price), act, args.concat(['cash']), { cls: 'sm primary', dis: S.age < 18 }), price >= 15000 ? btn(t.ok ? 'Finance · ' + Math.round(t.down * 100) + '% down · ' + pct(t.rate) : 'Finance denied', act, args.concat(['loan']), { cls: 'sm', dis: !t.ok || S.age < 18 }) : '']); };
   const shopCard = (key, val, art, name, tag, blurb, count) => '<button class="lot" data-ui="set" data-a="' + key + '" data-b="' + val + '"><div class="art">' + L.art.item(art) + '</div><div class="lot-t"><em>' + h(tag) + '</em><b>' + h(name) + '</b>' + (blurb ? '<small>' + h(blurb) + '</small>' : '') + '<span>' + count + ' listings · see inventory →</span></div></button>';
   const back = (key, label) => '<button class="link back" data-ui="set" data-a="' + key + '" data-b="">' + label + '</button>';
+
+  function luxTab(S) {
+    const LX = L.lux, adult = S.age >= 18; if (!adult) return card('', empty('The finer things in life come later.'));
+    const au = LX.auction(S), team = S.assets.find(a => a.type === 'team'), sp = S.space || {}, st = S.staff || {};
+    let o = card('Auction house · new lots every year', '<p class="mute small">Bid at the estimate and walk away if a bidding war breaks out, or win at any price. Collectibles swing in value from year to year.</p>' + (LX.collection(S) ? kv('My collection is worth', M(LX.collection(S))) : '')) +
+      (au.lots.length ? '<div class="items">' + au.lots.map(x => { const K = LX.KINDS[x.k]; return '<article class="item"><div class="art">' + L.art.item(K.art) + '</div><div class="it"><h4>' + h(x.name) + '</h4><p class="mute small">' + K.name + ' · grows about ' + Math.round(K.appr * 100) + '% a year · ' + (K.vol >= .15 ? 'volatile' : K.vol >= .1 ? 'some swings' : 'steady') + '</p>' + kv('Estimate', M(x.est)) + btns([btn('Bid up to ' + SH(x.est * 1.25), 'lux.bid', [x.lid, 0], { cls: 'sm primary', dis: S.cash < x.est }), btn('Win at any price', 'lux.bid', [x.lid, 1], { cls: 'sm', dis: S.cash < x.est })]) + '</div></article>'; }).join('') + '</div>' : card('', empty('Everything sold. New lots arrive next year.')));
+    o += card('Trophy purchases', LX.TROPHIES.map(t => { const own = S.assets.some(a => a.lux === t.id), price = t.type === 'island' || t.type === 'estate' ? t.price : t.price * L.col(S); return row(t.name + (own ? ' ' + pill('Owned', 'good') : ''), h(t.desc), own ? '' : btn('Buy · ' + SH(price), 'lux.trophy', [t.id], { cls: 'sm', dis: S.cash < price })); }).join(''));
+    o += card('Own a pro sports team', team ? kv('My team', h(team.name)) + kv('Value', M(team.value)) + kv('Championships', team.team.titles) + btns([btn(S.used.roster ? 'Stars signed this season' : 'Sign star players · ' + SH(team.value * .03), 'lux.roster', [], { cls: 'primary', dis: !!S.used.roster })]) + note('Spending on stars triples your title odds for the season. Teams usually grow in value and pay you a share of profits.')
+      : LX.TEAMS.map((t, i) => row(h(t[0]), t[1][0].toUpperCase() + t[1].slice(1) + ' team', btn('Buy · ' + SH(t[2]), 'lux.team', [i], { cls: 'sm', dis: S.cash < t[2] || S.age < 21 }))).join(''));
+    o += card('Space travel', LX.SPACE.map(t => row(t[1] + (sp[t[0]] ? ' ' + pill('Flown ' + sp[t[0]], 'good') : ''), h(t[3]), sp[t[0]] ? '' : btn(SH(t[2]), 'lux.space', [t[0]], { cls: 'sm', dis: S.cash < t[2] }))).join(''));
+    o += card('Philanthropy' + (S.given ? ' · ' + SH(S.given) + ' given' : ''), LX.GIVE.map((g, i) => { const c = i < 3 ? g[1] * L.col(S) : g[1]; return row(h(g[0]), i >= 3 ? 'Your name goes on it · one major gift a year' : 'Karma and a better public image', btn('Give ' + SH(c), 'lux.give', [i], { cls: 'sm', dis: S.cash < c || (i >= 3 && !!S.used.bigGift) })); }).join('') + (S.named && S.named.length ? kv('Named after me', h(S.named.join(', '))) : ''));
+    o += card('Household staff' + (LX.staffCost(S) ? ' · ' + M(LX.staffCost(S)) + ' a year' : ''), LX.STAFF.map(t => row(t[1], h(t[3]) + ' · ' + SH(t[2] * L.wage(S)) + ' a year', btn(st[t[0]] ? 'Let go' : 'Hire', 'lux.staff', [t[0]], { cls: 'sm' + (st[t[0]] ? '' : ' primary') }))).join(''));
+    if (LX.canMemoir(S) || S.memoir) o += card('Write a memoir', S.memoir ? kv('Published', S.memoir.y + (S.memoir.best ? ' · bestseller' : '')) : '<p class="mute small">Publishers want my life story. The advance depends on how famous and successful I am.</p>' + btns([btn('Write it', 'lux.memoir', [], { cls: 'primary' })]));
+    return o;
+  }
   function carsTab(S) {
     const mk = MK.get(S), cur = UI.inp.lot;
     if (!MK.LOTS[cur]) return (S.age < 18 ? note('Dealerships will sell to me once I am 18 and have a driver license. I can still look.') : S.flags.license ? '' : note('I need a driver license before anyone will sell me a car. Get one in Activities.', 'bad')) + '<div class="lots">' + Object.keys(MK.LOTS).map(k => { const l = MK.LOTS[k], c = mk.cars[k]; return shopCard('lot', k, { low: 'hatch@#8b9bb0', mid: 'truck@#1d4ed8', lux: 'super@#f97316' }[k], l.name, l.tag, l.blurb, c.length); }).join('') + '</div>' + note('Inventory changes every year. A brand-new car carries this year as its model year.');
@@ -4782,9 +4990,10 @@ var L = { v: 2, A: {}, hooks: {} };
   }
 
   T('assets', 'Assets', S => {
-    const tab = tabOf('assets', 'owned'), tabs = UI.tabs('assets', [['owned', 'Owned'], ['cars', 'Cars'], ['home', 'Homes'], ['market', 'Shop'], ['biz', 'Biz']], tab);
+    const tab = tabOf('assets', 'owned'), tabs = UI.tabs('assets', [['owned', 'Owned'], ['cars', 'Cars'], ['home', 'Homes'], ['market', 'Shop'], ['biz', 'Biz'], ['lux', 'Lux']], tab);
     if (tab === 'cars') return tabs + carsTab(S);
-    if (tab === 'owned') return tabs + (S.assets.length ? '<div class="items">' + S.assets.map(a => { const l = S.loans.find(x => x.id === a.loan); return '<article class="item"><div class="art">' + L.art.item(a.art) + '</div><div class="it"><h4>' + h(a.name) + (a.home ? ' ' + pill('Home', 'good') : '') + '</h4>' + (a.meta ? '<p class="mute small">' + h(metaLine(a)) + '</p>' : '') + kv('Value', M(a.value)) + (a.up ? kv('Upkeep', M(a.price * a.up) + ' a year') : '') + (l ? kv('Loan', M(l.bal)) : '') + (a.type === 'jewelry' ? '' : bar('Condition', a.cond, a.cond < 40 ? '#f87171' : '#4ade80')) + btns([a.cond < 96 && a.type !== 'jewelry' ? btn('Repair · ' + M(L.prop.fixCost(a)), 'prop.repair', [a.uid], { cls: 'sm' }) : '', a.type === 'house' && !a.home ? btn('Move in', 'prop.home', [a.uid], { cls: 'sm' }) : '', btn('Sell', 'prop.sell', [a.uid], { cls: 'sm danger', confirm: 1 })]) + '</div></article>'; }).join('') + '</div>' : card('', empty('I do not own anything yet. The marketplace is one tab over.')));
+    if (tab === 'lux') return tabs + luxTab(S);
+    if (tab === 'owned') return tabs + (S.assets.length ? '<div class="items">' + S.assets.map(a => { const l = S.loans.find(x => x.id === a.loan); return '<article class="item"><div class="art">' + L.art.item(a.art) + '</div><div class="it"><h4>' + h(a.name) + (a.home ? ' ' + pill('Home', 'good') : '') + '</h4>' + (a.meta ? '<p class="mute small">' + h(metaLine(a)) + '</p>' : '') + kv('Value', M(a.value)) + (a.up ? kv('Upkeep', M(a.price * a.up) + ' a year') : '') + (l ? kv('Loan', M(l.bal)) : '') + (['jewelry', 'collect', 'team'].includes(a.type) ? '' : bar('Condition', a.cond, a.cond < 40 ? '#f87171' : '#4ade80')) + btns([a.cond < 96 && !['jewelry', 'collect', 'team'].includes(a.type) ? btn('Repair · ' + M(L.prop.fixCost(a)), 'prop.repair', [a.uid], { cls: 'sm' }) : '', a.type === 'house' && !a.home ? btn('Move in', 'prop.home', [a.uid], { cls: 'sm' }) : '', btn('Sell', 'prop.sell', [a.uid], { cls: 'sm danger', confirm: 1 })]) + '</div></article>'; }).join('') + '</div>' : card('', empty('I do not own anything yet. The marketplace is one tab over.')));
     if (tab === 'market') {
       const f = UI.inp.mkt || 'all';
       return tabs + UI.pick('mkt', TYPES, f) + (S.age < 18 ? note('Buying opens at 18.') : '') + '<div class="items">' + D.items.filter(i => f === 'all' || i.type === f).map(i => { const t = L.prop.terms(S, i); return '<article class="item"><div class="art">' + L.art.item(i.art) + '</div><div class="it"><h4>' + h(i.name) + '</h4><p class="mute small">' + h(i.blurb) + '</p>' + kv('Price', M(i.price)) + (i.up ? kv('Upkeep', M(i.price * i.up) + ' a year') : '') + kv('Value trend', (i.appr >= 0 ? '+' : '') + (i.appr * 100).toFixed(1) + '% a year') + btns([btn('Buy', 'prop.buy', [i.id, 'cash'], { cls: 'sm primary', dis: S.age < 18 }), i.price >= 15000 ? btn(t.ok ? 'Finance · ' + Math.round(t.down * 100) + '% down · ' + pct(t.rate) : 'Finance denied', 'prop.buy', [i.id, 'loan'], { cls: 'sm', dis: !t.ok }) : '']) + '</div></article>'; }).join('') + '</div>';
