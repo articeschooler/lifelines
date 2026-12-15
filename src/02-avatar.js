@@ -28,7 +28,7 @@
     l.hairColor = U.pick([0, 0, 1, 1, 1, 2, 2, 3, 4, 5, 6]);
     l.hair = g === 'f' ? U.pick([5, 5, 6, 9, 10, 10, 11, 4, 2, 7]) : g === 'm' ? U.pick([1, 2, 2, 3, 3, 4, 7, 8, 0]) : R(12);
     if (g !== 'f') { l.beard = U.chance(.3) ? U.int(1, 4) : 0; l.stache = U.chance(.14) ? U.int(1, 3) : 0; }
-    l.glasses = U.chance(.18) ? U.int(1, 2) : 0; l.freckles = U.chance(.12) ? U.int(1, 2) : 0; l.piercing = U.chance(g === 'f' ? .4 : .08) ? 1 : 0;
+    l.sex = g === 'm' || g === 'f' ? g : 'x'; l.glasses = U.chance(.18) ? U.int(1, 2) : 0; l.freckles = U.chance(.12) ? U.int(1, 2) : 0; l.piercing = U.chance(g === 'f' ? .4 : .08) ? 1 : 0;
     return l;
   };
   A.child = (a, b) => { const l = A.defaults(); Object.keys(l).forEach(k => { l[k] = (U.chance(.5) ? a : b)[k]; }); l.skin = Math.round((a.skin + b.skin) / 2 + U.pick([0, 0, 0, 1, -1])); l.skin = U.clamp(l.skin, 0, 7);     l.beard = l.stache = l.glasses = l.tattoo = l.piercing = l.scar = 0; l.bd = U.int(0, A.backdrops.length - 1); l.top = U.int(0, A.tops.length - 1); return l; };
@@ -68,7 +68,7 @@
     }
     return ['', ''];
   }
-  function eye(st, x, ic, skin, big, lidC, ring, crease) {
+  function eye(st, x, ic, skin, big, lidC, ring, crease, masc) {
     const k = big ? 1.14 : 1, d = x < 100 ? -1 : 1; let w, lid = '';
     if (st === 1) w = '<path d="M' + (x - 10 * k) + ' 100Q' + x + ' ' + (100 - 9 * k) + ' ' + (x + 10 * k) + ' 100Q' + x + ' ' + (100 + 7 * k) + ' ' + (x - 10 * k) + ' 100Z" fill="#fff"/>';
     else if (st === 2) w = '<ellipse cx="' + x + '" cy="100" rx="' + 10 * k + '" ry="' + 9 * k + '" fill="#fff"/>';
@@ -81,14 +81,14 @@
     else lid = '<path d="M' + (x - 10 * k) + ' ' + (st === 3 ? 99 : 97.5) + 'Q' + x + ' ' + (st === 3 ? 93 : 100 - 10.5 * k) + ' ' + (x + 10 * k) + ' ' + (st === 3 ? 99 : 97.5) + '" stroke="' + lidC + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
     const top = st === 3 ? 93 : 100 - 10.5 * k, ey = st === 3 ? 99 : 97.5;
     s += '<path d="M' + (x - 9 * k) + ' ' + (ey + .5) + 'Q' + x + ' ' + (top + 3.2) + ' ' + (x + 9 * k) + ' ' + (ey + .5) + '" stroke="#000" stroke-opacity=".14" stroke-width="3.4" fill="none"/>';
-    lid = lid.replace('stroke-width="2"', 'stroke-width="2.7"');
+    lid = lid.replace('stroke-width="2"', 'stroke-width="' + (masc ? 2.2 : 2.7) + '"');
     const crs = '<path d="M' + (x - 9 * k) + ' ' + (ey - 3.5) + 'Q' + x + ' ' + (top - 3.5) + ' ' + (x + 9 * k) + ' ' + (ey - 3.5) + '" stroke="' + crease + '" stroke-width="1.1" fill="none" opacity=".45" stroke-linecap="round"/>';
     const flick = '<path d="M' + (x + d * 9.6 * k) + ' ' + (ey - .2) + 'q' + (d * 3) + ' -1.2 ' + (d * 4.2) + ' -3.6" stroke="' + lidC + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
     const low = '<path d="M' + (x - 7 * k) + ' ' + (103.5 + (st === 3 ? -1 : 0)) + 'Q' + x + ' ' + (107 * 1) + ' ' + (x + 7 * k) + ' ' + (103.5 + (st === 3 ? -1 : 0)) + '" stroke="' + crease + '" stroke-width=".9" fill="none" opacity=".35" stroke-linecap="round"/>';
-    return s + lid + flick + crs + low;
+    return s + lid + (masc ? '' : flick) + crs + low;
   }
-  function brow(st, x, c, dir, sad) {
-    const t = sad ? 4 * dir : 0, P = (d, w) => '<path d="' + d + '" stroke="' + c + '" stroke-width="' + w + '" fill="none" stroke-linecap="round"/>';
+  function brow(st, x, c, dir, sad, heavy) {
+    const t = sad ? 4 * dir : 0, P = (d, w) => '<path d="' + (heavy ? d.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, a, b) => a + ' ' + (+b + 1.6 + (+b < 84 ? (84 - b) * .45 : 0)).toFixed(1)) : d) + '" stroke="' + c + '" stroke-width="' + (heavy ? w + heavy : w) + '" fill="none" stroke-linecap="round"/>';
     const a = x - 11, b = x + 11;
     if (st === 1) return P('M' + a + ' ' + (87 + t) + 'Q' + x + ' ' + 78 + ' ' + b + ' ' + (87 - t), 3.2);
     if (st === 2) return P('M' + a + ' ' + (85 + t) + 'L' + b + ' ' + (85 - t), 5.4);
@@ -99,7 +99,8 @@
   let n = 0;
   A.render = (look, age, o) => {
     o = o || {}; look = Object.assign(A.defaults(), look || {}); age = age || 0;
-    const id = 'av' + (++n), skin = A.skin[look.skin] || A.skin[2], sh = U.shade(skin, -.13), sh2 = U.shade(skin, -.32), lip = U.mix(skin, '#b0403c', .55);
+    const sex = o.sex || look.sex, masc = sex === 'm' ? U.clamp((age - 11) / 7, 0, 1) : 0; // how grown-up masculine features are
+    const id = 'av' + (++n), skin = A.skin[look.skin] || A.skin[2], sh = U.shade(skin, -.13), sh2 = U.shade(skin, -.32), lip = U.mix(skin, '#b0403c', .55 - masc * .3);
     let hc = A.hairColors[look.hairColor] || A.hairColors[1];
     if (age >= 45) hc = U.mix(hc, '#d3d4da', Math.min(1, (age - 44) / 30));
     const hcd = U.shade(hc, -.25), hcl = U.shade(hc, .35), ic = A.eyeColors[look.eyeColor] || A.eyeColors[1];
@@ -112,20 +113,22 @@
       '<linearGradient id="' + id + 'h" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="' + U.shade(hc, .2) + '"/><stop offset=".45" stop-color="' + hc + '"/><stop offset="1" stop-color="' + U.shade(hc, -.28) + '"/></linearGradient>' +
       '<radialGradient id="' + id + 'i" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="' + U.shade(ic, .4) + '"/><stop offset=".7" stop-color="' + ic + '"/><stop offset="1" stop-color="' + U.shade(ic, -.35) + '"/></radialGradient>' +
       '<linearGradient id="' + id + 'l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + U.shade(lip, -.08) + '"/><stop offset="1" stop-color="' + U.shade(lip, .1) + '"/></linearGradient>' +
-      '<radialGradient id="' + id + 'c"><stop offset="0" stop-color="#ff6b81" stop-opacity="' + (kid ? .42 : .22) + '"/><stop offset="1" stop-color="#ff6b81" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + id + 'c"><stop offset="0" stop-color="#ff6b81" stop-opacity="' + (kid ? .42 : masc ? .22 - masc * .17 : .22) + '"/><stop offset="1" stop-color="#ff6b81" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="' + id + 'n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sh2 + '"/><stop offset=".55" stop-color="' + sh + '"/></linearGradient>' +
       (o.bg ? '<radialGradient id="' + id + 'b" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="' + U.shade(o.bg, .28) + '"/><stop offset=".6" stop-color="' + o.bg + '"/><stop offset="1" stop-color="' + U.shade(o.bg, -.55) + '"/></radialGradient>' : '') + '</defs>';
     if (o.bg) s += '<rect x="-60" y="-60" width="320" height="340" fill="url(#' + id + 'b)"/><ellipse cx="126" cy="58" rx="64" ry="46" fill="#fff" opacity=".06"/>';
     const HC = 'url(#' + id + 'h)';
     s += '<g transform="translate(100 220) scale(' + sc + ') translate(-100 -220)">';
     s += hp[0];
-    s += '<path d="M10 224C12 194 44 180 80 174L100 190L120 174C156 180 188 194 190 224Z" fill="url(#' + id + 's)"/><path d="M30 196Q40 186 60 181M170 196Q160 186 140 181" stroke="#fff" stroke-opacity=".12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 222Q56 204 64 196M148 222Q144 204 136 196" stroke="#000" stroke-opacity=".14" stroke-width="2" fill="none" stroke-linecap="round"/>';
-    s += '<path d="M84 148L84 176Q100 194 116 176L116 148Z" fill="url(#' + id + 'n)"/><path d="M84 158Q100 172 116 158L116 148L84 148Z" fill="' + sh2 + '" opacity=".35"/>';
+    s += (masc > .3 ? '<path d="M2 224C2 190 36 178 78 172L100 190L122 172C164 178 198 190 198 224Z" fill="url(#' + id + 's)"/>' : '<path d="M10 224C12 194 44 180 80 174L100 190L120 174C156 180 188 194 190 224Z" fill="url(#' + id + 's)"/>') + '<path d="M30 196Q40 186 60 181M170 196Q160 186 140 181" stroke="#fff" stroke-opacity=".12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 222Q56 204 64 196M148 222Q144 204 136 196" stroke="#000" stroke-opacity=".14" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    s += masc > .3 ? '<path d="M80 146L79 176Q100 196 121 176L120 146Z" fill="url(#' + id + 'n)"/>' + (masc > .6 ? '<path d="M97 170Q100 165 103 170" stroke="' + sh2 + '" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round"/>' : '') : '<path d="M84 148L84 176Q100 194 116 176L116 148Z" fill="url(#' + id + 'n)"/>';
+    s += '<path d="M84 158Q100 172 116 158L116 148L84 148Z" fill="' + sh2 + '" opacity=".35"/>';
     s += '<path d="M79 173Q100 200 121 173" stroke="' + U.shade(shirt, -.25) + '" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M80 172Q100 197 120 172" stroke="' + U.shade(shirt, .22) + '" stroke-width="1.4" fill="none" opacity=".7"/>';
     if (look.tattoo === 1) s += '<path d="M88 162q4-5 8 0t8 0t8 0M90 169q4-5 8 0t8 0" stroke="#2b4b78" stroke-width="1.7" fill="none" opacity=".8"/>';
     if (look.tattoo === 3) s += '<path d="M92 180Q100 186 108 180M95 184L100 190L105 184" stroke="#2b4b78" stroke-width="1.6" fill="none" opacity=".8"/>';
     s += '<ellipse cx="51" cy="104" rx="7" ry="11" fill="' + U.shade(skin, -.06) + '"/><ellipse cx="149" cy="104" rx="7" ry="11" fill="' + U.shade(skin, -.06) + '"/><path d="M49 99q4 5 0 11M151 99q-4 5 0 11" stroke="' + sh2 + '" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round"/>';
     s += '<path d="' + face + '" fill="url(#' + id + 'f)"/>';
+    if (masc) s += '<g clip-path="url(#' + id + ')"><path d="M46 118C52 152 76 172 100 172C124 172 148 152 154 118C150 140 132 158 100 160C68 158 50 140 46 118Z" fill="' + sh2 + '" opacity="' + (.22 * masc).toFixed(2) + '"/><path d="M92 160Q100 164 108 160" stroke="' + sh2 + '" stroke-width="1.3" fill="none" opacity="' + (.35 * masc).toFixed(2) + '"/>' + (masc > .7 && !look.beard ? '<path d="M58 120C62 150 82 166 100 166C118 166 138 150 142 120C132 136 118 132 100 134C82 132 68 136 58 120Z" fill="' + hcd + '" opacity=".13"/><path d="M86 136Q100 132 114 136" stroke="' + hcd + '" stroke-width="3" fill="none" opacity=".1"/>' : '') + '</g>';
     s += '<g clip-path="url(#' + id + ')"><path d="M44 126C54 164 78 172 100 172C122 172 146 164 156 126C140 152 122 160 100 160C78 160 60 152 44 126Z" fill="' + sh + '" opacity=".4"/><ellipse cx="82" cy="70" rx="28" ry="18" fill="#fff" opacity=".09"/><ellipse cx="74" cy="112" rx="12" ry="6" fill="#fff" opacity=".07"/><path d="M52 92C54 118 62 136 72 148" stroke="' + sh2 + '" stroke-width="7" fill="none" opacity=".12" stroke-linecap="round"/><path d="M148 92C146 118 138 136 128 148" stroke="' + sh2 + '" stroke-width="9" fill="none" opacity=".16" stroke-linecap="round"/>';
     if (look.beard === 1) s += '<path d="M48 110C52 148 78 168 100 168C122 168 148 148 152 110C142 134 122 142 100 142C78 142 58 134 48 110Z" fill="' + hc + '" opacity=".34"/>';
     if (look.beard === 2) s += '<path d="M88 146Q100 141 112 146Q116 170 100 176Q84 170 88 146Z" fill="' + hc + '"/>';
@@ -136,8 +139,8 @@
     if (look.freckles) s += [[72, 116], [80, 120], [88, 117], [112, 117], [120, 120], [128, 116], [76, 124], [124, 124], [84, 126], [116, 126]].slice(0, look.freckles === 1 ? 6 : 10).map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.3" fill="' + sh2 + '" opacity=".7"/>').join('');
     if (age >= 45) { const op = Math.min(.6, (age - 43) / 50); s += '<g stroke="' + sh2 + '" stroke-width="1.3" fill="none" opacity="' + op + '" stroke-linecap="round"><path d="M74 64Q100 59 126 64M78 71Q100 67 122 71"/><path d="M62 96l-6-3M62 101l-7 1M138 96l6-3M138 101l7 1"/><path d="M84 126Q80 134 84 142M116 126Q120 134 116 142"/>' + (age >= 66 ? '<path d="M72 110Q80 114 88 110M112 110Q120 114 128 110"/>' : '') + '</g>'; }
     const lidC = U.mix(U.shade(sh2, -.5), '#1a1210', .5), irisR = U.shade(ic, -.5);
-    s += eye(look.eyes, 80, 'url(#' + id + 'i)', skin, kid, lidC, irisR, sh2) + eye(look.eyes, 120, 'url(#' + id + 'i)', skin, kid, lidC, irisR, sh2);
-    s += brow(look.brows, 80, hcd, -1, sad) + brow(look.brows, 120, hcd, 1, sad);
+    s += eye(look.eyes, 80, 'url(#' + id + 'i)', skin, kid, lidC, irisR, sh2, masc > .3) + eye(look.eyes, 120, 'url(#' + id + 'i)', skin, kid, lidC, irisR, sh2, masc > .3);
+    s += brow(look.brows, 80, hcd, -1, sad, masc * 1.3) + brow(look.brows, 120, hcd, 1, sad, masc * 1.3);
     const nn = look.nose;
     s += '<path d="M97 98L95 114" stroke="#fff" stroke-opacity=".13" stroke-width="3" stroke-linecap="round"/><ellipse cx="100" cy="125" rx="9" ry="3" fill="' + sh2 + '" opacity=".18"/>';
     if (nn === 0) s += '<path d="M100 106L97 120Q100 124 104 121" stroke="' + sh2 + '" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';

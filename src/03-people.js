@@ -267,7 +267,7 @@
         L.mark(S, L.My(p) + ' died at ' + p.age + '.', 'bad'); L.fx(S, { happy: near ? -14 : p.role === 'enemy' ? 2 : -5, stress: near ? 10 : 2 });
         let inh = 0;
         if (p.role === 'mother' || p.role === 'father') inh = D.parentPay[bgw] * L.wage(S) * U.gauss(1.6, .5) / Math.max(1, P.of(S, ['sibling']).length + 1);
-        else if (p.role === 'grandparent') inh = D.parentPay[bgw] * L.wage(S) * U.gauss(.25, .12);
+        else if (p.role === 'grandparent') inh = D.parentPay[bgw] * L.wage(S) * Math.max(0, U.gauss(.11, .05)); // most of a grandparent's estate goes to their own kids, not the grandkids
         else if (p.role === 'spouse') inh = (p.inc || 0) * U.gauss(1.5, .4);
         if (inh > 500 && p.rel >= 20) { inh = U.round(inh, 100); L.earn(S, inh, 'Inheritance'); L.mark(S, 'I inherited ' + U.money(inh) + ' from ' + p.first + '.', 'good'); }
         if (p.role === 'spouse') S.flags.widowed = 1;

@@ -49,7 +49,7 @@
     if (sal) { add(inc, 'Salary', sal); cashIn += sal; }
     if (S.retired && S.pension) { add(inc, 'Pension', S.pension); cashIn += S.pension; }
     const sp = P.partner(S); if (sp && a >= 18 && (sp.role === 'spouse' || sp.lives)) { const v = Math.round((sp.inc || 0) * .25); add(inc, "Partner's share", v); cashIn += v; }
-    if (a >= 8 && a < 18 && P.of(S, ['mother', 'father', 'guardian']).length) { const v = Math.round([60, 240, 700, 1800, 7000][L.wealth(S)] * c * (a >= 13 ? 1.6 : 1)); add(inc, 'Allowance', v); cashIn += v; }
+    if (a >= 8 && a < 18 && P.of(S, ['mother', 'father', 'guardian']).length) { const v = Math.round([40, 150, 400, 900, 2500][L.wealth(S)] * c * (a >= 13 ? 1.6 : 1)); add(inc, 'Allowance', v); cashIn += v; }
     const taxable = sal + (S.retired ? S.pension || 0 : 0) + y.tax, tax = a >= 16 ? F.tax(S, taxable) : 0;
     const out = (k, v) => { v = Math.round(v); if (v > 0) { add(exp, k, v); cashOut += v; } };
     if (a >= 18) {

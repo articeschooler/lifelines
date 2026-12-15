@@ -26,8 +26,8 @@
   UI.note = (t, tone) => '<p class="note ' + (tone || '') + '">' + t + '</p>';
   UI.empty = t => '<p class="empty">' + t + '</p>';
   UI.pill = (t, tone) => '<span class="pill ' + (tone || '') + '">' + t + '</span>';
-  UI.face = (p, cls) => '<span class="face ' + (cls || '') + (p.alive === false ? ' gone' : '') + '">' + A.render(p.look, p.age, { view: '22 8 156 184', shirt: SHIRTS[hash(p.id || p.first) % SHIRTS.length] }) + '</span>';
-  UI.me = (S, cls, o) => '<span class="face ' + (cls || '') + '">' + A.render(S.look, S.age, Object.assign({ view: '22 8 156 184', shirt: S.look && S.look.top != null ? A.tops[S.look.top] : undefined, bg: S.look && S.look.bd != null ? A.backdrops[S.look.bd] : undefined, mood: S.st.happy < 28 ? 'sad' : S.st.happy > 82 ? 'glad' : '' }, o || {})) + '</span>';
+  UI.face = (p, cls) => '<span class="face ' + (cls || '') + (p.alive === false ? ' gone' : '') + '">' + A.render(p.look, p.age, { view: '22 8 156 184', sex: p.g, shirt: SHIRTS[hash(p.id || p.first) % SHIRTS.length] }) + '</span>';
+  UI.me = (S, cls, o) => '<span class="face ' + (cls || '') + '">' + A.render(S.look, S.age, Object.assign({ view: '22 8 156 184', sex: S.id && S.id.gender, shirt: S.look && S.look.top != null ? A.tops[S.look.top] : undefined, bg: S.look && S.look.bd != null ? A.backdrops[S.look.bd] : undefined, mood: S.st.happy < 28 ? 'sad' : S.st.happy > 82 ? 'glad' : '' }, o || {})) + '</span>';
   UI.amt = s => { const m = String(s == null ? '' : s).trim().replace(/[$,\s]/g, '').match(/^(\d*\.?\d+)([kmb])?$/i); return m ? Math.round(parseFloat(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[(m[2] || '').toLowerCase()] || 1)) : 0; };
   UI.spark = vals => {
     if (vals.length < 2) return UI.empty('A few more years and a chart will appear here.');
@@ -89,7 +89,7 @@
   function menuHTML() {
     const sv = L.save.read(), m = L.save.meta(), got = Object.keys(m.ach || {}).length;
     let life = '';
-    if (sv) { let net = 0; try { net = F.net(sv); } catch (e) {} life = '<button class="life-c' + (sv.alive ? '' : ' gone') + '" data-ui="continue"><span class="life-av">' + A.render(sv.look, sv.age, { view: '22 8 156 184', mood: sv.alive ? '' : 'sad' }) + '</span><span class="life-t"><small>' + (sv.alive ? 'Continue your life' : 'Your last life') + '</small><b>' + h(sv.id.first + ' ' + sv.id.last) + '</b><span>' + (sv.alive ? 'Age ' + sv.age + ' · ' + h(sv.id.city) : 'Died at ' + sv.age) + ' · ' + U.short(net) + '</span></span>' + icon('arrow') + '</button>'; }
+    if (sv) { let net = 0; try { net = F.net(sv); } catch (e) {} life = '<button class="life-c' + (sv.alive ? '' : ' gone') + '" data-ui="continue"><span class="life-av">' + A.render(sv.look, sv.age, { sex: sv.id && sv.id.gender, view: '22 8 156 184', mood: sv.alive ? '' : 'sad' }) + '</span><span class="life-t"><small>' + (sv.alive ? 'Continue your life' : 'Your last life') + '</small><b>' + h(sv.id.first + ' ' + sv.id.last) + '</b><span>' + (sv.alive ? 'Age ' + sv.age + ' · ' + h(sv.id.city) : 'Died at ' + sv.age) + ' · ' + U.short(net) + '</span></span>' + icon('arrow') + '</button>'; }
     const tile = (ui, a, ic, t, sub, cls) => '<button class="m-tile ' + (cls || '') + '" data-ui="' + ui + '"' + (a ? ' data-a="' + a + '"' : '') + '><i>' + icon(ic) + '</i><b>' + t + '</b><small>' + sub + '</small></button>';
     return '<main class="menu"><div class="menu-in"><div class="menu-top"><div class="menu-sun"></div><h1>Life<em>Lines</em></h1><p class="tag">One year at a time. Every choice follows you to the end.</p></div>' + life +
       '<div class="m-grid">' + tile('new', '', 'plus', 'New life', 'Start from birth', sv ? '' : 'hot') + tile('screen', 'challenges', 'trophy', 'Challenges', Object.keys(m.challenges || {}).length + ' of ' + L.legend.CHALLENGES.length + ' beaten') + tile('screen', 'hall', 'story', 'Hall of lives', Object.keys(m.ribbons || {}).length + ' of ' + L.legend.RIBBONS.length + ' ribbons') + tile('screen', 'transfer', 'arrow', 'Transfer save', 'Move to another device') + '</div>' +
@@ -143,6 +143,7 @@
   }
   function createHTML() {
     const c = UI.cfg, id = c.id, look = c.look, step1 = UI.cstep !== 'look', chal = UI.challenge ? L.legend.challenge(UI.challenge) : null; if (chal && chal.setup) chal.setup(id); let body;
+    look.sex = id.gender;
     if (!step1) {
       const row = k => {
         const cat = CATS[k]; let opts;
